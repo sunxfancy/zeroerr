@@ -4792,7 +4792,9 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+
 #include <tuple>
+#include <utility>
 
 #if defined(ZEROERR_ENABLE_PFR) && (ZEROERR_CXX_STANDARD >= 14)
 #include "pfr.hpp"
@@ -4802,30 +4804,48 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
 namespace zeroerr {
 
+namespace detail {
+
+template <unsigned I, typename T>
+decltype(std::get<I>(std::declval<const T&>())) aggregate_get_impl(const T& value,
+                                                                   std::true_type) {
+    return std::get<I>(value);
+}
+
+#if defined(ZEROERR_ENABLE_PFR) && (ZEROERR_CXX_STANDARD >= 14)
+template <unsigned I, typename T>
+decltype(pfr::get<I>(std::declval<const T&>())) aggregate_get_impl(const T& value,
+                                                                  std::false_type) {
+    return pfr::get<I>(value);
+}
+#else
+template <unsigned I, typename T>
+const T& aggregate_get_impl(const T&, std::false_type) {
+    static_assert(sizeof(T) == 0,
+                  "Struct domains need ZEROERR_ENABLE_PFR and C++14 or later");
+    return *static_cast<const T*>(nullptr);
+}
+#endif
+
+template <unsigned I, typename T>
+decltype(aggregate_get_impl<I>(
+    std::declval<const T&>(),
+    std::integral_constant<bool, is_specialization<T, std::tuple>::value ||
+                                     is_specialization<T, std::pair>::value>{}))
+aggregate_get(const T& value) {
+    return aggregate_get_impl<I>(
+        value, std::integral_constant<bool, is_specialization<T, std::tuple>::value ||
+                                                is_specialization<T, std::pair>::value>{});
+}
+
+}  // namespace detail
 
 /**
  * @brief AggregateOf is a domain that combines multiple inner domains into a tuple or aggregate type
  *
  * @tparam T The aggregate type to generate (e.g. struct or tuple)
  * @tparam Inner The inner domain types that will generate each field
- *
- * This domain allows generating structured data by composing multiple inner domains.
- * Each inner domain generates one field of the aggregate type.
- *
- * Example:
- * ```cpp
- * struct Point {
- *   int x;
- *   int y;
- * };
- *
- * auto domain = AggregateOf<Point>(
- *   InRange(0, 100),  // Domain for x
- *   InRange(0, 100)   // Domain for y
- * );
- * ```
  */
-
 template <typename T, typename... Inner>
 class AggregateOf : public Domain<T, std::tuple<typename Inner::CorpusType...>> {
 public:
@@ -4845,7 +4865,8 @@ private:
 
     template <unsigned... I>
     inline CorpusType from_tuple(const ValueType& v, detail::seq<I...>) const {
-        return CorpusType{std::get<I>(inner_domains).FromValue(std::get<I>(v))...};
+        return CorpusType{
+            std::get<I>(inner_domains).FromValue(detail::aggregate_get<I>(v))...};
     }
 
     std::tuple<Inner...> inner_domains;
@@ -4876,21 +4897,20 @@ public:
     };
 
     void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (sizeof...(Inner) == 0) return;
         unsigned               index = rng.bounded(sizeof...(Inner));
         GetTupleDomainMapValue visitor{rng, only_shrink};
         detail::visit2_at(inner_domains, v, index, visitor);
     }
 };
 
-
-#ifdef ZEROERR_ENABLE_PFR
+template <typename T, typename... Inner>
+using AggregateOfImpl = AggregateOf<T, Inner...>;
 
 template <typename T, typename... Inner>
-AggregateOfImpl<T, Inner...> StructOf(Inner&&... inner) {
-    return AggregateOfImpl<T, Inner...>(std::move(inner)...);
+AggregateOf<T, Inner...> StructOf(Inner&&... inner) {
+    return AggregateOf<T, Inner...>(std::move(inner)...);
 }
-
-#endif
 
 template <typename... Inner>
 AggregateOf<std::tuple<typename Inner::ValueType...>, Inner...> TupleOf(Inner&&... inner) {
@@ -4907,6 +4927,7 @@ AggregateOf<std::pair<typename K::ValueType, typename V::ValueType>, K, V> PairO
 }  // namespace zeroerr
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
+
 #pragma once
 
 
@@ -4917,6 +4938,11 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 #include <limits>
+#include <memory>
+#include <utility>
+#if ZEROERR_CXX_STANDARD >= 17
+#include <optional>
+#endif
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -5102,6 +5128,171 @@ public:
 template <typename T>
 class Arbitrary<const T, 2> : public Arbitrary<T> {};
 
+template <typename T>
+using is_enum_type = typename std::enable_if<std::is_enum<T>::value>::type;
+
+template <typename T>
+class Arbitrary<T, 2, is_enum_type<T>> : public DomainConvertable<T> {
+public:
+    using ValueType  = T;
+    using CorpusType = T;
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        return static_cast<T>(static_cast<typename std::underlying_type<T>::type>(rng.bounded(8)));
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool) const override { v = GetRandomCorpus(rng); }
+};
+
+#if ZEROERR_CXX_STANDARD >= 17
+template <typename T>
+class Arbitrary<std::optional<T>, 1>
+    : public Domain<std::optional<T>, std::pair<bool, typename Arbitrary<T>::CorpusType>> {
+    Arbitrary<T> inner;
+
+public:
+    using ValueType  = std::optional<T>;
+    using CorpusType = std::pair<bool, typename Arbitrary<T>::CorpusType>;
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return std::nullopt;
+        return inner.GetValue(v.second);
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+#endif
+
+template <typename Ptr, typename Inner>
+class SmartPointerDomain
+    : public Domain<Ptr, std::pair<bool, typename Inner::CorpusType>> {
+    Inner inner;
+
+public:
+    using ValueType  = Ptr;
+    using CorpusType = std::pair<bool, typename Inner::CorpusType>;
+
+    explicit SmartPointerDomain(Inner inner) : inner(std::move(inner)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return Ptr();
+        return Ptr(new typename Inner::ValueType(inner.GetValue(v.second)));
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+
+template <typename T>
+class Arbitrary<std::unique_ptr<T>, 1>
+    : public SmartPointerDomain<std::unique_ptr<T>, Arbitrary<T>> {
+public:
+    Arbitrary() : SmartPointerDomain<std::unique_ptr<T>, Arbitrary<T>>(Arbitrary<T>{}) {}
+};
+
+template <typename T>
+class Arbitrary<std::shared_ptr<T>, 1>
+    : public SmartPointerDomain<std::shared_ptr<T>, Arbitrary<T>> {
+public:
+    Arbitrary() : SmartPointerDomain<std::shared_ptr<T>, Arbitrary<T>>(Arbitrary<T>{}) {}
+};
+
+#if ZEROERR_CXX_STANDARD >= 17
+template <typename Inner>
+class OptionalDomain
+    : public Domain<std::optional<typename Inner::ValueType>,
+                    std::pair<bool, typename Inner::CorpusType>> {
+    Inner inner;
+
+public:
+    using ValueType  = std::optional<typename Inner::ValueType>;
+    using CorpusType = std::pair<bool, typename Inner::CorpusType>;
+
+    explicit OptionalDomain(Inner inner) : inner(std::move(inner)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return std::nullopt;
+        return inner.GetValue(v.second);
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+
+template <typename Inner>
+OptionalDomain<typename std::decay<Inner>::type> OptionalOf(Inner inner) {
+    return OptionalDomain<typename std::decay<Inner>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::move(inner)));
+}
+#endif
+
+template <typename Ptr, typename Inner>
+SmartPointerDomain<Ptr, typename std::decay<Inner>::type> SmartPointerOf(Inner inner) {
+    return SmartPointerDomain<Ptr, typename std::decay<Inner>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::move(inner)));
+}
+
 }  // namespace zeroerr
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
@@ -5119,11 +5310,15 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+#include <cstdio>
 #include <fstream>
+#include <stdexcept>
 #include <functional>
 #include <iterator>
+#include <string>
 #include <tuple>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
@@ -5145,6 +5340,9 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 namespace zeroerr {
 
 std::vector<zeroerr::String> ListCorpusFiles(const zeroerr::String& dir);
+zeroerr::String&             LastFuzzFailureCorpusStorage();
+
+inline const zeroerr::String& LastFuzzFailureCorpus() { return LastFuzzFailureCorpusStorage(); }
 
 namespace detail {
 
@@ -5164,6 +5362,10 @@ FunctionDecomposition<typename std::decay<Args>::type...> FunctionDecompositionI
 
 template <typename... Args>
 FunctionDecomposition<typename std::decay<Args>::type...> FunctionDecompositionImpl(
+    void (&)(Args...));
+
+template <typename... Args>
+FunctionDecomposition<typename std::decay<Args>::type...> FunctionDecompositionImpl(
     std::function<void(Args...)>);
 
 
@@ -5172,15 +5374,27 @@ struct memfun_type {
     using type = void;
 };
 
-template <typename Ret, typename Class, typename... Args>
-struct memfun_type<Ret (Class::*)(Args...) const> {
-    using ret_type = FunctionDecomposition<typename std::decay<Args>::type...>;
-};
+#define ZEROERR_MEMFUN_DECOMP(cvref)                                                               \
+    template <typename Ret, typename Class, typename... Args>                                      \
+    struct memfun_type<Ret (Class::*)(Args...) cvref> {                                            \
+        using ret_type = FunctionDecomposition<typename std::decay<Args>::type...>;                \
+    }
 
-template <typename Ret, typename Class, typename... Args>
-struct memfun_type<Ret (Class::*)(Args...)> {
-    using ret_type = FunctionDecomposition<typename std::decay<Args>::type...>;
-};
+ZEROERR_MEMFUN_DECOMP();
+ZEROERR_MEMFUN_DECOMP(const);
+ZEROERR_MEMFUN_DECOMP(&);
+ZEROERR_MEMFUN_DECOMP(const&);
+ZEROERR_MEMFUN_DECOMP(&&);
+ZEROERR_MEMFUN_DECOMP(const&&);
+#if defined(__cpp_noexcept_function_type)
+ZEROERR_MEMFUN_DECOMP(noexcept);
+ZEROERR_MEMFUN_DECOMP(const noexcept);
+ZEROERR_MEMFUN_DECOMP(& noexcept);
+ZEROERR_MEMFUN_DECOMP(const& noexcept);
+ZEROERR_MEMFUN_DECOMP(&& noexcept);
+ZEROERR_MEMFUN_DECOMP(const&& noexcept);
+#endif
+#undef ZEROERR_MEMFUN_DECOMP
 
 template <typename F>
 typename memfun_type<decltype(&F::operator())>::ret_type FunctionDecompositionImpl(F);
@@ -5223,7 +5437,17 @@ struct FuzzTest {
     using ValueType = typename FuncType::ValueType;
     FuzzTest(TargetFunction func, TestContext* context) : func(func), context(context) {}
     FuzzTest(const FuzzTest& other)
-        : func(other.func), context(other.context), seeds(other.seeds) {}
+        : func(other.func),
+          context(other.context),
+          seeds(other.seeds),
+          corpus_dir(other.corpus_dir),
+          failure_dir(other.failure_dir) {}
+    FuzzTest(FuzzTest&& other)
+        : func(std::move(other.func)),
+          context(other.context),
+          seeds(std::move(other.seeds)),
+          corpus_dir(std::move(other.corpus_dir)),
+          failure_dir(std::move(other.failure_dir)) {}
 
     template <typename... T>
     using FuzzTestWithDomainType =
@@ -5235,8 +5459,18 @@ struct FuzzTest {
      */
     template <typename... T>
     FuzzTestWithDomainType<T...> WithDomains(
-        AggregateOf<std::tuple<typename T::ValueType...>, T...> domain) {
+        AggregateOf<std::tuple<typename T::ValueType...>, T...> domain) & {
+        static_assert(sizeof...(T) == FuncType::numOfArgs,
+                      "WithDomains must provide one domain for each fuzz target argument");
         return FuzzTestWithDomainType<T...>(*this, domain);
+    }
+
+    template <typename... T>
+    FuzzTestWithDomainType<T...> WithDomains(
+        AggregateOf<std::tuple<typename T::ValueType...>, T...> domain) && {
+        static_assert(sizeof...(T) == FuncType::numOfArgs,
+                      "WithDomains must provide one domain for each fuzz target argument");
+        return FuzzTestWithDomainType<T...>(std::move(*this), domain);
     }
 
     /**
@@ -5245,8 +5479,18 @@ struct FuzzTest {
      * The previous function is matched in this call.
      */
     template <typename... T>
-    FuzzTestWithDomainType<typename std::decay<T>::type...> WithDomains(T&&... domains) {
+    FuzzTestWithDomainType<typename std::decay<T>::type...> WithDomains(T&&... domains) & {
+        static_assert(sizeof...(T) == FuncType::numOfArgs,
+                      "WithDomains must provide one domain for each fuzz target argument");
         return WithDomains(TupleOf(
+            static_cast<typename std::decay<T>::type>(std::forward<T>(domains))...));
+    }
+
+    template <typename... T>
+    FuzzTestWithDomainType<typename std::decay<T>::type...> WithDomains(T&&... domains) && {
+        static_assert(sizeof...(T) == FuncType::numOfArgs,
+                      "WithDomains must provide one domain for each fuzz target argument");
+        return std::move(*this).WithDomains(TupleOf(
             static_cast<typename std::decay<T>::type>(std::forward<T>(domains))...));
     }
 
@@ -5255,10 +5499,22 @@ struct FuzzTest {
         return *this;
     }
 
+    FuzzTest& WithCorpusDir(zeroerr::String dir) {
+        corpus_dir = std::move(dir);
+        return *this;
+    }
+
+    FuzzTest& WithFailureDir(zeroerr::String dir) {
+        failure_dir = std::move(dir);
+        return *this;
+    }
+
     template <unsigned... I>
     void RunWithDefaultDomains(int count, int seed, detail::seq<I...>) {
         WithDomains(Arbitrary<typename std::tuple_element<I, ValueType>::type>()...)
             .WithSeeds(this->seeds)
+            .WithCorpusDir(this->corpus_dir)
+            .WithFailureDir(this->failure_dir)
             .Run(count, seed);
     }
 
@@ -5274,10 +5530,13 @@ struct FuzzTest {
     TargetFunction         func;
     TestContext*           context;
     std::vector<ValueType> seeds;
+    zeroerr::String        corpus_dir;
+    zeroerr::String        failure_dir;
 };
 
 extern void RunFuzzTest(IFuzzTest& fuzz_test, int seed = 0, int runs = 1000, int max_len = 0,
-                        int timeout = 1200, int len_control = 100);
+                        int timeout = 1200, int len_control = 100,
+                        const char* corpus_dir = nullptr);
 
 
 /**
@@ -5290,9 +5549,21 @@ extern void RunFuzzTest(IFuzzTest& fuzz_test, int seed = 0, int runs = 1000, int
 template <typename TargetFunction, typename FuncType, typename Domain, typename Base>
 struct FuzzTestWithDomain : public Base, public IFuzzTest {
     FuzzTestWithDomain(const Base& ft, const Domain& domain) : Base(ft), m_domain(domain) {}
+    FuzzTestWithDomain(Base&& ft, const Domain& domain)
+        : Base(std::move(ft)), m_domain(domain) {}
 
     FuzzTestWithDomain& WithSeeds(std::vector<typename Base::ValueType> _seeds) {
         Base::WithSeeds(std::move(_seeds));
+        return *this;
+    }
+
+    FuzzTestWithDomain& WithCorpusDir(zeroerr::String dir) {
+        Base::WithCorpusDir(std::move(dir));
+        return *this;
+    }
+
+    FuzzTestWithDomain& WithFailureDir(zeroerr::String dir) {
+        Base::WithFailureDir(std::move(dir));
         return *this;
     }
 
@@ -5314,15 +5585,116 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
         }
     }
 
+    typename Domain::CorpusType LoadCorpusInput(const zeroerr::String& input, Rng& rng) {
+        try {
+            IRObject obj = IRObject::FromString(input);
+            if (obj.type == IRObject::Type::Undefined) return GetRandomCorpus(rng);
+            try {
+                return m_domain.ParseCorpus(obj);
+            } catch (...) {
+                return CorpusFromValueIR(obj);
+            }
+        } catch (...) {
+            return GetRandomCorpus(rng);
+        }
+    }
+
+    template <typename T = typename Domain::ValueType>
+    typename std::enable_if<detail::is_specialization<T, std::tuple>::value &&
+                                std::tuple_size<T>::value == 1 &&
+                                (std::is_integral<typename std::tuple_element<0, T>::type>::value ||
+                                 std::is_floating_point<
+                                     typename std::tuple_element<0, T>::type>::value ||
+                                 std::is_enum<typename std::tuple_element<0, T>::type>::value),
+                            typename Domain::CorpusType>::type
+    CorpusFromValueIR(const IRObject& obj) {
+        using Element = typename std::tuple_element<0, T>::type;
+        return m_domain.FromValue(T{IRObject::ToCorpus<Element>(obj)});
+    }
+
+    template <typename T = typename Domain::ValueType>
+    typename std::enable_if<!detail::is_specialization<T, std::tuple>::value ||
+                                std::tuple_size<T>::value != 1 ||
+                                !(std::is_integral<typename std::tuple_element<0, T>::type>::value ||
+                                  std::is_floating_point<
+                                      typename std::tuple_element<0, T>::type>::value ||
+                                  std::is_enum<typename std::tuple_element<0, T>::type>::value),
+                            typename Domain::CorpusType>::type
+    CorpusFromValueIR(const IRObject&) {
+        throw std::runtime_error("Corpus file is not a domain corpus");
+    }
+
     template <typename T, unsigned... I>
-    void apply(T args, detail::seq<I...>) {
-        this->func(std::get<I>(args)...);
+    void apply(T& args, detail::seq<I...>) {
+        this->func(std::move(std::get<I>(args))...);
+    }
+
+    void WriteFailureCorpus(const zeroerr::String& corpus, const char* name) {
+        if (Base::failure_dir.empty()) return;
+        zeroerr::String path = Base::failure_dir;
+        if (path.back() != '/' && path.back() != '\\') path += "/";
+        path += name;
+        std::ofstream out(path.c_str(), std::ios::binary);
+        if (out) out << corpus.c_str();
+    }
+
+    bool CorpusStillFails(const typename Domain::CorpusType& corpus) {
+        shrinking = true;
+        try {
+            typename Domain::ValueType value = m_domain.GetValue(corpus);
+            apply(value, detail::gen_seq<std::tuple_size<typename Domain::ValueType>::value>{});
+            shrinking = false;
+            return false;
+        } catch (...) {
+            shrinking = false;
+            return true;
+        }
+    }
+
+    typename Domain::CorpusType ShrinkCorpus(typename Domain::CorpusType corpus, unsigned seed) {
+        Rng rng(seed);
+        for (int attempt = 0; attempt < 64; ++attempt) {
+            typename Domain::CorpusType candidate = corpus;
+            m_domain.Mutate(rng, candidate, true);
+            if (CorpusStillFails(candidate)) corpus = std::move(candidate);
+        }
+        return corpus;
+    }
+
+    void HandleFailure(const typename Domain::CorpusType& corpus) {
+        zeroerr::String serialized = IRObject::ToString(m_domain.SerializeCorpus(corpus));
+        LastFuzzFailureCorpusStorage() = serialized;
+        std::fprintf(stderr, "Fuzz failure corpus: %s\n", serialized.c_str());
+        WriteFailureCorpus(serialized, "failure.ir");
+        typename Domain::CorpusType shrunk = ShrinkCorpus(corpus, 1);
+        zeroerr::String shrunk_text = IRObject::ToString(m_domain.SerializeCorpus(shrunk));
+        LastFuzzFailureCorpusStorage() = shrunk_text;
+        std::fprintf(stderr, "Shrunk fuzz corpus: %s\n", shrunk_text.c_str());
+        WriteFailureCorpus(shrunk_text, "failure-shrunk.ir");
     }
 
     void ExecuteCorpus(const typename Domain::CorpusType& corpus) {
-        typename Domain::ValueType value = m_domain.GetValue(corpus);
-        apply(value, detail::gen_seq<std::tuple_size<typename Domain::ValueType>::value>{});
-        this->count++;
+        try {
+            typename Domain::ValueType value = m_domain.GetValue(corpus);
+            apply(value, detail::gen_seq<std::tuple_size<typename Domain::ValueType>::value>{});
+            this->count++;
+        } catch (...) {
+            if (!shrinking) HandleFailure(corpus);
+            throw;
+        }
+    }
+
+    void ReplayCorpusDir() {
+        if (Base::corpus_dir.empty()) return;
+        std::vector<zeroerr::String> files = ListCorpusFiles(Base::corpus_dir);
+        Rng                          rng(1);
+        for (size_t i = 0; i < files.size(); ++i) {
+            std::ifstream in(files[i].c_str(), std::ios::binary);
+            if (!in) continue;
+            std::string contents((std::istreambuf_iterator<char>(in)),
+                                 std::istreambuf_iterator<char>());
+            ExecuteCorpus(LoadCorpusInput(contents, rng));
+        }
     }
 
     virtual void Run(int _count = 1000, int _seed = 0) override {
@@ -5331,13 +5703,17 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
         this->max_count       = _count > seed_count ? _count : seed_count;
         Rng rng(static_cast<uint64_t>(_seed));
 
+        ReplayCorpusDir();
         for (size_t i = 0; i < Base::seeds.size(); ++i) {
             ExecuteCorpus(m_domain.FromValue(Base::seeds[i]));
         }
 
+        if (this->count > this->max_count) this->max_count = this->count;
         const int remaining = this->max_count - this->count;
 #ifdef ZEROERR_ENABLE_FUZZING
-        if (remaining > 0) RunFuzzTest(*this, _seed, remaining, 500, 1200, 1);
+        if (remaining > 0)
+            RunFuzzTest(*this, _seed, remaining, 500, 1200, 1,
+                        Base::corpus_dir.empty() ? nullptr : Base::corpus_dir.c_str());
 #else
         typename Domain::CorpusType corpus;
         bool                        have_corpus = false;
@@ -5377,12 +5753,13 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
     }
 
     Domain m_domain;
+    bool   shrinking = false;
 };
 
 
 template <typename T>
-FuzzTest<T> FuzzFunction(T func, TestContext* context) {
-    return FuzzTest<T>(func, context);
+FuzzTest<typename std::decay<T>::type> FuzzFunction(T&& func, TestContext* context) {
+    return FuzzTest<typename std::decay<T>::type>(std::forward<T>(func), context);
 }
 
 template <typename T>
@@ -5398,6 +5775,21 @@ std::vector<T> ReadCorpusFromDir(zeroerr::String dir) {
         result.push_back(IRObject::ToCorpus<T>(obj));
     }
     return result;
+}
+
+template <typename T>
+void WriteCorpusToDir(zeroerr::String dir, const std::vector<T>& values) {
+    for (size_t i = 0; i < values.size(); ++i) {
+        zeroerr::String path = dir;
+        if (!path.empty() && path.back() != '/' && path.back() != '\\') path += "/";
+        path += "corpus-";
+        path += std::to_string(i).c_str();
+        path += ".ir";
+        std::ofstream out(path.c_str(), std::ios::binary);
+        if (!out) continue;
+        IRObject obj = IRObject::FromCorpus(values[i]);
+        out << IRObject::ToString(obj).c_str();
+    }
 }
 
 
@@ -8766,18 +9158,24 @@ size_t LLVMFuzzerCustomMutator(uint8_t* data, size_t size, size_t max_size, unsi
 
 namespace zeroerr {
 
+zeroerr::String& LastFuzzFailureCorpusStorage() {
+    static zeroerr::String corpus;
+    return corpus;
+}
+
 void RunFuzzTest(IFuzzTest& fuzz_test, int seed, int runs, int max_len, int timeout,
-                 int len_control) {
+                 int len_control, const char* corpus_dir) {
 #ifdef ZEROERR_ENABLE_FUZZING
     current_fuzz_test = &fuzz_test;
-    int             argc = 6;
-    zeroerr::String argv_storage[] = {
+    int             argc = corpus_dir && corpus_dir[0] ? 7 : 6;
+    zeroerr::String argv_storage[7] = {
         "fuzztest",
         "-max_len=" + std::to_string(max_len),
         "-timeout=" + std::to_string(timeout),
         "-runs=" + std::to_string(runs),
         "-seed=" + std::to_string(seed),
         "-len_control=" + std::to_string(len_control),
+        corpus_dir ? corpus_dir : "",
     };
     std::vector<char*> argv_c(static_cast<size_t>(argc));
     for (int i = 0; i < argc; i++) {
@@ -8805,6 +9203,7 @@ void RunFuzzTest(IFuzzTest& fuzz_test, int seed, int runs, int max_len, int time
     (void)max_len;
     (void)timeout;
     (void)len_control;
+    (void)corpus_dir;
     // Built-in driver used when libFuzzer is not linked. The domain runner in
     // FuzzTestWithDomain::Run already covers this path; keep a deterministic
     // fallback for direct RunFuzzTest callers.
@@ -9029,14 +9428,107 @@ IRObject IRObject::FromString(zeroerr::String str) {
     return from_string(ss, token);
 }
 
-std::vector<uint8_t> IRObject::ToBinary(IRObject /*obj*/) {
+static void append_u32(std::vector<uint8_t>& bin, uint32_t value) {
+    bin.push_back(static_cast<uint8_t>(value));
+    bin.push_back(static_cast<uint8_t>(value >> 8));
+    bin.push_back(static_cast<uint8_t>(value >> 16));
+    bin.push_back(static_cast<uint8_t>(value >> 24));
+}
+
+static uint32_t read_u32(const std::vector<uint8_t>& bin, size_t& offset) {
+    if (offset + 4 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+    uint32_t value = static_cast<uint32_t>(bin[offset]) |
+                     (static_cast<uint32_t>(bin[offset + 1]) << 8) |
+                     (static_cast<uint32_t>(bin[offset + 2]) << 16) |
+                     (static_cast<uint32_t>(bin[offset + 3]) << 24);
+    offset += 4;
+    return value;
+}
+
+static void write_binary(const IRObject& obj, std::vector<uint8_t>& bin) {
+    bin.push_back(obj.type);
+    switch (obj.type) {
+        case IRObject::Type::Int: {
+            uint64_t bits = static_cast<uint64_t>(obj.i);
+            for (int i = 0; i < 8; ++i) bin.push_back(static_cast<uint8_t>(bits >> (8 * i)));
+            break;
+        }
+        case IRObject::Type::Float: {
+            uint64_t bits = 0;
+            std::memcpy(&bits, &obj.f, sizeof(bits));
+            for (int i = 0; i < 8; ++i) bin.push_back(static_cast<uint8_t>(bits >> (8 * i)));
+            break;
+        }
+        case IRObject::Type::String: {
+            uint32_t size = static_cast<uint32_t>(std::strlen(obj.s));
+            append_u32(bin, size);
+            bin.insert(bin.end(), obj.s, obj.s + size);
+            break;
+        }
+        case IRObject::Type::ShortString: {
+            uint32_t size = static_cast<uint32_t>(std::strlen(obj.ss));
+            append_u32(bin, size);
+            bin.insert(bin.end(), obj.ss, obj.ss + size);
+            break;
+        }
+        case IRObject::Type::Object: {
+            auto children = obj.GetChildren();
+            append_u32(bin, static_cast<uint32_t>(children.size));
+            for (int64_t i = 0; i < children.size; ++i) write_binary(children.children[i], bin);
+            break;
+        }
+        default: break;
+    }
+}
+
+static IRObject read_binary(const std::vector<uint8_t>& bin, size_t& offset) {
+    if (offset >= bin.size()) throw std::invalid_argument("Truncated binary IR");
+    IRObject obj;
+    obj.type = bin[offset++];
+    switch (obj.type) {
+        case IRObject::Type::Int: {
+            if (offset + 8 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            uint64_t bits = 0;
+            for (int i = 0; i < 8; ++i) bits |= static_cast<uint64_t>(bin[offset++]) << (8 * i);
+            obj.i = static_cast<int64_t>(bits);
+            break;
+        }
+        case IRObject::Type::Float: {
+            if (offset + 8 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            uint64_t bits = 0;
+            for (int i = 0; i < 8; ++i) bits |= static_cast<uint64_t>(bin[offset++]) << (8 * i);
+            std::memcpy(&obj.f, &bits, sizeof(bits));
+            break;
+        }
+        case IRObject::Type::String:
+        case IRObject::Type::ShortString: {
+            uint32_t size = read_u32(bin, offset);
+            if (offset + size > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            obj.SetScalar(zeroerr::String(reinterpret_cast<const char*>(&bin[offset]), size));
+            offset += size;
+            break;
+        }
+        case IRObject::Type::Object: {
+            uint32_t  size     = read_u32(bin, offset);
+            IRObject* children = IRObject::alloc(size);
+            obj.SetChildren(children);
+            for (uint32_t i = 0; i < size; ++i) children[i] = read_binary(bin, offset);
+            break;
+        }
+        default: obj.type = IRObject::Type::Undefined; break;
+    }
+    return obj;
+}
+
+std::vector<uint8_t> IRObject::ToBinary(IRObject obj) {
     std::vector<uint8_t> bin;
+    write_binary(obj, bin);
     return bin;
 }
 
-IRObject IRObject::FromBinary(std::vector<uint8_t> /*bin*/) {
-    IRObject obj;
-    return obj;
+IRObject IRObject::FromBinary(std::vector<uint8_t> bin) {
+    size_t offset = 0;
+    return read_binary(bin, offset);
 }
 
 

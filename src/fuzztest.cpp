@@ -82,18 +82,24 @@ size_t LLVMFuzzerCustomMutator(uint8_t* data, size_t size, size_t max_size, unsi
 
 namespace zeroerr {
 
+zeroerr::String& LastFuzzFailureCorpusStorage() {
+    static zeroerr::String corpus;
+    return corpus;
+}
+
 void RunFuzzTest(IFuzzTest& fuzz_test, int seed, int runs, int max_len, int timeout,
-                 int len_control) {
+                 int len_control, const char* corpus_dir) {
 #ifdef ZEROERR_ENABLE_FUZZING
     current_fuzz_test = &fuzz_test;
-    int             argc = 6;
-    zeroerr::String argv_storage[] = {
+    int             argc = corpus_dir && corpus_dir[0] ? 7 : 6;
+    zeroerr::String argv_storage[7] = {
         "fuzztest",
         "-max_len=" + std::to_string(max_len),
         "-timeout=" + std::to_string(timeout),
         "-runs=" + std::to_string(runs),
         "-seed=" + std::to_string(seed),
         "-len_control=" + std::to_string(len_control),
+        corpus_dir ? corpus_dir : "",
     };
     std::vector<char*> argv_c(static_cast<size_t>(argc));
     for (int i = 0; i < argc; i++) {
@@ -121,6 +127,7 @@ void RunFuzzTest(IFuzzTest& fuzz_test, int seed, int runs, int max_len, int time
     (void)max_len;
     (void)timeout;
     (void)len_control;
+    (void)corpus_dir;
     // Built-in driver used when libFuzzer is not linked. The domain runner in
     // FuzzTestWithDomain::Run already covers this path; keep a deterministic
     // fallback for direct RunFuzzTest callers.

@@ -7,7 +7,7 @@ Default consumer headers do not include the implementations of `<string>`, `<ost
 Define the following macros before including the umbrella header to enable optional modules:
 
 - `ZEROERR_ENABLE_BENCHMARK`: benchmarking (including its table rendering implementation).
-- `ZEROERR_ENABLE_FUZZTEST`: fuzz testing, domains and serialization. `Run` uses the built-in domain driver; libFuzzer is optional.
+- `ZEROERR_ENABLE_FUZZTEST`: fuzz testing, domains and serialization. `Run` uses the built-in domain driver; libFuzzer is optional. Struct domains additionally need `ZEROERR_ENABLE_PFR` and C++14 or later.
 - `ZEROERR_ENABLE_TABLE`: tables.
 - `ZEROERR_ENABLE_STD_ADAPTER`: standard stream insertion and common manipulators. This explicitly includes string and stream headers.
 

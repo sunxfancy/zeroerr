@@ -8,6 +8,11 @@
 #include "zeroerr/domains/domain.h"
 
 #include <limits>
+#include <memory>
+#include <utility>
+#if ZEROERR_CXX_STANDARD >= 17
+#include <optional>
+#endif
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -192,6 +197,171 @@ public:
 
 template <typename T>
 class Arbitrary<const T, 2> : public Arbitrary<T> {};
+
+template <typename T>
+using is_enum_type = typename std::enable_if<std::is_enum<T>::value>::type;
+
+template <typename T>
+class Arbitrary<T, 2, is_enum_type<T>> : public DomainConvertable<T> {
+public:
+    using ValueType  = T;
+    using CorpusType = T;
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        return static_cast<T>(static_cast<typename std::underlying_type<T>::type>(rng.bounded(8)));
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool) const override { v = GetRandomCorpus(rng); }
+};
+
+#if ZEROERR_CXX_STANDARD >= 17
+template <typename T>
+class Arbitrary<std::optional<T>, 1>
+    : public Domain<std::optional<T>, std::pair<bool, typename Arbitrary<T>::CorpusType>> {
+    Arbitrary<T> inner;
+
+public:
+    using ValueType  = std::optional<T>;
+    using CorpusType = std::pair<bool, typename Arbitrary<T>::CorpusType>;
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return std::nullopt;
+        return inner.GetValue(v.second);
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+#endif
+
+template <typename Ptr, typename Inner>
+class SmartPointerDomain
+    : public Domain<Ptr, std::pair<bool, typename Inner::CorpusType>> {
+    Inner inner;
+
+public:
+    using ValueType  = Ptr;
+    using CorpusType = std::pair<bool, typename Inner::CorpusType>;
+
+    explicit SmartPointerDomain(Inner inner) : inner(std::move(inner)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return Ptr();
+        return Ptr(new typename Inner::ValueType(inner.GetValue(v.second)));
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+
+template <typename T>
+class Arbitrary<std::unique_ptr<T>, 1>
+    : public SmartPointerDomain<std::unique_ptr<T>, Arbitrary<T>> {
+public:
+    Arbitrary() : SmartPointerDomain<std::unique_ptr<T>, Arbitrary<T>>(Arbitrary<T>{}) {}
+};
+
+template <typename T>
+class Arbitrary<std::shared_ptr<T>, 1>
+    : public SmartPointerDomain<std::shared_ptr<T>, Arbitrary<T>> {
+public:
+    Arbitrary() : SmartPointerDomain<std::shared_ptr<T>, Arbitrary<T>>(Arbitrary<T>{}) {}
+};
+
+#if ZEROERR_CXX_STANDARD >= 17
+template <typename Inner>
+class OptionalDomain
+    : public Domain<std::optional<typename Inner::ValueType>,
+                    std::pair<bool, typename Inner::CorpusType>> {
+    Inner inner;
+
+public:
+    using ValueType  = std::optional<typename Inner::ValueType>;
+    using CorpusType = std::pair<bool, typename Inner::CorpusType>;
+
+    explicit OptionalDomain(Inner inner) : inner(std::move(inner)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return std::nullopt;
+        return inner.GetValue(v.second);
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+
+template <typename Inner>
+OptionalDomain<typename std::decay<Inner>::type> OptionalOf(Inner inner) {
+    return OptionalDomain<typename std::decay<Inner>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::move(inner)));
+}
+#endif
+
+template <typename Ptr, typename Inner>
+SmartPointerDomain<Ptr, typename std::decay<Inner>::type> SmartPointerOf(Inner inner) {
+    return SmartPointerDomain<Ptr, typename std::decay<Inner>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::move(inner)));
+}
 
 }  // namespace zeroerr
 
