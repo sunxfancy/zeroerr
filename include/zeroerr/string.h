@@ -10,7 +10,8 @@
 
 
 #include <cstddef>
-#include <functional>
+// <typeindex> declares std::hash, sufficient for the String specialization.
+#include <typeindex>
 #include <type_traits>
 #include <utility>
 

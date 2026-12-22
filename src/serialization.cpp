@@ -1,7 +1,23 @@
 #include "zeroerr/internal/serialization.h"
 
+#include <cstring>
 #include <sstream>
 namespace zeroerr {
+
+void IRObject::setString(const char* data, std::size_t size) {
+    IRObject next;
+    // Keep the terminator inside ss; adjacent padding is not part of the array.
+    if (size >= sizeof(next.ss)) {
+        next.s = alloc_str(size);
+        std::memcpy(next.s, data, size);
+        next.type = Type::String;
+    } else {
+        std::memcpy(next.ss, data, size);
+        next.ss[size] = 0;
+        next.type = Type::ShortString;
+    }
+    *this = std::move(next);
+}
 
 void IRObject::Reset() noexcept {
     if (type == Type::String) delete[] s;

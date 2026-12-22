@@ -4,8 +4,7 @@
 #include "zeroerr/color.h"
 #include "zeroerr/print.h"
 
-
-#include <tuple>  // for std::get and std::tie
+#include <utility>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -31,9 +30,14 @@ struct last<T1> {
  * @brief get_last is a function to get the last argument of a variadic template.
  *        It is used by DebugExpr.
  */
-template <typename... Args>
-auto get_last(Args&&... args) -> typename last<Args...>::type {
-    return std::get<sizeof...(Args) - 1>(std::tie(args...));
+template <typename T>
+T get_last(T&& value) {
+    return std::forward<T>(value);
+}
+
+template <typename First, typename Second, typename... Rest>
+auto get_last(First&&, Second&& next, Rest&&... rest) -> typename last<Second, Rest...>::type {
+    return zeroerr::get_last(std::forward<Second>(next), std::forward<Rest>(rest)...);
 }
 
 

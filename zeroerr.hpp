@@ -385,7 +385,8 @@
 
 
 #include <cstddef>
-#include <functional>
+// <typeindex> declares std::hash, sufficient for the String specialization.
+#include <typeindex>
 #include <type_traits>
 #include <utility>
 
@@ -891,74 +892,14 @@ __attribute__((always_inline)) __inline__ static void debug_break(void) { raise(
 #endif /* ifdef _MSC_VER */
 
 
-// Here is for checking the debugger is running
-
-#include <cstdio>
-#include <cerrno>
-#include <cstring>
-
+// Keep caller overrides local to each translation unit.
 #ifdef IS_DEBUGGER_ACTIVE
-__attribute__((always_inline)) __inline__ static bool isDebuggerActive() {
-    return IS_DEBUGGER_ACTIVE();
-}
-#else  // IS_DEBUGGER_ACTIVE
-#ifdef __linux__
-class ErrnoGuard {
-public:
-    ErrnoGuard() : m_oldErrno(errno) {}
-    ~ErrnoGuard() { errno = m_oldErrno; }
-
-private:
-    int m_oldErrno;
-};
-// See the comments in Catch2 for the reasoning behind this implementation:
-// https://github.com/catchorg/Catch2/blob/v2.13.1/include/internal/catch_debugger.cpp#L79-L102
-__attribute__((always_inline)) __inline__ static bool isDebuggerActive() {
-    ErrnoGuard    guard;
-    FILE* in = std::fopen("/proc/self/status", "r");
-    if (!in) return false;
-    char line[256];
-    while (std::fgets(line, sizeof(line), in)) {
-        static const unsigned PREFIX_LEN = 11;
-        if (std::strncmp(line, "TracerPid:\t", PREFIX_LEN) == 0) {
-            bool active = line[PREFIX_LEN] != '0';
-            std::fclose(in);
-            return active;
-        }
-    }
-    std::fclose(in);
-    return false;
-}
-#elif defined(__APPLE__)
-#include <sys/sysctl.h>
-#include <unistd.h>
-
-// The following function is taken directly from the following technical note:
-// https://developer.apple.com/library/archive/qa/qa1361/_index.html
-// Returns true if the current process is being debugged (either
-// running under the debugger or has a debugger attached post facto).
-__attribute__((always_inline)) __inline__ static bool isDebuggerActive() {
-    int        mib[4];
-    kinfo_proc info;
-    size_t     size;
-    // Initialize the flags so that, if sysctl fails for some bizarre
-    // reason, we get a predictable result.
-    info.kp_proc.p_flag = 0;
-    // Initialize mib, which tells sysctl the info we want, in this case
-    // we're looking for information about a specific process ID.
-    mib[0] = CTL_KERN;
-    mib[1] = KERN_PROC;
-    mib[2] = KERN_PROC_PID;
-    mib[3] = getpid();
-    // Call sysctl.
-    size = sizeof(info);
-    if (sysctl(mib, (sizeof(mib) / sizeof(*mib)), &info, &size, 0, 0) != 0) {
-        std::fputs("\nCall to sysctl failed - unable to determine if debugger is active **\n", stderr);
-        return false;
-    }
-    // We're being debugged if the P_TRACED flag is set.
-    return ((info.kp_proc.p_flag & P_TRACED) != 0);
-}
+static inline bool isDebuggerActive() { return IS_DEBUGGER_ACTIVE(); }
+#elif defined(__linux__) || defined(__APPLE__)
+namespace zeroerr { namespace detail {
+bool platformDebuggerActive();
+}}
+static inline bool isDebuggerActive() { return zeroerr::detail::platformDebuggerActive(); }
 #elif defined(__MINGW32__) || defined(__MINGW64__)
 extern "C" __declspec(dllimport) int __stdcall IsDebuggerPresent();
 __attribute__((always_inline)) __inline__  static bool isDebuggerActive() {
@@ -972,7 +913,6 @@ inline __forceinline static bool isDebuggerActive() {
 #else
 
 __attribute__((always_inline)) __inline__ static bool isDebuggerActive() { return false; }
-#endif
 #endif  // IS_DEBUGGER_ACTIVE
 
 
@@ -993,24 +933,19 @@ __attribute__((always_inline)) __inline__ static bool isDebuggerActive() { retur
  * @brief Thread safety support
  * This header provides thread-safe support for zeroerr.
  *
- * It defines macros for mutexes, locks, and atomic operations.
+ * It defines macros for mutexes and locks.
  * The macros are conditionally defined based on the ZEROERR_NO_THREAD_SAFE flag.
  */
 #ifdef ZEROERR_NO_THREAD_SAFE
 
 #define ZEROERR_MUTEX(x)
 #define ZEROERR_LOCK(x)
-#define ZEROERR_ATOMIC(x) x
-#define ZEROERR_LOAD(x)   x
 
 #else
 
 #define ZEROERR_MUTEX(x)  static zeroerr::detail::Mutex x;
 #define ZEROERR_LOCK(x)   zeroerr::detail::LockGuard lock(x);
-#define ZEROERR_ATOMIC(x) std::atomic<x>
-#define ZEROERR_LOAD(x)   x.load()
 
-#include <atomic>
 namespace zeroerr { namespace detail {
 class Mutex {
 public:
@@ -1032,6 +967,104 @@ private: Mutex& mutex_;
 #endif
 
 #pragma pop_macro("_LIBCPP_REMOVE_TRANSITIVE_INCLUDES")
+
+#pragma once
+
+#include <cstddef>
+#include <initializer_list>
+#include <new>
+#include <type_traits>
+#include <utility>
+
+namespace zeroerr {
+namespace detail {
+// Log literal and test argument lists own their elements. Empty lists do not allocate.
+template <class T>
+class List {
+    T* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+
+    explicit List(std::size_t capacity) : capacity_(capacity) {
+        if (!capacity) return;
+        if (capacity > std::size_t(-1) / sizeof(T)) throw std::bad_array_new_length();
+#if defined(__cpp_aligned_new)
+        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity, std::align_val_t(alignof(T))));
+#else
+        static_assert(alignof(T) <= alignof(std::max_align_t), "Over-aligned elements require C++17");
+        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity));
+#endif
+    }
+
+public:
+    using value_type = T;
+    List() = default;
+    List(std::initializer_list<T> values) : List(values.size()) {
+        for (const auto& value : values) push_back(value);
+    }
+    List(const List& other) : List(other.size()) {
+        for (const auto& value : other) push_back(value);
+    }
+    // Accept existing vectors of decorators and command-line arguments.
+    template <class Range, typename std::enable_if<
+        std::is_same<typename Range::value_type, T>::value, int>::type = 0>
+    List(const Range& values) : List(values.size()) {
+        for (const auto& value : values) push_back(value);
+    }
+    List(List&& other) noexcept { swap(other); }
+    List& operator=(List other) noexcept {
+        swap(other);
+        return *this;
+    }
+    ~List() {
+        clear();
+#if defined(__cpp_aligned_new)
+        ::operator delete(data_, std::align_val_t(alignof(T)));
+#else
+        ::operator delete(data_);
+#endif
+    }
+    void swap(List& other) noexcept {
+        std::swap(data_, other.data_);
+        std::swap(size_, other.size_);
+        std::swap(capacity_, other.capacity_);
+    }
+    void clear() noexcept {
+        while (size_) data_[--size_].~T();
+    }
+    void reserve(std::size_t capacity) {
+        if (capacity <= capacity_) return;
+        List next(capacity);
+        for (auto& value : *this) next.push_back(std::move_if_noexcept(value));
+        swap(next);
+    }
+    template <class... Args>
+    T& emplace_back(Args&&... args) {
+        if (size_ == capacity_) {
+            // Materialize arguments before relocating any referenced elements.
+            T value(std::forward<Args>(args)...);
+            if (size_ > std::size_t(-1) / 2) throw std::bad_array_new_length();
+            reserve(size_ ? size_ * 2 : 1);
+            return emplace_back(std::move_if_noexcept(value));
+        }
+        ::new (static_cast<void*>(data_ + size_)) T(std::forward<Args>(args)...);
+        return data_[size_++];
+    }
+    void push_back(const T& value) { emplace_back(value); }
+    void push_back(T&& value) { emplace_back(std::move(value)); }
+    std::size_t size() const noexcept { return size_; }
+    bool empty() const noexcept { return size_ == 0; }
+    const T& back() const { return data_[size_ - 1]; }
+    T* begin() noexcept { return data_; }
+    const T* begin() const noexcept { return data_; }
+    T* end() noexcept { return size_ ? data_ + size_ : data_; }
+    const T* end() const noexcept { return size_ ? data_ + size_ : data_; }
+    T& operator[](std::size_t i) { return data_[i]; }
+    const T& operator[](std::size_t i) const { return data_[i]; }
+};
+
+}  // namespace detail
+}  // namespace zeroerr
 
 #pragma once
 namespace zeroerr {
@@ -1076,10 +1109,8 @@ public:
 
 
 
-#include <tuple>  // this should be removed
 #include <type_traits>
 
-#include <memory>
 #include <cstddef>
 #include <utility>
 
@@ -1513,9 +1544,15 @@ zeroerr::String assertionText(const zeroerr::String& condition, const zeroerr::S
 
 
 
-#include <functional>
-
+#include <iosfwd>
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_addressof)
+#define ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+#endif
+#endif
+#ifndef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
 #include <memory>
+#endif
 #include <initializer_list>
 #include <typeinfo>
 
@@ -1676,8 +1713,10 @@ public:
                << reinterpret_cast<const void*>(value) << ">" << lb;
     }
 
-    template <class R, class... Args>
-    void print(const std::function<R(Args...)>& value, unsigned level, const char* lb, rank<3>) {
+    // Recognize std::function at instantiation time without loading <functional>.
+    template <template <class> class F, class R, class... Args>
+    auto print(const F<R(Args...)>& value, unsigned level, const char* lb, rank<3>)
+        -> decltype(value.target_type().name(), static_cast<bool>(value), void()) {
         if (!value)
             os << tab(level) << "nullptr" << lb;
         else
@@ -1861,7 +1900,13 @@ void printDiagnosticValue(Printer& printer, const void* value) {
 
 template <typename T>
 DiagnosticValue makeDiagnosticValue(T& value) {
-    return {const_cast<const void*>(static_cast<const volatile void*>(std::addressof(value))),
+#ifdef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+    auto* address = __builtin_addressof(value);
+#undef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+#else
+    auto* address = std::addressof(value);
+#endif
+    return {const_cast<const void*>(static_cast<const volatile void*>(address)),
             &printDiagnosticValue<T>};
 }
 
@@ -2280,8 +2325,7 @@ ZEROERR_DIAGNOSTIC_NOINLINE zeroerr::String format(const char* fmt, T&&... args)
 
 
 
-
-#include <tuple>  // for std::get and std::tie
+#include <utility>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -2307,9 +2351,14 @@ struct last<T1> {
  * @brief get_last is a function to get the last argument of a variadic template.
  *        It is used by DebugExpr.
  */
-template <typename... Args>
-auto get_last(Args&&... args) -> typename last<Args...>::type {
-    return std::get<sizeof...(Args) - 1>(std::tie(args...));
+template <typename T>
+T get_last(T&& value) {
+    return std::forward<T>(value);
+}
+
+template <typename First, typename Second, typename... Rest>
+auto get_last(First&&, Second&& next, Rest&&... rest) -> typename last<Second, Rest...>::type {
+    return zeroerr::get_last(std::forward<Second>(next), std::forward<Rest>(rest)...);
 }
 
 
@@ -2690,12 +2739,12 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+
 #include <iosfwd>
 #include <cstddef>
-#include <map>
+#include <new>
 
 #include <utility>
-#include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -2869,12 +2918,8 @@ extern int _ZEROERR_G_VERBOSE;
 #undef ZEROERR_G_CONTEXT_SCOPE
 #endif
 
-#define ZEROERR_G_CONTEXT_SCOPE(x)                                                     \
-    if (x) {                                                                           \
-        for (auto* zeroerr_context_scope : zeroerr::_ZEROERR_G_CONTEXT_SCOPE_VECTOR) { \
-            zeroerr_context_scope->str(zeroerr::getStderrPrinter().os);                                     \
-        }                                                                              \
-    }
+#define ZEROERR_G_CONTEXT_SCOPE(x) \
+    if (x) { zeroerr::detail::printContextScopes(); }
 
 #ifdef ZEROERR_PRINT_ASSERT_DEFAULT_PRINTER
 #undef ZEROERR_PRINT_ASSERT_DEFAULT_PRINTER
@@ -2891,14 +2936,35 @@ extern int _ZEROERR_G_VERBOSE;
 
 namespace detail {
 
-template <typename T, unsigned... I>
-zeroerr::String gen_str(const char* msg, const T& args, seq<I...>) {
-    return format(msg, std::get<I>(args)...);
-}
+// Each argument has its own index, even when several have the same type.
+// The record owns its values inline so deferred logging needs no extra allocation.
+template <std::size_t I, class T>
+struct LogArgument {
+    T value;
+};
 
-template <typename T>
-zeroerr::String gen_str(const char* msg, const T&, seq<>) {
-    return msg;
+template <class Indices, class... T>
+struct LogArguments;
+
+template <unsigned... I, class... T>
+struct LogArguments<seq<I...>, T...> : LogArgument<I, T>... {
+    explicit LogArguments(T&&... values) : LogArgument<I, T>{std::forward<T>(values)}... {}
+
+    template <class F>
+    void visit(std::size_t index, F& visitor) const {
+        visit_impl<sizeof...(T)>::visit(*this, index, visitor);
+    }
+
+    String render(const char* message) const {
+        if (sizeof...(T) == 0) return message;
+        return format(message, LogArgument<I, T>::value...);
+    }
+};
+
+// Found by tuple_get through argument-dependent lookup in visit_impl.
+template <std::size_t I, class T>
+const T& get(const LogArgument<I, T>& argument) {
+    return argument.value;
 }
 
 }  // namespace detail
@@ -2910,6 +2976,45 @@ enum LogSeverity {
     WARN_l,
     ERROR_l,
     FATAL_l,  // it will contain a stack trace
+};
+
+// Ordered log metadata and rendered fields. Storage lives in log.cpp.
+// Iterators are read-only and insertion can invalidate them.
+template <class Value>
+class LogFields {
+    struct Storage;
+    Storage* storage_ = nullptr;
+
+public:
+    using key_type = String;
+    using mapped_type = Value;
+    using value_type = std::pair<String, Value>;
+    using const_iterator = const value_type*;
+
+    LogFields() = default;
+    LogFields(const LogFields& other);
+    LogFields(LogFields&& other) noexcept : storage_(other.storage_) { other.storage_ = nullptr; }
+    LogFields& operator=(LogFields other) noexcept {
+        std::swap(storage_, other.storage_);
+        return *this;
+    }
+    ~LogFields();
+
+    std::size_t size() const noexcept;
+    bool empty() const noexcept { return size() == 0; }
+    const_iterator begin() const noexcept;
+    const_iterator end() const noexcept;
+    const_iterator find(const String& key) const;
+    std::size_t count(const String& key) const { return find(key) != end(); }
+    const Value& at(const String& key) const;
+    Value& at(const String& key) { return const_cast<Value&>(static_cast<const LogFields&>(*this).at(key)); }
+    Value& operator[](const String& key);
+
+    // Allow callers that include <map> to keep explicitly typed results.
+    template <class Map, typename std::enable_if<
+        std::is_same<typename Map::key_type, String>::value &&
+        std::is_same<typename Map::mapped_type, Value>::value, int>::type = 0>
+    operator Map() const { return Map(begin(), end()); }
 };
 
 /**
@@ -2945,11 +3050,11 @@ struct LogInfo {
     unsigned                   line;
     unsigned                   size;
     LogSeverity                severity;
-    std::map<zeroerr::String, int> names;
+    LogFields<int> names;
 
     // Literal spans between placeholders, parsed once per logging site.
     struct Literal { const char* data; std::size_t size; };
-    std::vector<Literal> literals;
+    detail::List<Literal> literals;
 
     LogInfo(const char* filename, const char* function, const char* message, const char* category,
             unsigned line, unsigned size, LogSeverity severity);
@@ -3009,7 +3114,7 @@ extern void resumeLog();
  * @brief LogMessage is a class to store the log message.
  * @details LogMessage is a class to store the log message and a base class
  * for all the messages implementation. You can create a log message with any
- * type of arguments and it will store the arguments in a tuple.
+ * type of argument and stores each value inline.
  * The log message can be converted to a string with the str() function.
  * You can also get the raw pointer of the arguments with the getRawLog() function.
  */
@@ -3028,7 +3133,7 @@ struct alignas(std::max_align_t) LogMessage {
     // a map of the data indexing by the field name
     // for example: log("print {i}", 1);
     // a map of {"i": "1"} will be returned
-    virtual std::map<zeroerr::String, zeroerr::String> getData() const = 0;
+    virtual LogFields<String> getData() const = 0;
 
     // meta data of this log message
     const LogInfo* info = nullptr;
@@ -3043,19 +3148,19 @@ struct alignas(std::max_align_t) LogMessage {
 /**
  * @brief LogMessageImpl is the implementation of the LogMessage.
  * @details LogMessageImpl is the implementation of the LogMessage. It stores
- * the arguments in a tuple and provides the str() function to convert the log
+ * the arguments by index and provides the str() function to convert the log
  * message to a string. All fields could be accessed by getRawLog() or getData().
  */
 template <typename... T>
 struct LogMessageImpl final : LogMessage {
-    std::tuple<T...> args;
-    LogMessageImpl(T... args) : LogMessage(), args(std::move(args)...) {}
+    detail::LogArguments<typename detail::gen_seq<sizeof...(T)>::type, T...> args;
+    LogMessageImpl(T... args) : LogMessage(), args(std::forward<T>(args)...) {}
 
     using Integers = detail::IntegerLog<typename std::remove_cv<T>::type...>;
 
     String str() const override {
         // Return the generic formatter's owned result without copying it.
-        if (!Integers::value) return gen_str(info->message, args, detail::gen_seq<sizeof...(T)>{});
+        if (!Integers::value) return args.render(info->message);
         String text;
         appendTo(text);
         return text;
@@ -3066,8 +3171,8 @@ struct LogMessageImpl final : LogMessage {
     }
 
     template <unsigned... I>
-    void render(String& out, std::false_type, detail::seq<I...> indices) const {
-        out += gen_str(info->message, args, indices);
+    void render(String& out, std::false_type, detail::seq<I...>) const {
+        out += args.render(info->message);
     }
 
     template <unsigned... I>
@@ -3080,12 +3185,12 @@ struct LogMessageImpl final : LogMessage {
             render(out, std::false_type{}, indices);
             return;
         }
-        const detail::LogInteger values[] = {detail::LogInteger(std::get<I>(args))...,
+        const detail::LogInteger values[] = {detail::LogInteger(detail::tuple_get<I>(args))...,
                                              detail::LogInteger(0)};
         detail::appendLogIntegers(out, *info, values);
     }
 
-    // This is a helper class to get the raw pointer of the tuple
+    // Extract a pointer to the selected argument.
     struct GetTuplePtr {
         void* ptr = nullptr;
         template <typename H>
@@ -3096,12 +3201,12 @@ struct LogMessageImpl final : LogMessage {
 
     void* getRawLog(zeroerr::String name) const override {
         GetTuplePtr f;
-        detail::visit_at(args, info->names.at(name), f);
+        args.visit(info->names.at(name), f);
         return f.ptr;
     }
 
     struct PrintTupleData {
-        std::map<zeroerr::String, zeroerr::String> data;
+        LogFields<String> data;
         Printer                            print;
         zeroerr::String                        name;
 
@@ -3116,11 +3221,11 @@ struct LogMessageImpl final : LogMessage {
         }
     };
 
-    std::map<zeroerr::String, zeroerr::String> getData() const override {
+    LogFields<String> getData() const override {
         PrintTupleData printer;
         for (auto it = info->names.begin(); it != info->names.end(); ++it) {
             printer.name = it->first;
-            detail::visit_at(args, it->second, printer);
+            args.visit(it->second, printer);
         }
         return printer.data;
     }
@@ -3220,6 +3325,8 @@ class LogStream {
 public:
     LogStream();
     virtual ~LogStream();
+    LogStream(const LogStream&) = delete;
+    LogStream& operator=(const LogStream&) = delete;
 
     enum FlushMode { FLUSH_AT_ONCE, FLUSH_WHEN_FULL, FLUSH_MANUALLY };
     enum LogMode { ASYNC, SYNC };
@@ -3242,7 +3349,7 @@ public:
      * with the arguments. The log message is not written to the log file until
      * the stream is flushed.
      *
-     * The log message is structured as a tuple of the arguments in the inner
+     * The log message is structured as an indexed pack of arguments in the inner
      * implementation class LogMessageImpl. After the log message is created, it
      * used type erasure to return a LogMessage pointer to the caller.
      *
@@ -3258,12 +3365,12 @@ public:
     PushResult push(T&&... args) {
         static_assert(alignof(LogMessageImpl<detail::to_store_type_t<T>...>) <= alignof(std::max_align_t),
                       "Over-aligned log arguments are not supported");
-        ZEROERR_LOCK(*mutex);
+        ZEROERR_LOCK(stream_mutex());
         unsigned size = sizeof(LogMessageImpl<detail::to_store_type_t<T>...>);
         void* p = alloc_block(size);
         LogMessage* msg =
             new (p) LogMessageImpl<detail::to_store_type_t<T>...>(std::forward<T>(args)...);
-        commit_block(ZEROERR_LOAD(m_last), size);
+        commit_block(size);
         return {msg, size, *this};
     }
 
@@ -3283,11 +3390,10 @@ public:
             return;
         }
 #endif
-        ZEROERR_LOCK(*mutex);
+        ZEROERR_LOCK(stream_mutex());
         void* storage = alloc_block(sizeof(message));
         new (storage) LogMessageImpl<T...>(std::move(message));
-        auto* last = ZEROERR_LOAD(m_last);
-        commit_block(last, sizeof(message));
+        commit_block(sizeof(message));
         if (flush_mode == FLUSH_AT_ONCE) flush_unlocked();
     }
 
@@ -3362,14 +3468,13 @@ public:
     friend class LogIterator;
 
 private:
-    DataBlock* first;
-    ZEROERR_ATOMIC(DataBlock*) m_last;
+    struct State;
+    State* state;
     Logger*   logger     = nullptr;
     FlushMode flush_mode = FLUSH_AT_ONCE;
     LogMode   log_mode   = SYNC;
 #ifndef ZEROERR_NO_THREAD_SAFE
-    detail::Mutex* mutex;
-    detail::Mutex* output;
+    detail::Mutex& stream_mutex();
     DataBlock* spare = nullptr;
     struct AsyncWriter;
     AsyncWriter* async = nullptr;
@@ -3380,7 +3485,7 @@ private:
 
     // The implementation of alloc objects by giving a size
     void* alloc_block(unsigned size);
-    void commit_block(DataBlock* block, unsigned size);
+    void commit_block(unsigned size);
     void flush_unlocked();
 
 
@@ -3435,7 +3540,11 @@ public:
     virtual void str(zeroerr::StringBuffer& os) const = 0;
 };
 
-extern thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
+namespace detail {
+void pushContextScope(IContextScope* scope);
+void popContextScope();
+void printContextScopes();
+}  // namespace detail
 
 /**
  * @brief Template implementation of context scope
@@ -3446,8 +3555,8 @@ extern thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
 template <typename F>
 class ContextScope : public IContextScope {
 public:
-    ContextScope(F f) : f_(f) { _ZEROERR_G_CONTEXT_SCOPE_VECTOR.push_back(this); }
-    ~ContextScope() { _ZEROERR_G_CONTEXT_SCOPE_VECTOR.pop_back(); }
+    ContextScope(F f) : f_(f) { detail::pushContextScope(this); }
+    ~ContextScope() { detail::popContextScope(); }
 
     virtual void str(zeroerr::StringBuffer& os) const override { return f_(os); }
 
@@ -3488,10 +3597,12 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
-#include <iosfwd>
-#include <functional>
 
-#include <vector>
+#include <iosfwd>
+#include <initializer_list>
+#include <new>
+
+#include <utility>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -3577,6 +3688,58 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 namespace zeroerr {
 
 class IReporter;
+template <class T>
+using TestList = detail::List<T>;
+
+namespace detail {
+[[noreturn]] void emptyTestCallback();
+}
+
+// Plain test functions need no allocation. Capturing callbacks are owned and
+// cloned on copy so mutable state is never accidentally shared between tests.
+template <class... Args>
+class TestCallback {
+    using Function = void (*)(Args...);
+    struct Target {
+        virtual ~Target() = default;
+        virtual Target* clone() const = 0;
+        virtual void invoke(Args... args) = 0;
+    };
+    template <class F>
+    struct Capture final : Target {
+        F fn;
+        explicit Capture(const F& f) : fn(f) {}
+        Target* clone() const override { return new Capture(fn); }
+        void invoke(Args... args) override { fn(args...); }
+    };
+    Function function_ = nullptr;
+    Target* target_ = nullptr;
+
+public:
+    TestCallback() = default;
+    TestCallback(Function fn) noexcept : function_(fn) {}
+    template <class F, class = decltype(std::declval<F&>()(std::declval<Args>()...))>
+    TestCallback(F fn) : target_(new Capture<F>(fn)) {}
+    TestCallback(const TestCallback& other)
+        : function_(other.function_), target_(other.target_ ? other.target_->clone() : nullptr) {}
+    TestCallback(TestCallback&& other) noexcept : function_(other.function_), target_(other.target_) {
+        other.function_ = nullptr;
+        other.target_ = nullptr;
+    }
+    TestCallback& operator=(TestCallback other) noexcept {
+        std::swap(function_, other.function_);
+        std::swap(target_, other.target_);
+        return *this;
+    }
+    ~TestCallback() { delete target_; }
+    explicit operator bool() const noexcept { return function_ || target_; }
+    void operator()(Args... args) const {
+        if (function_) function_(args...);
+        else if (target_) target_->invoke(args...);
+        else detail::emptyTestCallback();
+    }
+};
+
 struct TestCase;
 class Decorator;
 
@@ -3691,7 +3854,7 @@ struct UnitTest {
     zeroerr::String     coverage_output;
     // Run collection and analysis together, like the optional fuzz mode.
     bool            run_coverage = false;
-    std::vector<zeroerr::String> coverage_arguments;
+    TestList<zeroerr::String> coverage_arguments;
     struct Filters* filters = nullptr;
 };
 
@@ -3708,9 +3871,9 @@ struct TestCase {
     zeroerr::String                       name;
     zeroerr::String                       file;
     unsigned                          line;
-    std::function<void(TestContext*)> func;
-    std::vector<TestCase*>            subcases;
-    std::vector<Decorator*>           decorators;
+    TestCallback<TestContext*> func;
+    TestList<TestCase*>            subcases;
+    TestList<Decorator*>           decorators;
     /**
      * @brief Compare the test cases.
      * @param rhs The test case that will be compared.
@@ -3724,8 +3887,8 @@ struct TestCase {
      * @param file The file that the test case is defined.
      * @param line The line that the test case is defined.
      */
-    TestCase(zeroerr::String name, zeroerr::String file, unsigned line, std::vector<Decorator*> decorators)
-        : name(name), file(file), line(line), decorators(decorators) {}
+    TestCase(zeroerr::String name, zeroerr::String file, unsigned line, TestList<Decorator*> decorators)
+        : name(name), file(file), line(line), decorators(std::move(decorators)) {}
 
     /**
      * @brief Construct a new Test Case object
@@ -3736,8 +3899,8 @@ struct TestCase {
      * @param decorators The decorators that will be used to decorate the test case.
      */
     TestCase(zeroerr::String name, zeroerr::String file, unsigned line,
-             std::function<void(TestContext*)> func, std::vector<Decorator*> decorators)
-        : name(name), file(file), line(line), func(func), decorators(decorators) {}
+             TestCallback<TestContext*> func, TestList<Decorator*> decorators)
+        : name(name), file(file), line(line), func(std::move(func)), decorators(std::move(decorators)) {}
 };
 
 
@@ -3746,17 +3909,17 @@ struct TestCase {
  */
 struct SubCase : TestCase {
     SubCase(zeroerr::String name, zeroerr::String file, unsigned line, TestContext* context,
-            std::vector<Decorator*> decorators);
+            TestList<Decorator*> decorators);
     ~SubCase() = default;
     TestContext* context;
-    void         operator<<(std::function<void(TestContext*)> op);
+    void         operator<<(TestCallback<TestContext*> op);
 };
 
 
 template <typename T>
 struct TestedObjects {
     void           add(T&& obj) { objects.push_back(std::forward<T>(obj)); }
-    std::vector<T> objects;
+    TestList<T> objects;
 };
 
 
@@ -3842,8 +4005,8 @@ struct regReporter {
  */
 class CombinationalTest {
 public:
-    CombinationalTest(std::function<void()> func) : func(func) {}
-    std::function<void()> func;
+    CombinationalTest(TestCallback<> func) : func(std::move(func)) {}
+    TestCallback<> func;
 
     template <typename T>
     void operator()(T& arg) {
@@ -3870,7 +4033,7 @@ template <typename T>
 class TestArgs {
 public:
     TestArgs(std::initializer_list<T> args) : args(args) {}
-    std::vector<T> args;
+    TestList<T> args;
 
     operator T() const { return args[index]; }
     TestArgs& operator++() {
@@ -3933,7 +4096,7 @@ void setDeathTestState(const char* binary, int death_index);
 void setActiveTestName(const char* name);
 // Runs statement in a child process. Success means the child died and, when
 // message_regex is non-empty, its captured stderr matched that regex.
-bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
+bool runDeathTest(const TestCallback<>& statement, const char* message_regex,
                   zeroerr::String& diagnostic);
 }  // namespace detail
 
@@ -3979,13 +4142,13 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 #pragma pop_macro("_LIBCPP_REMOVE_TRANSITIVE_INCLUDES")
 
-#if defined(ZEROERR_ENABLE_FUZZTEST)
+#if defined(ZEROERR_ENABLE_FUZZTEST) || (defined(ZEROERR_ENABLE_BENCHMARK) && defined(ZEROERR_IMPLEMENTATION))
 #pragma once
 
 
 
 #include <cstdint>
-#include <cstring>
+#include <utility>
 #include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
@@ -4122,12 +4285,8 @@ public:
      * @return double Uniformly distributed double value in range [0,1], excluding 1.
      */
     inline double uniform01() noexcept {
-        auto i = (UINT64_C(0x3ff) << 52U) | (operator()() >> 12U);
-        // can't use union in c++ here for type puning, it's undefined behavior.
-        // std::memcpy is optimized anyways.
-        double d;
-        std::memcpy(&d, &i, sizeof(double));
-        return d - 1.0;
+        // Scale the same 52 random mantissa bits exactly, without type punning.
+        return static_cast<double>(operator()() >> 12U) * (1.0 / (UINT64_C(1) << 52U));
     }
 
     /**
@@ -4167,6 +4326,8 @@ private:
 } // namespace zeroerr
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
+#endif
+#if defined(ZEROERR_ENABLE_FUZZTEST)
 #pragma once
 #include <tuple>
 
@@ -4175,7 +4336,6 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 #include <cstdint>
 #include <stdexcept>
-#include <cstring>
 
 #include <type_traits>
 #include <vector>
@@ -4277,19 +4437,7 @@ struct IRObject {
 
     template <typename T>
     typename std::enable_if<detail::StringLike<T>::owning, void>::type SetScalar(T val) {
-        IRObject next;
-        size_t size = val.size();
-        // Keep the terminator inside ss; adjacent padding is not part of the array.
-        if (size >= sizeof(next.ss)) {
-            next.s = alloc_str(size);
-            std::memcpy(next.s, val.data(), size);
-            next.type = Type::String;
-        } else {
-            std::memcpy(next.ss, val.data(), size);
-            next.ss[size] = 0;
-            next.type = Type::ShortString;
-        }
-        *this = std::move(next);
+        setString(val.data(), val.size());
     }
 
     void SetScalar(const IRObject& obj) { *this = obj; }
@@ -4449,6 +4597,7 @@ struct IRObject {
     static IRObject             FromBinary(std::vector<uint8_t> bin);
 
 private:
+    void setString(const char* data, std::size_t size);
     void moveFrom(IRObject& other) noexcept;
 };
 
@@ -6905,6 +7054,12 @@ zeroerr::String assertionText(const zeroerr::String& condition, const zeroerr::S
 
 
 #include <cstdio>
+#ifdef __linux__
+#include <cerrno>
+#include <cstring>
+#elif defined(__APPLE__)
+#include <sys/sysctl.h>
+#endif
 
 #ifdef ZEROERR_OS_UNIX
 #include <sys/ioctl.h>
@@ -6917,6 +7072,67 @@ zeroerr::String assertionText(const zeroerr::String& condition, const zeroerr::S
 #endif
 
 namespace zeroerr {
+namespace detail {
+#ifdef __linux__
+namespace {
+class ErrnoGuard {
+public:
+    ErrnoGuard() : m_oldErrno(errno) {}
+    ~ErrnoGuard() { errno = m_oldErrno; }
+
+private:
+    int m_oldErrno;
+};
+}  // namespace
+
+// See the comments in Catch2 for the reasoning behind this implementation:
+// https://github.com/catchorg/Catch2/blob/v2.13.1/include/internal/catch_debugger.cpp#L79-L102
+bool platformDebuggerActive() {
+    ErrnoGuard guard;
+    std::FILE* in = std::fopen("/proc/self/status", "r");
+    if (!in) return false;
+    char line[256];
+    while (std::fgets(line, sizeof(line), in)) {
+        static const unsigned PREFIX_LEN = 11;
+        if (std::strncmp(line, "TracerPid:\t", PREFIX_LEN) == 0) {
+            bool active = line[PREFIX_LEN] != '0';
+            std::fclose(in);
+            return active;
+        }
+    }
+    std::fclose(in);
+    return false;
+}
+#elif defined(__APPLE__)
+
+// The following function is taken directly from the following technical note:
+// https://developer.apple.com/library/archive/qa/qa1361/_index.html
+// Returns true if the current process is being debugged (either
+// running under the debugger or has a debugger attached post facto).
+bool platformDebuggerActive() {
+    int        mib[4];
+    kinfo_proc info;
+    size_t     size;
+    // Initialize the flags so that, if sysctl fails for some bizarre
+    // reason, we get a predictable result.
+    info.kp_proc.p_flag = 0;
+    // Initialize mib, which tells sysctl the info we want, in this case
+    // we're looking for information about a specific process ID.
+    mib[0] = CTL_KERN;
+    mib[1] = KERN_PROC;
+    mib[2] = KERN_PROC_PID;
+    mib[3] = getpid();
+    // Call sysctl.
+    size = sizeof(info);
+    if (sysctl(mib, (sizeof(mib) / sizeof(*mib)), &info, &size, 0, 0) != 0) {
+        std::fputs("\nCall to sysctl failed - unable to determine if debugger is active **\n", stderr);
+        return false;
+    }
+    // We're being debugged if the P_TRACED flag is set.
+    return ((info.kp_proc.p_flag & P_TRACED) != 0);
+}
+#endif
+}  // namespace detail
 
 #ifdef ZEROERR_OS_UNIX
 bool isTerminalOutput(OutputStream stream) {
@@ -6969,7 +7185,11 @@ TerminalSize getTerminalWidth() {
 #include <ctime>
 #include <iomanip>
 #include <unordered_set>
+#include <map>
+#include <vector>
+#include <algorithm>
 #ifndef ZEROERR_NO_THREAD_SAFE
+#include <atomic>
 #include <condition_variable>
 #include <exception>
 #include <mutex>
@@ -6989,7 +7209,72 @@ namespace zeroerr {
 
 int _ZEROERR_G_VERBOSE = 0;
 
-thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
+namespace detail {
+static thread_local std::vector<IContextScope*> contextScopes;
+void pushContextScope(IContextScope* scope) { contextScopes.push_back(scope); }
+void popContextScope() { contextScopes.pop_back(); }
+void printContextScopes() {
+    for (auto* scope : contextScopes) scope->str(getStderrPrinter().os);
+}
+}  // namespace detail
+
+// Field sets are usually small and read many times after construction.
+template <class V>
+struct LogFields<V>::Storage {
+    std::vector<value_type> fields;
+    typename std::vector<value_type>::iterator lower(const String& key) {
+        return std::lower_bound(fields.begin(), fields.end(), key,
+            [](const value_type& field, const String& name) { return field.first < name; });
+    }
+};
+
+template <class V>
+LogFields<V>::LogFields(const LogFields& other)
+    : storage_(other.storage_ ? new Storage(*other.storage_) : nullptr) {}
+
+template <class V>
+LogFields<V>::~LogFields() { delete storage_; }
+
+template <class V>
+std::size_t LogFields<V>::size() const noexcept {
+    return storage_ ? storage_->fields.size() : 0;
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::begin() const noexcept {
+    return storage_ ? storage_->fields.data() : nullptr;
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::end() const noexcept {
+    return empty() ? begin() : begin() + size();
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::find(const String& key) const {
+    if (!storage_) return end();
+    auto pos = storage_->lower(key);
+    return pos != storage_->fields.end() && pos->first == key ? &*pos : end();
+}
+
+template <class V>
+const V& LogFields<V>::at(const String& key) const {
+    auto pos = find(key);
+    if (pos == end()) throw std::out_of_range("Unknown log field");
+    return pos->second;
+}
+
+template <class V>
+V& LogFields<V>::operator[](const String& key) {
+    if (!storage_) storage_ = new Storage;
+    auto pos = storage_->lower(key);
+    if (pos == storage_->fields.end() || pos->first != key)
+        pos = storage_->fields.emplace(pos, key, V{});
+    return pos->second;
+}
+
+template class LogFields<int>;
+template class LogFields<String>;
 
 static zeroerr::String       DefaultLogCallback(const LogMessage& msg, bool colorful);
 static LogCustomCallback log_custom_callback = DefaultLogCallback;
@@ -7050,6 +7335,12 @@ void detail::appendLogIntegers(String& out, const LogInfo& info, const LogIntege
 
 constexpr size_t LogStreamMaxSize = 64 * 1024 - 16;
 
+#ifdef ZEROERR_NO_THREAD_SAFE
+template <class T> using LogAtomic = T;
+#else
+template <class T> using LogAtomic = std::atomic<T>;
+#endif
+
 struct DataBlock {
     // Only the owner mutates a block. Publication and recycling are protected
     // by the stream or lane lock and the queue handoff, not by this counter.
@@ -7073,6 +7364,21 @@ struct DataBlock {
     LogMessage* begin() { return (LogMessage*)data; }
     LogMessage* end() { return (LogMessage*)&data[size]; }
 };
+
+// Keep the tail atomic for readers. Producers
+// hold the stream mutex across allocation, placement construction and commit.
+struct LogStream::State {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    detail::Mutex mutex;
+    detail::Mutex output;
+#endif
+    DataBlock* first = new DataBlock();
+    LogAtomic<DataBlock*> last{first};
+};
+
+#ifndef ZEROERR_NO_THREAD_SAFE
+detail::Mutex& LogStream::stream_mutex() { return state->mutex; }
+#endif
 
 #ifndef ZEROERR_NO_THREAD_SAFE
 // A bounded set of producer buffers. Threads keep only a lane index, never
@@ -7151,7 +7457,7 @@ struct LogStream::AsyncWriter {
             lock.unlock();
             std::exception_ptr error;
             try {
-                ZEROERR_LOCK(*owner.output);
+                ZEROERR_LOCK(owner.state->output);
                 owner.logger->flush(lane.pending);
             } catch (...) {
                 error = std::current_exception();
@@ -7177,7 +7483,7 @@ void LogStream::writeAsync(LogMessage& message, unsigned size, MoveMessage move)
     if (lane.active->size + size > LogStreamMaxSize) async->submit(lane);
     auto* block = lane.active;
     move(block->data + block->size, message);
-    commit_block(block, size);
+    block->size += size;
 }
 
 void LogStream::configureAsync(LogMode mode, FlushMode flushing) {
@@ -7207,12 +7513,7 @@ void LogStream::setFlushMode(FlushMode mode) {
     flush_mode = mode;
 }
 
-LogStream::LogStream() {
-    first = m_last = new DataBlock();
-#ifndef ZEROERR_NO_THREAD_SAFE
-    mutex = new detail::Mutex();
-    output = new detail::Mutex();
-#endif
+LogStream::LogStream() : state(new State) {
     setStderrLogger();
 }
 
@@ -7223,47 +7524,44 @@ LogStream::~LogStream() {
         delete async;
     }
     delete spare;
-    delete output;
 #endif
-    while (first) {
-        DataBlock* next = first->next;
-        logger->flush(first);
-        delete first;
-        first = next;
+    while (state->first) {
+        DataBlock* next = state->first->next;
+        logger->flush(state->first);
+        delete state->first;
+        state->first = next;
     }
-    if (logger) delete logger;
-#ifndef ZEROERR_NO_THREAD_SAFE
-    delete mutex;
-#endif
+    delete logger;
+    delete state;
 }
 
 void* LogStream::alloc_block(unsigned size) {
     if (size > LogStreamMaxSize) {
         throw std::runtime_error("LogStream::push: size > LogStreamMaxSize");
     }
-    auto* last = ZEROERR_LOAD(m_last);
+    DataBlock* last = state->last;
     while (last->size + size > LogStreamMaxSize) {
         if (flush_mode == FLUSH_WHEN_FULL) {
 #ifndef ZEROERR_NO_THREAD_SAFE
-            if (first == last) {
+            if (state->first == last) {
                 // Acquire in publication order. Release output before reacquiring
                 // the producer lock, since the next rotation may already be waiting.
-                std::unique_lock<detail::Mutex> writer(*output);
-                first = m_last = spare ? spare : new DataBlock();
+                std::unique_lock<detail::Mutex> writer(state->output);
+                state->first = state->last = spare ? spare : new DataBlock();
                 spare = last;
-                mutex->unlock();
+                state->mutex.unlock();
                 try {
                     logger->flush(last);
                 } catch (...) {
                     last->clear();
                     writer.unlock();
-                    mutex->lock();
+                    state->mutex.lock();
                     throw;
                 }
                 last->clear();
                 writer.unlock();
-                mutex->lock();
-                last = m_last.load();
+                state->mutex.lock();
+                last = state->last.load();
                 continue;
             }
 #endif
@@ -7271,39 +7569,40 @@ void* LogStream::alloc_block(unsigned size) {
             last->clear();
         } else {
             last->next = new DataBlock();
-            last       = last->next;
-            m_last     = last;
+            last = last->next;
+            state->last = last;
         }
     }
     void* p = last->data + last->size;
     return p;
 }
 
-void LogStream::commit_block(DataBlock* block, unsigned size) {
+void LogStream::commit_block(unsigned size) {
+    DataBlock* block = state->last;
     block->size += size;
 }
 
 LogIterator LogStream::current(zeroerr::String message, zeroerr::String function_name, int line) {
     LogIterator iter(*this, message, function_name, line);
-    DataBlock*  last = ZEROERR_LOAD(m_last);
+    DataBlock* last = state->last;
     iter.p           = last;
     iter.q           = reinterpret_cast<LogMessage*>(&(last->data[last->size]));
     return iter;
 }
 
 void LogStream::flush() {
-    ZEROERR_LOCK(*mutex);
+    ZEROERR_LOCK(stream_mutex());
     flush_unlocked();
 }
 
 void LogStream::flush_unlocked() {
 #ifndef ZEROERR_NO_THREAD_SAFE
     if (async) async->drain();
-    std::unique_lock<detail::Mutex> writer(*output, std::defer_lock);
+    std::unique_lock<detail::Mutex> writer(state->output, std::defer_lock);
     if (flush_mode == FLUSH_WHEN_FULL) writer.lock();
 #endif
-    DataBlock* last = ZEROERR_LOAD(m_last);
-    for (DataBlock* p = first; p != last;) {
+    DataBlock* last = state->last;
+    for (DataBlock* p = state->first; p != last;) {
         DataBlock* next = p->next;
         logger->flush(p);
         delete p;
@@ -7311,7 +7610,7 @@ void LogStream::flush_unlocked() {
     }
     logger->flush(last);
     last->clear();
-    first      = last;
+    state->first = last;
 }
 
 static LogMessage* moveBytes(LogMessage* p, unsigned size) {
@@ -7321,7 +7620,7 @@ static LogMessage* moveBytes(LogMessage* p, unsigned size) {
 }
 
 void* LogStream::getRawLog(zeroerr::String func, unsigned line, zeroerr::String name) {
-    for (DataBlock* p = first; p; p = p->next)
+    for (DataBlock* p = state->first; p; p = p->next)
         for (auto q = p->begin(); q < p->end(); q = moveBytes(q, q->info->size))
             if (line == q->info->line && func == q->info->function) return q->getRawLog(name);
     return nullptr;
@@ -7332,7 +7631,7 @@ static bool startWith(const zeroerr::String& str, const zeroerr::String& prefix)
 }
 
 void* LogStream::getRawLog(zeroerr::String func, zeroerr::String msg, zeroerr::String name) {
-    for (DataBlock* p = first; p; p = p->next)
+    for (DataBlock* p = state->first; p; p = p->next)
         for (auto q = p->begin(); q < p->end(); q = moveBytes(q, q->info->size))
             if (startWith(q->info->message, msg) && func == q->info->function)
                 return q->getRawLog(name);
@@ -7341,8 +7640,8 @@ void* LogStream::getRawLog(zeroerr::String func, zeroerr::String msg, zeroerr::S
 
 LogIterator::LogIterator(LogStream& stream, zeroerr::String message, zeroerr::String function_name,
                          int line)
-    : p(stream.first),
-      q(stream.first->begin()),
+    : p(stream.state->first),
+      q(stream.state->first->begin()),
       function_name_filter(function_name),
       message_filter(message),
       line_filter(line) {
@@ -7711,6 +8010,8 @@ LogMessage::LogMessage() {
 }
 }
 
+#include <functional>
+#include <map>
 #include <fstream>
 #include <chrono>
 #include <iostream>
@@ -7788,6 +8089,8 @@ int __llvm_profile_write_buffer(char* buffer);
 #endif
 
 namespace zeroerr {
+
+[[noreturn]] void detail::emptyTestCallback() { throw std::bad_function_call(); }
 
 #ifdef ZEROERR_ENABLE_COVERAGE
 namespace {
@@ -7999,10 +8302,10 @@ static inline zeroerr::String getFileName(zeroerr::String file) {
 }
 
 SubCase::SubCase(zeroerr::String name, zeroerr::String file, unsigned line, TestContext* context,
-                 std::vector<Decorator*> decorators)
-    : TestCase(name, file, line, decorators), context(context) {}
+                 TestList<Decorator*> decorators)
+    : TestCase(name, file, line, std::move(decorators)), context(context) {}
 
-void SubCase::operator<<(std::function<void(TestContext*)> op) {
+void SubCase::operator<<(TestCallback<TestContext*> op) {
     func = op;
     std::stringbuf new_buf;
     context->reporter.subCaseStart(*this, new_buf);
@@ -9254,7 +9557,7 @@ void setActiveTestName(const char* name) {
     g_death_seen  = 0;
 }
 
-bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
+bool runDeathTest(const TestCallback<>& statement, const char* message_regex,
                   zeroerr::String& diagnostic) {
 #ifdef _WIN32
     if (g_death_index >= 0) {
@@ -9349,7 +9652,7 @@ int main(int argc, const char** argv) {
 }
 #endif
 
-#ifdef ZEROERR_ENABLE_FUZZTEST
+#if defined(ZEROERR_ENABLE_FUZZTEST) || defined(ZEROERR_ENABLE_BENCHMARK)
 
 
 #include <random>
@@ -9413,6 +9716,8 @@ uint64_t Rng::rotl(uint64_t x, unsigned k) noexcept { return (x << k) | (x >> (6
 
 }  // namespace zeroerr
 
+#endif
+#ifdef ZEROERR_ENABLE_FUZZTEST
 
 
 
@@ -9559,8 +9864,24 @@ void RunFuzzTest(IFuzzTest& fuzz_test, int seed, int runs, int max_len, int time
 
 
 
+#include <cstring>
 #include <sstream>
 namespace zeroerr {
+
+void IRObject::setString(const char* data, std::size_t size) {
+    IRObject next;
+    // Keep the terminator inside ss; adjacent padding is not part of the array.
+    if (size >= sizeof(next.ss)) {
+        next.s = alloc_str(size);
+        std::memcpy(next.s, data, size);
+        next.type = Type::String;
+    } else {
+        std::memcpy(next.ss, data, size);
+        next.ss[size] = 0;
+        next.type = Type::ShortString;
+    }
+    *this = std::move(next);
+}
 
 void IRObject::Reset() noexcept {
     if (type == Type::String) delete[] s;

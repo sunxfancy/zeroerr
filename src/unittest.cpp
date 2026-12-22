@@ -1,3 +1,5 @@
+#include <functional>
+#include <map>
 #include <fstream>
 #include <chrono>
 #include <iostream>
@@ -75,6 +77,8 @@ int __llvm_profile_write_buffer(char* buffer);
 #endif
 
 namespace zeroerr {
+
+[[noreturn]] void detail::emptyTestCallback() { throw std::bad_function_call(); }
 
 #ifdef ZEROERR_ENABLE_COVERAGE
 namespace {
@@ -286,10 +290,10 @@ static inline zeroerr::String getFileName(zeroerr::String file) {
 }
 
 SubCase::SubCase(zeroerr::String name, zeroerr::String file, unsigned line, TestContext* context,
-                 std::vector<Decorator*> decorators)
-    : TestCase(name, file, line, decorators), context(context) {}
+                 TestList<Decorator*> decorators)
+    : TestCase(name, file, line, std::move(decorators)), context(context) {}
 
-void SubCase::operator<<(std::function<void(TestContext*)> op) {
+void SubCase::operator<<(TestCallback<TestContext*> op) {
     func = op;
     std::stringbuf new_buf;
     context->reporter.subCaseStart(*this, new_buf);
@@ -1541,7 +1545,7 @@ void setActiveTestName(const char* name) {
     g_death_seen  = 0;
 }
 
-bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
+bool runDeathTest(const TestCallback<>& statement, const char* message_regex,
                   zeroerr::String& diagnostic) {
 #ifdef _WIN32
     if (g_death_index >= 0) {

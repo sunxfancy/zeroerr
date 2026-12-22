@@ -12,6 +12,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -58,6 +59,19 @@ static void containers() {
     variable.WithMinSize(11);
     rejects([&] { variable.GetRandomCorpus(rng); });
     rejects([&] { variable.WithSize((std::numeric_limits<unsigned>::max)()); });
+}
+
+static void uniform_sequence() {
+    // Compare with the original IEEE 754 mantissa construction.
+    if (!std::numeric_limits<double>::is_iec559 || sizeof(double) != sizeof(uint64_t)) return;
+    zeroerr::Rng rng(42);
+    auto reference = rng.copy();
+    for (int i = 0; i < 1000; ++i) {
+        uint64_t bits = (UINT64_C(0x3ff) << 52U) | (reference() >> 12U);
+        double value;
+        std::memcpy(&value, &bits, sizeof(value));
+        require(rng.uniform01() == value - 1.0, "Seeded uniform sequence changed");
+    }
 }
 
 static void ranges() {
@@ -162,6 +176,7 @@ int main() {
     try {
         containers<std::vector<int>>();
         containers<std::set<int>>();
+        uniform_sequence();
         ranges();
         serialization();
     } catch (const std::exception& error) {

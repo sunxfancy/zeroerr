@@ -13,10 +13,8 @@
 
 
 #include "zeroerr/string.h"
-#include <tuple>  // this should be removed
 #include <type_traits>
 
-#include <memory>
 #include <cstddef>
 #include <utility>
 

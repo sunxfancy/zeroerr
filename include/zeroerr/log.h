@@ -18,12 +18,12 @@
 #include "zeroerr/print.h"
 
 #include "zeroerr/internal/time.h"
+#include "zeroerr/internal/list.h"
 #include <iosfwd>
 #include <cstddef>
-#include <map>
+#include <new>
 #include "zeroerr/string.h"
 #include <utility>
-#include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -197,12 +197,8 @@ extern int _ZEROERR_G_VERBOSE;
 #undef ZEROERR_G_CONTEXT_SCOPE
 #endif
 
-#define ZEROERR_G_CONTEXT_SCOPE(x)                                                     \
-    if (x) {                                                                           \
-        for (auto* zeroerr_context_scope : zeroerr::_ZEROERR_G_CONTEXT_SCOPE_VECTOR) { \
-            zeroerr_context_scope->str(zeroerr::getStderrPrinter().os);                                     \
-        }                                                                              \
-    }
+#define ZEROERR_G_CONTEXT_SCOPE(x) \
+    if (x) { zeroerr::detail::printContextScopes(); }
 
 #ifdef ZEROERR_PRINT_ASSERT_DEFAULT_PRINTER
 #undef ZEROERR_PRINT_ASSERT_DEFAULT_PRINTER
@@ -219,14 +215,35 @@ extern int _ZEROERR_G_VERBOSE;
 
 namespace detail {
 
-template <typename T, unsigned... I>
-zeroerr::String gen_str(const char* msg, const T& args, seq<I...>) {
-    return format(msg, std::get<I>(args)...);
-}
+// Each argument has its own index, even when several have the same type.
+// The record owns its values inline so deferred logging needs no extra allocation.
+template <std::size_t I, class T>
+struct LogArgument {
+    T value;
+};
 
-template <typename T>
-zeroerr::String gen_str(const char* msg, const T&, seq<>) {
-    return msg;
+template <class Indices, class... T>
+struct LogArguments;
+
+template <unsigned... I, class... T>
+struct LogArguments<seq<I...>, T...> : LogArgument<I, T>... {
+    explicit LogArguments(T&&... values) : LogArgument<I, T>{std::forward<T>(values)}... {}
+
+    template <class F>
+    void visit(std::size_t index, F& visitor) const {
+        visit_impl<sizeof...(T)>::visit(*this, index, visitor);
+    }
+
+    String render(const char* message) const {
+        if (sizeof...(T) == 0) return message;
+        return format(message, LogArgument<I, T>::value...);
+    }
+};
+
+// Found by tuple_get through argument-dependent lookup in visit_impl.
+template <std::size_t I, class T>
+const T& get(const LogArgument<I, T>& argument) {
+    return argument.value;
 }
 
 }  // namespace detail
@@ -238,6 +255,45 @@ enum LogSeverity {
     WARN_l,
     ERROR_l,
     FATAL_l,  // it will contain a stack trace
+};
+
+// Ordered log metadata and rendered fields. Storage lives in log.cpp.
+// Iterators are read-only and insertion can invalidate them.
+template <class Value>
+class LogFields {
+    struct Storage;
+    Storage* storage_ = nullptr;
+
+public:
+    using key_type = String;
+    using mapped_type = Value;
+    using value_type = std::pair<String, Value>;
+    using const_iterator = const value_type*;
+
+    LogFields() = default;
+    LogFields(const LogFields& other);
+    LogFields(LogFields&& other) noexcept : storage_(other.storage_) { other.storage_ = nullptr; }
+    LogFields& operator=(LogFields other) noexcept {
+        std::swap(storage_, other.storage_);
+        return *this;
+    }
+    ~LogFields();
+
+    std::size_t size() const noexcept;
+    bool empty() const noexcept { return size() == 0; }
+    const_iterator begin() const noexcept;
+    const_iterator end() const noexcept;
+    const_iterator find(const String& key) const;
+    std::size_t count(const String& key) const { return find(key) != end(); }
+    const Value& at(const String& key) const;
+    Value& at(const String& key) { return const_cast<Value&>(static_cast<const LogFields&>(*this).at(key)); }
+    Value& operator[](const String& key);
+
+    // Allow callers that include <map> to keep explicitly typed results.
+    template <class Map, typename std::enable_if<
+        std::is_same<typename Map::key_type, String>::value &&
+        std::is_same<typename Map::mapped_type, Value>::value, int>::type = 0>
+    operator Map() const { return Map(begin(), end()); }
 };
 
 /**
@@ -273,11 +329,11 @@ struct LogInfo {
     unsigned                   line;
     unsigned                   size;
     LogSeverity                severity;
-    std::map<zeroerr::String, int> names;
+    LogFields<int> names;
 
     // Literal spans between placeholders, parsed once per logging site.
     struct Literal { const char* data; std::size_t size; };
-    std::vector<Literal> literals;
+    detail::List<Literal> literals;
 
     LogInfo(const char* filename, const char* function, const char* message, const char* category,
             unsigned line, unsigned size, LogSeverity severity);
@@ -337,7 +393,7 @@ extern void resumeLog();
  * @brief LogMessage is a class to store the log message.
  * @details LogMessage is a class to store the log message and a base class
  * for all the messages implementation. You can create a log message with any
- * type of arguments and it will store the arguments in a tuple.
+ * type of argument and stores each value inline.
  * The log message can be converted to a string with the str() function.
  * You can also get the raw pointer of the arguments with the getRawLog() function.
  */
@@ -356,7 +412,7 @@ struct alignas(std::max_align_t) LogMessage {
     // a map of the data indexing by the field name
     // for example: log("print {i}", 1);
     // a map of {"i": "1"} will be returned
-    virtual std::map<zeroerr::String, zeroerr::String> getData() const = 0;
+    virtual LogFields<String> getData() const = 0;
 
     // meta data of this log message
     const LogInfo* info = nullptr;
@@ -371,19 +427,19 @@ struct alignas(std::max_align_t) LogMessage {
 /**
  * @brief LogMessageImpl is the implementation of the LogMessage.
  * @details LogMessageImpl is the implementation of the LogMessage. It stores
- * the arguments in a tuple and provides the str() function to convert the log
+ * the arguments by index and provides the str() function to convert the log
  * message to a string. All fields could be accessed by getRawLog() or getData().
  */
 template <typename... T>
 struct LogMessageImpl final : LogMessage {
-    std::tuple<T...> args;
-    LogMessageImpl(T... args) : LogMessage(), args(std::move(args)...) {}
+    detail::LogArguments<typename detail::gen_seq<sizeof...(T)>::type, T...> args;
+    LogMessageImpl(T... args) : LogMessage(), args(std::forward<T>(args)...) {}
 
     using Integers = detail::IntegerLog<typename std::remove_cv<T>::type...>;
 
     String str() const override {
         // Return the generic formatter's owned result without copying it.
-        if (!Integers::value) return gen_str(info->message, args, detail::gen_seq<sizeof...(T)>{});
+        if (!Integers::value) return args.render(info->message);
         String text;
         appendTo(text);
         return text;
@@ -394,8 +450,8 @@ struct LogMessageImpl final : LogMessage {
     }
 
     template <unsigned... I>
-    void render(String& out, std::false_type, detail::seq<I...> indices) const {
-        out += gen_str(info->message, args, indices);
+    void render(String& out, std::false_type, detail::seq<I...>) const {
+        out += args.render(info->message);
     }
 
     template <unsigned... I>
@@ -408,12 +464,12 @@ struct LogMessageImpl final : LogMessage {
             render(out, std::false_type{}, indices);
             return;
         }
-        const detail::LogInteger values[] = {detail::LogInteger(std::get<I>(args))...,
+        const detail::LogInteger values[] = {detail::LogInteger(detail::tuple_get<I>(args))...,
                                              detail::LogInteger(0)};
         detail::appendLogIntegers(out, *info, values);
     }
 
-    // This is a helper class to get the raw pointer of the tuple
+    // Extract a pointer to the selected argument.
     struct GetTuplePtr {
         void* ptr = nullptr;
         template <typename H>
@@ -424,12 +480,12 @@ struct LogMessageImpl final : LogMessage {
 
     void* getRawLog(zeroerr::String name) const override {
         GetTuplePtr f;
-        detail::visit_at(args, info->names.at(name), f);
+        args.visit(info->names.at(name), f);
         return f.ptr;
     }
 
     struct PrintTupleData {
-        std::map<zeroerr::String, zeroerr::String> data;
+        LogFields<String> data;
         Printer                            print;
         zeroerr::String                        name;
 
@@ -444,11 +500,11 @@ struct LogMessageImpl final : LogMessage {
         }
     };
 
-    std::map<zeroerr::String, zeroerr::String> getData() const override {
+    LogFields<String> getData() const override {
         PrintTupleData printer;
         for (auto it = info->names.begin(); it != info->names.end(); ++it) {
             printer.name = it->first;
-            detail::visit_at(args, it->second, printer);
+            args.visit(it->second, printer);
         }
         return printer.data;
     }
@@ -548,6 +604,8 @@ class LogStream {
 public:
     LogStream();
     virtual ~LogStream();
+    LogStream(const LogStream&) = delete;
+    LogStream& operator=(const LogStream&) = delete;
 
     enum FlushMode { FLUSH_AT_ONCE, FLUSH_WHEN_FULL, FLUSH_MANUALLY };
     enum LogMode { ASYNC, SYNC };
@@ -570,7 +628,7 @@ public:
      * with the arguments. The log message is not written to the log file until
      * the stream is flushed.
      *
-     * The log message is structured as a tuple of the arguments in the inner
+     * The log message is structured as an indexed pack of arguments in the inner
      * implementation class LogMessageImpl. After the log message is created, it
      * used type erasure to return a LogMessage pointer to the caller.
      *
@@ -586,12 +644,12 @@ public:
     PushResult push(T&&... args) {
         static_assert(alignof(LogMessageImpl<detail::to_store_type_t<T>...>) <= alignof(std::max_align_t),
                       "Over-aligned log arguments are not supported");
-        ZEROERR_LOCK(*mutex);
+        ZEROERR_LOCK(stream_mutex());
         unsigned size = sizeof(LogMessageImpl<detail::to_store_type_t<T>...>);
         void* p = alloc_block(size);
         LogMessage* msg =
             new (p) LogMessageImpl<detail::to_store_type_t<T>...>(std::forward<T>(args)...);
-        commit_block(ZEROERR_LOAD(m_last), size);
+        commit_block(size);
         return {msg, size, *this};
     }
 
@@ -611,11 +669,10 @@ public:
             return;
         }
 #endif
-        ZEROERR_LOCK(*mutex);
+        ZEROERR_LOCK(stream_mutex());
         void* storage = alloc_block(sizeof(message));
         new (storage) LogMessageImpl<T...>(std::move(message));
-        auto* last = ZEROERR_LOAD(m_last);
-        commit_block(last, sizeof(message));
+        commit_block(sizeof(message));
         if (flush_mode == FLUSH_AT_ONCE) flush_unlocked();
     }
 
@@ -690,14 +747,13 @@ public:
     friend class LogIterator;
 
 private:
-    DataBlock* first;
-    ZEROERR_ATOMIC(DataBlock*) m_last;
+    struct State;
+    State* state;
     Logger*   logger     = nullptr;
     FlushMode flush_mode = FLUSH_AT_ONCE;
     LogMode   log_mode   = SYNC;
 #ifndef ZEROERR_NO_THREAD_SAFE
-    detail::Mutex* mutex;
-    detail::Mutex* output;
+    detail::Mutex& stream_mutex();
     DataBlock* spare = nullptr;
     struct AsyncWriter;
     AsyncWriter* async = nullptr;
@@ -708,7 +764,7 @@ private:
 
     // The implementation of alloc objects by giving a size
     void* alloc_block(unsigned size);
-    void commit_block(DataBlock* block, unsigned size);
+    void commit_block(unsigned size);
     void flush_unlocked();
 
 
@@ -763,7 +819,11 @@ public:
     virtual void str(zeroerr::StringBuffer& os) const = 0;
 };
 
-extern thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
+namespace detail {
+void pushContextScope(IContextScope* scope);
+void popContextScope();
+void printContextScopes();
+}  // namespace detail
 
 /**
  * @brief Template implementation of context scope
@@ -774,8 +834,8 @@ extern thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
 template <typename F>
 class ContextScope : public IContextScope {
 public:
-    ContextScope(F f) : f_(f) { _ZEROERR_G_CONTEXT_SCOPE_VECTOR.push_back(this); }
-    ~ContextScope() { _ZEROERR_G_CONTEXT_SCOPE_VECTOR.pop_back(); }
+    ContextScope(F f) : f_(f) { detail::pushContextScope(this); }
+    ~ContextScope() { detail::popContextScope(); }
 
     virtual void str(zeroerr::StringBuffer& os) const override { return f_(os); }
 

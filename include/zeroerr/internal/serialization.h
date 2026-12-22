@@ -6,7 +6,6 @@
 
 #include <cstdint>
 #include <stdexcept>
-#include <cstring>
 #include "zeroerr/string.h"
 #include <type_traits>
 #include <vector>
@@ -108,19 +107,7 @@ struct IRObject {
 
     template <typename T>
     typename std::enable_if<detail::StringLike<T>::owning, void>::type SetScalar(T val) {
-        IRObject next;
-        size_t size = val.size();
-        // Keep the terminator inside ss; adjacent padding is not part of the array.
-        if (size >= sizeof(next.ss)) {
-            next.s = alloc_str(size);
-            std::memcpy(next.s, val.data(), size);
-            next.type = Type::String;
-        } else {
-            std::memcpy(next.ss, val.data(), size);
-            next.ss[size] = 0;
-            next.type = Type::ShortString;
-        }
-        *this = std::move(next);
+        setString(val.data(), val.size());
     }
 
     void SetScalar(const IRObject& obj) { *this = obj; }
@@ -280,6 +267,7 @@ struct IRObject {
     static IRObject             FromBinary(std::vector<uint8_t> bin);
 
 private:
+    void setString(const char* data, std::size_t size);
     void moveFrom(IRObject& other) noexcept;
 };
 
