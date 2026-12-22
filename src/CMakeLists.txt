@@ -20,6 +20,10 @@ set(source_files ${source_files} PARENT_SCOPE)
 
 # Add the library
 add_library(zeroerr STATIC ${source_files})
+if(ENABLE_THREAD_SAFE)
+    find_package(Threads REQUIRED)
+    target_link_libraries(zeroerr PUBLIC Threads::Threads)
+endif()
 
 if(ZEROERR_ENABLE_COVERAGE)
     target_compile_features(zeroerr PRIVATE cxx_std_17)
