@@ -1243,12 +1243,17 @@ auto tuple_get(T&& value) -> decltype(get<I>(std::forward<T>(value))) {
 }  // namespace tuple_adl
 using tuple_adl::tuple_get;
 
+// MSVC 19.52 does not match a partial specialization whose default argument
+// pack-expands inside void_t, even when every tuple_get expression is valid.
+// The same expressions in a helper return type remain usable for detection.
+template <typename T, unsigned... I>
+auto tuple_gets_exist(seq<I...>) -> void_t<decltype(tuple_get<I>(std::declval<const T&>()))...>;
+
 template <typename T, typename Sequence, typename = void>
 struct has_tuple_get : std::false_type {};
 
 template <typename T, unsigned... I>
-struct has_tuple_get<T, seq<I...>, void_t<decltype(tuple_get<I>(std::declval<const T&>()))...>>
-    : std::true_type {};
+struct has_tuple_get<T, seq<I...>, decltype(tuple_gets_exist<T>(seq<I...>()))> : std::true_type {};
 
 template <typename T, typename = void>
 struct is_tuple_like : std::false_type {};
@@ -8397,7 +8402,12 @@ void setDeathTestState(const char* binary, int death_index) {
     g_death_seen   = 0;
 }
 
-void setActiveTestName(const char* name) { g_active_test = name ? name : ""; }
+void setActiveTestName(const char* name) {
+    g_active_test = name ? name : "";
+    // Death-test indexes are counted inside one test case. The Windows child
+    // reruns only that case, so the parent must restart the count as well.
+    g_death_seen  = 0;
+}
 
 bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
                   zeroerr::String& diagnostic) {

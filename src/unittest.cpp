@@ -1534,7 +1534,12 @@ void setDeathTestState(const char* binary, int death_index) {
     g_death_seen   = 0;
 }
 
-void setActiveTestName(const char* name) { g_active_test = name ? name : ""; }
+void setActiveTestName(const char* name) {
+    g_active_test = name ? name : "";
+    // Death-test indexes are counted inside one test case. The Windows child
+    // reruns only that case, so the parent must restart the count as well.
+    g_death_seen  = 0;
+}
 
 bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
                   zeroerr::String& diagnostic) {
