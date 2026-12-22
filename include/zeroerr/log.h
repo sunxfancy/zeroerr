@@ -18,6 +18,7 @@
 #include "zeroerr/print.h"
 
 #include "zeroerr/internal/time.h"
+#include "zeroerr/internal/list.h"
 #include <iosfwd>
 #include <cstddef>
 #include <new>
@@ -164,19 +165,21 @@ extern int _ZEROERR_G_VERBOSE;
 
 #define ZEROERR_VERBOSE(v) if (zeroerr::_ZEROERR_G_VERBOSE >= (v))
 
+// A static stream may drain after its call sites would have been destroyed.
+// Keep one immutable descriptor per site for the lifetime of the process.
 #define ZEROERR_LOG_(severity, message, ...)                                        \
     do {                                                                            \
         ZEROERR_G_CONTEXT_SCOPE(true);                                              \
         auto msg = zeroerr::makeLogRecord(__VA_ARGS__);                             \
                                                                                     \
-        static zeroerr::LogInfo log_info{__FILE__,                                  \
+        static const auto* const log_info = new zeroerr::LogInfo{__FILE__,          \
                                          __func__,                                  \
                                          message,                                   \
                                          ZEROERR_LOG_CATEGORY,                      \
                                          __LINE__,                                  \
                                          sizeof(msg.entry),                         \
                                          zeroerr::LogSeverity::severity};           \
-        msg.entry.info = &log_info;                                                 \
+        msg.entry.info = log_info;                                                  \
         msg.stream.write(std::move(msg.entry));                                     \
     } while (0)
 
@@ -328,9 +331,35 @@ struct LogInfo {
     LogSeverity                severity;
     LogFields<int> names;
 
+    // Literal spans between placeholders, parsed once per logging site.
+    struct Literal { const char* data; std::size_t size; };
+    detail::List<Literal> literals;
+
     LogInfo(const char* filename, const char* function, const char* message, const char* category,
             unsigned line, unsigned size, LogSeverity severity);
 };
+
+namespace detail {
+struct LogInteger {
+    unsigned long long magnitude;
+    bool negative;
+    template <typename T>
+    explicit LogInteger(T value)
+        : magnitude(static_cast<unsigned long long>(value)), negative(value < 0) {
+        if (negative) magnitude = 0 - magnitude;
+    }
+};
+
+template <typename... T> struct IntegerLog;
+template <> struct IntegerLog<> : std::true_type {};
+template <typename T, typename... Rest>
+struct IntegerLog<T, Rest...> : std::integral_constant<bool,
+    std::is_integral<T>::value && !std::is_same<T, bool>::value &&
+    !std::is_same<T, char>::value && !std::is_same<T, wchar_t>::value &&
+    sizeof(T) <= sizeof(unsigned long long) && IntegerLog<Rest...>::value> {};
+
+void appendLogIntegers(String& out, const LogInfo& info, const LogInteger* values);
+}  // namespace detail
 
 struct LogMessage;
 typedef zeroerr::String (*LogCustomCallback)(const LogMessage&, bool colorful);
@@ -374,6 +403,8 @@ struct alignas(std::max_align_t) LogMessage {
 
     // convert the log message to a string
     virtual zeroerr::String str() const = 0;
+    // Append the body without a line terminator. Preserve custom message types.
+    virtual void appendTo(String& out) const { out += str(); }
 
     // get the raw data pointer of the field with the name
     virtual void* getRawLog(zeroerr::String name) const = 0;
@@ -404,8 +435,38 @@ struct LogMessageImpl final : LogMessage {
     detail::LogArguments<typename detail::gen_seq<sizeof...(T)>::type, T...> args;
     LogMessageImpl(T... args) : LogMessage(), args(std::forward<T>(args)...) {}
 
-    zeroerr::String str() const override {
-        return args.render(info->message);
+    using Integers = detail::IntegerLog<typename std::remove_cv<T>::type...>;
+
+    String str() const override {
+        // Return the generic formatter's owned result without copying it.
+        if (!Integers::value) return args.render(info->message);
+        String text;
+        appendTo(text);
+        return text;
+    }
+
+    void appendTo(String& out) const override {
+        render(out, Integers{}, detail::gen_seq<sizeof...(T)>{});
+    }
+
+    template <unsigned... I>
+    void render(String& out, std::false_type, detail::seq<I...>) const {
+        out += args.render(info->message);
+    }
+
+    template <unsigned... I>
+    void render(String& out, std::true_type, detail::seq<I...> indices) const {
+        if (sizeof...(I) == 0) {
+            out += info->message;
+            return;
+        }
+        if (info->literals.size() != sizeof...(I) + 1) {
+            render(out, std::false_type{}, indices);
+            return;
+        }
+        const detail::LogInteger values[] = {detail::LogInteger(detail::tuple_get<I>(args))...,
+                                             detail::LogInteger(0)};
+        detail::appendLogIntegers(out, *info, values);
     }
 
     // Extract a pointer to the selected argument.
@@ -599,6 +660,15 @@ public:
     void write(LogMessageImpl<T...>&& message) {
         static_assert(alignof(LogMessageImpl<T...>) <= alignof(std::max_align_t),
                       "Over-aligned log arguments are not supported");
+#ifndef ZEROERR_NO_THREAD_SAFE
+        if (async && flush_mode == FLUSH_WHEN_FULL) {
+            writeAsync(message, sizeof(message), [](void* storage, LogMessage& source) {
+                using Entry = LogMessageImpl<T...>;
+                new (storage) Entry(std::move(static_cast<Entry&>(source)));
+            });
+            return;
+        }
+#endif
         ZEROERR_LOCK(stream_mutex());
         void* storage = alloc_block(sizeof(message));
         new (storage) LogMessageImpl<T...>(std::move(message));
@@ -651,23 +721,27 @@ public:
     void flush();
     void setFileLogger(zeroerr::String name, DirMode mode1 = SINGLE_FILE, DirMode mode2 = SINGLE_FILE,
                        DirMode mode3 = SINGLE_FILE);
+    // Single file, one message body per line. Bypasses the global callback.
+    void setMessageOnlyFileLogger(const String& name);
     void setStdoutLogger();
     void setStderrLogger();
 
     static LogStream& getDefault();
 
-    void setFlushAtOnce() { flush_mode = FLUSH_AT_ONCE; }
-    void setFlushWhenFull() { flush_mode = FLUSH_WHEN_FULL; }
-    void setFlushManually() { flush_mode = FLUSH_MANUALLY; }
-    void setAsyncLog() { log_mode = ASYNC; }
-    void setSyncLog() { log_mode = SYNC; }
+    void setFlushAtOnce() { setFlushMode(FLUSH_AT_ONCE); }
+    void setFlushWhenFull() { setFlushMode(FLUSH_WHEN_FULL); }
+    void setFlushManually() { setFlushMode(FLUSH_MANUALLY); }
+    // With full-block flushing, use a bounded background writer. Configure
+    // before starting producers. Explicit flush waits for all queued blocks.
+    void setAsyncLog() { setLogMode(ASYNC); }
+    void setSyncLog() { setLogMode(SYNC); }
 
     FlushMode getFlushMode() const { return flush_mode; }
-    void      setFlushMode(FlushMode mode) { flush_mode = mode; }
+    void      setFlushMode(FlushMode mode);
     LogMode   getLogMode() const { return log_mode; }
-    void      setLogMode(LogMode mode) { log_mode = mode; }
+    void      setLogMode(LogMode mode);
 
-    // Compatibility flag; publication now always uses the stream mutex.
+    // Compatibility flag. Producers use the stream mutex or a lane mutex.
     bool use_lock_free = true;
 
     friend class LogIterator;
@@ -680,6 +754,12 @@ private:
     LogMode   log_mode   = SYNC;
 #ifndef ZEROERR_NO_THREAD_SAFE
     detail::Mutex& stream_mutex();
+    DataBlock* spare = nullptr;
+    struct AsyncWriter;
+    AsyncWriter* async = nullptr;
+    using MoveMessage = void (*)(void*, LogMessage&);
+    void writeAsync(LogMessage& message, unsigned size, MoveMessage move);
+    void configureAsync(LogMode mode, FlushMode flushing);
 #endif
 
     // The implementation of alloc objects by giving a size

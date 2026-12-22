@@ -11,7 +11,7 @@ endfunction()
 
 set(core_headers
     internal/config.h string.h buffer.h color.h internal/console.h
-    internal/debugbreak.h internal/threadsafe.h internal/time.h internal/fuzz_signal.h internal/typetraits.h
+    internal/debugbreak.h internal/threadsafe.h internal/list.h internal/time.h internal/fuzz_signal.h internal/typetraits.h
     internal/text.h print.h internal/decomposition.h format.h dbg.h assert.h log.h unittest.h)
 set(fuzz_headers internal/serialization.h domains/domain.h domains/in_range.h
     domains/element_of.h domains/container_of.h domains/aggregate_of.h domains/arbitrary.h fuzztest.h)

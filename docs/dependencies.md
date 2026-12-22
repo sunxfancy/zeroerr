@@ -43,8 +43,8 @@ should include the headers for any standard types they use themselves. Rebuild
 the library and all consumers together because these public types changed ABI.
 
 - `LogStream` keeps its mutex and atomic tail in private implementation state.
-  Thread-safe builds still use `std::atomic` for the tail and published block
-  sizes. Rebuild the library and its consumers when changing this layout.
+  Thread-safe builds keep the tail atomic. Stream and lane locks protect
+  block publication. Rebuild the library and its consumers when changing this layout.
 - `LogMessageImpl::args` now stores arguments inline by index. Callers using
   `std::get` directly on that member should use `getRawLog` or `getData` for
   named fields instead. To print or log a `std::tuple`, include `<tuple>` in

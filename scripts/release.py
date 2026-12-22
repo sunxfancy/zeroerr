@@ -12,6 +12,20 @@ def git(*args):
     return subprocess.check_output(['git', *args], text=True).strip()
 
 
+NUMBER = r'(0|[1-9][0-9]*)'
+TAG = re.compile(r'v' + r'\.'.join([NUMBER] * 3) + r'(?:-(alpha|beta|rc)\.' + NUMBER + r')?')
+CONFIG = 'include/zeroerr/internal/config.h'
+
+
+def parse(tag):
+    match = TAG.fullmatch(tag)
+    if not match:
+        raise ValueError('Expected vX.Y.Z or vX.Y.Z-{alpha,beta,rc}.N')
+    major, minor, patch, stage, serial = match.groups()
+    return (int(major), int(minor), int(patch),
+            ('alpha', 'beta', 'rc', None).index(stage), int(serial or 0))
+
+
 def version(text):
     numbers = []
     for part in ('MAJOR', 'MINOR', 'PATCH'):
@@ -19,20 +33,25 @@ def version(text):
         if not match:
             raise ValueError('Missing version macro: ' + part)
         numbers.append(str(int(match.group(1))))
-    return 'v' + '.'.join(numbers)
+    suffix = re.search(r'^#define ZEROERR_VERSION_SUFFIX "([^"]*)"', text, re.M)
+    return 'v' + '.'.join(numbers) + (suffix[1] if suffix else '')
+
+
+def check_versions(tag, sha):
+    parse(tag)
+    for path in (CONFIG, 'zeroerr.hpp'):
+        if version(git('show', sha + ':' + path)) != tag:
+            raise ValueError('Tag does not match version in ' + path)
 
 
 def validate(tag, expected_sha=None):
-    if not re.fullmatch(r'v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)', tag):
-        raise ValueError('Use a stable version tag such as v0.4.2')
+    parse(tag)
     sha = git('rev-parse', '--verify', 'refs/tags/' + tag + '^{commit}')
     if expected_sha and sha != expected_sha:
         raise ValueError('Release tag moved after validation')
     if subprocess.call(['git', 'merge-base', '--is-ancestor', sha, 'refs/remotes/origin/master']):
         raise ValueError('Release commit must already be merged into master')
-    for path in ('include/zeroerr/internal/config.h', 'zeroerr.hpp'):
-        if version(git('show', sha + ':' + path)) != tag:
-            raise ValueError('Tag does not match version in ' + path)
+    check_versions(tag, sha)
     return sha
 
 

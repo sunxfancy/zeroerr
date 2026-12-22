@@ -5,6 +5,7 @@
 #define ZEROERR_VERSION_MAJOR 0
 #define ZEROERR_VERSION_MINOR 5
 #define ZEROERR_VERSION_PATCH 0
+#define ZEROERR_VERSION_SUFFIX ""
 #define ZEROERR_VERSION \
     (ZEROERR_VERSION_MAJOR * 10000 + ZEROERR_VERSION_MINOR * 100 + ZEROERR_VERSION_PATCH)
 
@@ -12,7 +13,7 @@
 
 #define ZEROERR_VERSION_STR_BUILDER(a, b, c) ZEROERR_STR(a) "." ZEROERR_STR(b) "." ZEROERR_STR(c)
 #define ZEROERR_VERSION_STR \
-    ZEROERR_VERSION_STR_BUILDER(ZEROERR_VERSION_MAJOR, ZEROERR_VERSION_MINOR, ZEROERR_VERSION_PATCH)
+    ZEROERR_VERSION_STR_BUILDER(ZEROERR_VERSION_MAJOR, ZEROERR_VERSION_MINOR, ZEROERR_VERSION_PATCH) ZEROERR_VERSION_SUFFIX
 
 // If you just wish to use the color without dynamic
 // enable or disable it, you can uncomment the following line
@@ -501,6 +502,10 @@ inline bool operator>(const String& a, const String& b) noexcept { return a.comp
 inline bool operator<=(const String& a, const String& b) noexcept { return a.compare(b) <= 0; }
 inline bool operator>=(const String& a, const String& b) noexcept { return a.compare(b) >= 0; }
 String      operator+(const String& a, const String& b);
+inline String operator+(String&& a, const String& b) {
+    a.append(b);
+    return static_cast<String&&>(a);
+}
 
 template <class Stream, class T,
           typename std::enable_if<std::is_same<typename std::decay<T>::type, String>::value &&
@@ -962,6 +967,104 @@ private: Mutex& mutex_;
 #endif
 
 #pragma pop_macro("_LIBCPP_REMOVE_TRANSITIVE_INCLUDES")
+
+#pragma once
+
+#include <cstddef>
+#include <initializer_list>
+#include <new>
+#include <type_traits>
+#include <utility>
+
+namespace zeroerr {
+namespace detail {
+// Log literal and test argument lists own their elements. Empty lists do not allocate.
+template <class T>
+class List {
+    T* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+
+    explicit List(std::size_t capacity) : capacity_(capacity) {
+        if (!capacity) return;
+        if (capacity > std::size_t(-1) / sizeof(T)) throw std::bad_array_new_length();
+#if defined(__cpp_aligned_new)
+        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity, std::align_val_t(alignof(T))));
+#else
+        static_assert(alignof(T) <= alignof(std::max_align_t), "Over-aligned elements require C++17");
+        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity));
+#endif
+    }
+
+public:
+    using value_type = T;
+    List() = default;
+    List(std::initializer_list<T> values) : List(values.size()) {
+        for (const auto& value : values) push_back(value);
+    }
+    List(const List& other) : List(other.size()) {
+        for (const auto& value : other) push_back(value);
+    }
+    // Accept existing vectors of decorators and command-line arguments.
+    template <class Range, typename std::enable_if<
+        std::is_same<typename Range::value_type, T>::value, int>::type = 0>
+    List(const Range& values) : List(values.size()) {
+        for (const auto& value : values) push_back(value);
+    }
+    List(List&& other) noexcept { swap(other); }
+    List& operator=(List other) noexcept {
+        swap(other);
+        return *this;
+    }
+    ~List() {
+        clear();
+#if defined(__cpp_aligned_new)
+        ::operator delete(data_, std::align_val_t(alignof(T)));
+#else
+        ::operator delete(data_);
+#endif
+    }
+    void swap(List& other) noexcept {
+        std::swap(data_, other.data_);
+        std::swap(size_, other.size_);
+        std::swap(capacity_, other.capacity_);
+    }
+    void clear() noexcept {
+        while (size_) data_[--size_].~T();
+    }
+    void reserve(std::size_t capacity) {
+        if (capacity <= capacity_) return;
+        List next(capacity);
+        for (auto& value : *this) next.push_back(std::move_if_noexcept(value));
+        swap(next);
+    }
+    template <class... Args>
+    T& emplace_back(Args&&... args) {
+        if (size_ == capacity_) {
+            // Materialize arguments before relocating any referenced elements.
+            T value(std::forward<Args>(args)...);
+            if (size_ > std::size_t(-1) / 2) throw std::bad_array_new_length();
+            reserve(size_ ? size_ * 2 : 1);
+            return emplace_back(std::move_if_noexcept(value));
+        }
+        ::new (static_cast<void*>(data_ + size_)) T(std::forward<Args>(args)...);
+        return data_[size_++];
+    }
+    void push_back(const T& value) { emplace_back(value); }
+    void push_back(T&& value) { emplace_back(std::move(value)); }
+    std::size_t size() const noexcept { return size_; }
+    bool empty() const noexcept { return size_ == 0; }
+    const T& back() const { return data_[size_ - 1]; }
+    T* begin() noexcept { return data_; }
+    const T* begin() const noexcept { return data_; }
+    T* end() noexcept { return size_ ? data_ + size_ : data_; }
+    const T* end() const noexcept { return size_ ? data_ + size_ : data_; }
+    T& operator[](std::size_t i) { return data_[i]; }
+    const T& operator[](std::size_t i) const { return data_[i]; }
+};
+
+}  // namespace detail
+}  // namespace zeroerr
 
 #pragma once
 namespace zeroerr {
@@ -2636,6 +2739,7 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+
 #include <iosfwd>
 #include <cstddef>
 #include <new>
@@ -2782,19 +2886,21 @@ extern int _ZEROERR_G_VERBOSE;
 
 #define ZEROERR_VERBOSE(v) if (zeroerr::_ZEROERR_G_VERBOSE >= (v))
 
+// A static stream may drain after its call sites would have been destroyed.
+// Keep one immutable descriptor per site for the lifetime of the process.
 #define ZEROERR_LOG_(severity, message, ...)                                        \
     do {                                                                            \
         ZEROERR_G_CONTEXT_SCOPE(true);                                              \
         auto msg = zeroerr::makeLogRecord(__VA_ARGS__);                             \
                                                                                     \
-        static zeroerr::LogInfo log_info{__FILE__,                                  \
+        static const auto* const log_info = new zeroerr::LogInfo{__FILE__,          \
                                          __func__,                                  \
                                          message,                                   \
                                          ZEROERR_LOG_CATEGORY,                      \
                                          __LINE__,                                  \
                                          sizeof(msg.entry),                         \
                                          zeroerr::LogSeverity::severity};           \
-        msg.entry.info = &log_info;                                                 \
+        msg.entry.info = log_info;                                                  \
         msg.stream.write(std::move(msg.entry));                                     \
     } while (0)
 
@@ -2946,9 +3052,35 @@ struct LogInfo {
     LogSeverity                severity;
     LogFields<int> names;
 
+    // Literal spans between placeholders, parsed once per logging site.
+    struct Literal { const char* data; std::size_t size; };
+    detail::List<Literal> literals;
+
     LogInfo(const char* filename, const char* function, const char* message, const char* category,
             unsigned line, unsigned size, LogSeverity severity);
 };
+
+namespace detail {
+struct LogInteger {
+    unsigned long long magnitude;
+    bool negative;
+    template <typename T>
+    explicit LogInteger(T value)
+        : magnitude(static_cast<unsigned long long>(value)), negative(value < 0) {
+        if (negative) magnitude = 0 - magnitude;
+    }
+};
+
+template <typename... T> struct IntegerLog;
+template <> struct IntegerLog<> : std::true_type {};
+template <typename T, typename... Rest>
+struct IntegerLog<T, Rest...> : std::integral_constant<bool,
+    std::is_integral<T>::value && !std::is_same<T, bool>::value &&
+    !std::is_same<T, char>::value && !std::is_same<T, wchar_t>::value &&
+    sizeof(T) <= sizeof(unsigned long long) && IntegerLog<Rest...>::value> {};
+
+void appendLogIntegers(String& out, const LogInfo& info, const LogInteger* values);
+}  // namespace detail
 
 struct LogMessage;
 typedef zeroerr::String (*LogCustomCallback)(const LogMessage&, bool colorful);
@@ -2992,6 +3124,8 @@ struct alignas(std::max_align_t) LogMessage {
 
     // convert the log message to a string
     virtual zeroerr::String str() const = 0;
+    // Append the body without a line terminator. Preserve custom message types.
+    virtual void appendTo(String& out) const { out += str(); }
 
     // get the raw data pointer of the field with the name
     virtual void* getRawLog(zeroerr::String name) const = 0;
@@ -3022,8 +3156,38 @@ struct LogMessageImpl final : LogMessage {
     detail::LogArguments<typename detail::gen_seq<sizeof...(T)>::type, T...> args;
     LogMessageImpl(T... args) : LogMessage(), args(std::forward<T>(args)...) {}
 
-    zeroerr::String str() const override {
-        return args.render(info->message);
+    using Integers = detail::IntegerLog<typename std::remove_cv<T>::type...>;
+
+    String str() const override {
+        // Return the generic formatter's owned result without copying it.
+        if (!Integers::value) return args.render(info->message);
+        String text;
+        appendTo(text);
+        return text;
+    }
+
+    void appendTo(String& out) const override {
+        render(out, Integers{}, detail::gen_seq<sizeof...(T)>{});
+    }
+
+    template <unsigned... I>
+    void render(String& out, std::false_type, detail::seq<I...>) const {
+        out += args.render(info->message);
+    }
+
+    template <unsigned... I>
+    void render(String& out, std::true_type, detail::seq<I...> indices) const {
+        if (sizeof...(I) == 0) {
+            out += info->message;
+            return;
+        }
+        if (info->literals.size() != sizeof...(I) + 1) {
+            render(out, std::false_type{}, indices);
+            return;
+        }
+        const detail::LogInteger values[] = {detail::LogInteger(detail::tuple_get<I>(args))...,
+                                             detail::LogInteger(0)};
+        detail::appendLogIntegers(out, *info, values);
     }
 
     // Extract a pointer to the selected argument.
@@ -3217,6 +3381,15 @@ public:
     void write(LogMessageImpl<T...>&& message) {
         static_assert(alignof(LogMessageImpl<T...>) <= alignof(std::max_align_t),
                       "Over-aligned log arguments are not supported");
+#ifndef ZEROERR_NO_THREAD_SAFE
+        if (async && flush_mode == FLUSH_WHEN_FULL) {
+            writeAsync(message, sizeof(message), [](void* storage, LogMessage& source) {
+                using Entry = LogMessageImpl<T...>;
+                new (storage) Entry(std::move(static_cast<Entry&>(source)));
+            });
+            return;
+        }
+#endif
         ZEROERR_LOCK(stream_mutex());
         void* storage = alloc_block(sizeof(message));
         new (storage) LogMessageImpl<T...>(std::move(message));
@@ -3269,23 +3442,27 @@ public:
     void flush();
     void setFileLogger(zeroerr::String name, DirMode mode1 = SINGLE_FILE, DirMode mode2 = SINGLE_FILE,
                        DirMode mode3 = SINGLE_FILE);
+    // Single file, one message body per line. Bypasses the global callback.
+    void setMessageOnlyFileLogger(const String& name);
     void setStdoutLogger();
     void setStderrLogger();
 
     static LogStream& getDefault();
 
-    void setFlushAtOnce() { flush_mode = FLUSH_AT_ONCE; }
-    void setFlushWhenFull() { flush_mode = FLUSH_WHEN_FULL; }
-    void setFlushManually() { flush_mode = FLUSH_MANUALLY; }
-    void setAsyncLog() { log_mode = ASYNC; }
-    void setSyncLog() { log_mode = SYNC; }
+    void setFlushAtOnce() { setFlushMode(FLUSH_AT_ONCE); }
+    void setFlushWhenFull() { setFlushMode(FLUSH_WHEN_FULL); }
+    void setFlushManually() { setFlushMode(FLUSH_MANUALLY); }
+    // With full-block flushing, use a bounded background writer. Configure
+    // before starting producers. Explicit flush waits for all queued blocks.
+    void setAsyncLog() { setLogMode(ASYNC); }
+    void setSyncLog() { setLogMode(SYNC); }
 
     FlushMode getFlushMode() const { return flush_mode; }
-    void      setFlushMode(FlushMode mode) { flush_mode = mode; }
+    void      setFlushMode(FlushMode mode);
     LogMode   getLogMode() const { return log_mode; }
-    void      setLogMode(LogMode mode) { log_mode = mode; }
+    void      setLogMode(LogMode mode);
 
-    // Compatibility flag; publication now always uses the stream mutex.
+    // Compatibility flag. Producers use the stream mutex or a lane mutex.
     bool use_lock_free = true;
 
     friend class LogIterator;
@@ -3298,6 +3475,12 @@ private:
     LogMode   log_mode   = SYNC;
 #ifndef ZEROERR_NO_THREAD_SAFE
     detail::Mutex& stream_mutex();
+    DataBlock* spare = nullptr;
+    struct AsyncWriter;
+    AsyncWriter* async = nullptr;
+    using MoveMessage = void (*)(void*, LogMessage&);
+    void writeAsync(LogMessage& message, unsigned size, MoveMessage move);
+    void configureAsync(LogMode mode, FlushMode flushing);
 #endif
 
     // The implementation of alloc objects by giving a size
@@ -3414,6 +3597,7 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+
 #include <iosfwd>
 #include <initializer_list>
 #include <new>
@@ -3504,89 +3688,8 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 namespace zeroerr {
 
 class IReporter;
-// Test metadata and argument lists own their elements. Empty lists do not allocate.
 template <class T>
-class TestList {
-    T* data_ = nullptr;
-    std::size_t size_ = 0;
-    std::size_t capacity_ = 0;
-
-    explicit TestList(std::size_t capacity) : capacity_(capacity) {
-        if (!capacity) return;
-        if (capacity > std::size_t(-1) / sizeof(T)) throw std::bad_array_new_length();
-#if defined(__cpp_aligned_new)
-        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity, std::align_val_t(alignof(T))));
-#else
-        static_assert(alignof(T) <= alignof(std::max_align_t), "Over-aligned tests require C++17");
-        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity));
-#endif
-    }
-
-public:
-    using value_type = T;
-    TestList() = default;
-    TestList(std::initializer_list<T> values) : TestList(values.size()) {
-        for (const auto& value : values) push_back(value);
-    }
-    TestList(const TestList& other) : TestList(other.size()) {
-        for (const auto& value : other) push_back(value);
-    }
-    // Accept existing vectors of decorators and command-line arguments.
-    template <class Range, typename std::enable_if<
-        std::is_same<typename Range::value_type, T>::value, int>::type = 0>
-    TestList(const Range& values) : TestList(values.size()) {
-        for (const auto& value : values) push_back(value);
-    }
-    TestList(TestList&& other) noexcept { swap(other); }
-    TestList& operator=(TestList other) noexcept {
-        swap(other);
-        return *this;
-    }
-    ~TestList() {
-        clear();
-#if defined(__cpp_aligned_new)
-        ::operator delete(data_, std::align_val_t(alignof(T)));
-#else
-        ::operator delete(data_);
-#endif
-    }
-    void swap(TestList& other) noexcept {
-        std::swap(data_, other.data_);
-        std::swap(size_, other.size_);
-        std::swap(capacity_, other.capacity_);
-    }
-    void clear() noexcept {
-        while (size_) data_[--size_].~T();
-    }
-    void reserve(std::size_t capacity) {
-        if (capacity <= capacity_) return;
-        TestList next(capacity);
-        for (auto& value : *this) next.push_back(std::move_if_noexcept(value));
-        swap(next);
-    }
-    template <class... Args>
-    T& emplace_back(Args&&... args) {
-        if (size_ == capacity_) {
-            // Materialize arguments before relocating any referenced elements.
-            T value(std::forward<Args>(args)...);
-            if (size_ > std::size_t(-1) / 2) throw std::bad_array_new_length();
-            reserve(size_ ? size_ * 2 : 1);
-            return emplace_back(std::move_if_noexcept(value));
-        }
-        ::new (static_cast<void*>(data_ + size_)) T(std::forward<Args>(args)...);
-        return data_[size_++];
-    }
-    void push_back(const T& value) { emplace_back(value); }
-    void push_back(T&& value) { emplace_back(std::move(value)); }
-    std::size_t size() const noexcept { return size_; }
-    bool empty() const noexcept { return size_ == 0; }
-    T* begin() noexcept { return data_; }
-    const T* begin() const noexcept { return data_; }
-    T* end() noexcept { return size_ ? data_ + size_ : data_; }
-    const T* end() const noexcept { return size_ ? data_ + size_ : data_; }
-    T& operator[](std::size_t i) { return data_[i]; }
-    const T& operator[](std::size_t i) const { return data_[i]; }
-};
+using TestList = detail::List<T>;
 
 namespace detail {
 [[noreturn]] void emptyTestCallback();
@@ -7076,6 +7179,8 @@ TerminalSize getTerminalWidth() {
 
 
 #include <cstdio>
+#include <cstring>
+#include <cstdint>
 #include <cstddef>
 #include <ctime>
 #include <iomanip>
@@ -7085,6 +7190,10 @@ TerminalSize getTerminalWidth() {
 #include <algorithm>
 #ifndef ZEROERR_NO_THREAD_SAFE
 #include <atomic>
+#include <condition_variable>
+#include <exception>
+#include <mutex>
+#include <thread>
 #endif
 
 #ifdef _WIN32
@@ -7182,16 +7291,45 @@ LogInfo::LogInfo(const char* filename, const char* function, const char* message
       size(size),
       severity(severity),
       names() {
+    const char* literal = message;
+    bool simple = true;
     for (const char* p = message; *p; p++)
         if (*p == '{') {
             const char* q = p + 1;
-            while (*q && *q != '}') q++;
+            while (*q && *q != '}') {
+                if (*q == '{') simple = false;
+                ++q;
+            }
             if (*q == '}') {
                 zeroerr::String N(p + 1, (size_t)(q - p - 1));
                 names[N] = static_cast<int>(names.size());
-                p        = q;
-            }
-        }
+                literals.push_back({literal, static_cast<std::size_t>(p - literal)});
+                literal = q + 1;
+                p = q;
+            } else simple = false;
+        } else if (*p == '}') simple = false;
+    if (simple)
+        literals.push_back({literal, std::strlen(literal)});
+    else
+        literals.clear();
+}
+
+void detail::appendLogIntegers(String& out, const LogInfo& info, const LogInteger* values) {
+    for (std::size_t i = 0; i + 1 < info.literals.size(); ++i) {
+        const auto& span = info.literals[i];
+        out.append(span.data, span.size);
+        char digits[32];
+        char* end = digits + sizeof(digits);
+        char* pos = end;
+        auto value = values[i].magnitude;
+        do {
+            *--pos = static_cast<char>('0' + value % 10);
+            value /= 10;
+        } while (value);
+        if (values[i].negative) *--pos = '-';
+        out.append(pos, static_cast<std::size_t>(end - pos));
+    }
+    out.append(info.literals.back().data, info.literals.back().size);
 }
 
 
@@ -7204,7 +7342,9 @@ template <class T> using LogAtomic = std::atomic<T>;
 #endif
 
 struct DataBlock {
-    LogAtomic<size_t> size;
+    // Only the owner mutates a block. Publication and recycling are protected
+    // by the stream or lane lock and the queue handoff, not by this counter.
+    size_t size;
     DataBlock* next = nullptr;
     alignas(std::max_align_t) char data[LogStreamMaxSize];
 
@@ -7225,11 +7365,12 @@ struct DataBlock {
     LogMessage* end() { return (LogMessage*)&data[size]; }
 };
 
-// Keep the tail and the publication counters atomic for readers. Producers
+// Keep the tail atomic for readers. Producers
 // hold the stream mutex across allocation, placement construction and commit.
 struct LogStream::State {
 #ifndef ZEROERR_NO_THREAD_SAFE
     detail::Mutex mutex;
+    detail::Mutex output;
 #endif
     DataBlock* first = new DataBlock();
     LogAtomic<DataBlock*> last{first};
@@ -7239,11 +7380,151 @@ struct LogStream::State {
 detail::Mutex& LogStream::stream_mutex() { return state->mutex; }
 #endif
 
+#ifndef ZEROERR_NO_THREAD_SAFE
+// A bounded set of producer buffers. Threads keep only a lane index, never
+// a pointer into a stream that may have been destroyed. Each lane can have
+// one block in flight while producers fill its other block.
+struct LogStream::AsyncWriter {
+    static constexpr unsigned laneCount = 8;
+    struct Lane {
+        std::mutex producer;
+        std::condition_variable recycled;
+        DataBlock blocks[2];
+        DataBlock* active = &blocks[0];
+        DataBlock* spare = &blocks[1];
+        DataBlock* pending = nullptr;
+    };
+
+    Lane lanes[laneCount];
+    Lane* queue[laneCount];
+    unsigned head = 0, queued = 0, outstanding = 0;
+    std::mutex control;
+    std::condition_variable ready, drained;
+    bool stopping = false;
+    std::exception_ptr failure;
+    LogStream& owner;
+    std::thread worker;
+
+    explicit AsyncWriter(LogStream& stream) : owner(stream), worker([this] { run(); }) {}
+
+    ~AsyncWriter() {
+        {
+            std::lock_guard<std::mutex> guard(control);
+            stopping = true;
+        }
+        ready.notify_one();
+        worker.join();
+    }
+
+    // Caller holds lane.producer. Backpressure bounds memory even for slow sinks.
+    void submit(Lane& lane) {
+        if (!lane.active->size) return;
+        std::unique_lock<std::mutex> lock(control);
+        lane.recycled.wait(lock, [&] { return lane.spare != nullptr; });
+        lane.pending = lane.active;
+        lane.active = lane.spare;
+        lane.spare = nullptr;
+        queue[(head + queued) % laneCount] = &lane;
+        ++queued;
+        ++outstanding;
+        // A nonempty queue already has a wakeup or an active consumer.
+        if (queued == 1) ready.notify_one();
+    }
+
+    void drain() {
+        std::unique_lock<std::mutex> guards[laneCount];
+        for (unsigned i = 0; i < laneCount; ++i) {
+            guards[i] = std::unique_lock<std::mutex>(lanes[i].producer);
+            submit(lanes[i]);
+        }
+        std::unique_lock<std::mutex> lock(control);
+        drained.wait(lock, [&] { return outstanding == 0; });
+        if (failure) {
+            auto error = failure;
+            failure = nullptr;
+            std::rethrow_exception(error);
+        }
+    }
+
+    void run() {
+        std::unique_lock<std::mutex> lock(control);
+        for (;;) {
+            ready.wait(lock, [&] { return stopping || queued; });
+            if (!queued) return;
+            Lane& lane = *queue[head];
+            head = (head + 1) % laneCount;
+            --queued;
+            lock.unlock();
+            std::exception_ptr error;
+            try {
+                ZEROERR_LOCK(owner.state->output);
+                owner.logger->flush(lane.pending);
+            } catch (...) {
+                error = std::current_exception();
+            }
+            lane.pending->clear();
+            lock.lock();
+            if (error && !failure) failure = error;
+            lane.spare = lane.pending;
+            lane.pending = nullptr;
+            // At most one producer holds lane.producer while waiting.
+            lane.recycled.notify_one();
+            if (--outstanding == 0) drained.notify_one();
+        }
+    }
+};
+
+void LogStream::writeAsync(LogMessage& message, unsigned size, MoveMessage move) {
+    if (size > LogStreamMaxSize) throw std::runtime_error("LogStream::push: size > LogStreamMaxSize");
+    static std::atomic<unsigned> next{0};
+    static thread_local const unsigned index = next.fetch_add(1, std::memory_order_relaxed) % AsyncWriter::laneCount;
+    auto& lane = async->lanes[index];
+    std::lock_guard<std::mutex> guard(lane.producer);
+    if (lane.active->size + size > LogStreamMaxSize) async->submit(lane);
+    auto* block = lane.active;
+    move(block->data + block->size, message);
+    block->size += size;
+}
+
+void LogStream::configureAsync(LogMode mode, FlushMode flushing) {
+    const bool enable = mode == ASYNC && flushing == FLUSH_WHEN_FULL;
+    if (enable == (async != nullptr)) return;
+    flush();
+    if (enable) {
+        async = new AsyncWriter(*this);
+    } else {
+        delete async;
+        async = nullptr;
+    }
+}
+#endif
+
+void LogStream::setLogMode(LogMode mode) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    configureAsync(mode, flush_mode);
+#endif
+    log_mode = mode;
+}
+
+void LogStream::setFlushMode(FlushMode mode) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    configureAsync(log_mode, mode);
+#endif
+    flush_mode = mode;
+}
+
 LogStream::LogStream() : state(new State) {
     setStderrLogger();
 }
 
 LogStream::~LogStream() {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) {
+        try { async->drain(); } catch (...) { /* Explicit flush reports callback errors. */ }
+        delete async;
+    }
+    delete spare;
+#endif
     while (state->first) {
         DataBlock* next = state->first->next;
         logger->flush(state->first);
@@ -7259,8 +7540,31 @@ void* LogStream::alloc_block(unsigned size) {
         throw std::runtime_error("LogStream::push: size > LogStreamMaxSize");
     }
     DataBlock* last = state->last;
-    if (last->size + size > LogStreamMaxSize) {
+    while (last->size + size > LogStreamMaxSize) {
         if (flush_mode == FLUSH_WHEN_FULL) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+            if (state->first == last) {
+                // Acquire in publication order. Release output before reacquiring
+                // the producer lock, since the next rotation may already be waiting.
+                std::unique_lock<detail::Mutex> writer(state->output);
+                state->first = state->last = spare ? spare : new DataBlock();
+                spare = last;
+                state->mutex.unlock();
+                try {
+                    logger->flush(last);
+                } catch (...) {
+                    last->clear();
+                    writer.unlock();
+                    state->mutex.lock();
+                    throw;
+                }
+                last->clear();
+                writer.unlock();
+                state->mutex.lock();
+                last = state->last.load();
+                continue;
+            }
+#endif
             logger->flush(last);
             last->clear();
         } else {
@@ -7292,6 +7596,11 @@ void LogStream::flush() {
 }
 
 void LogStream::flush_unlocked() {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+    std::unique_lock<detail::Mutex> writer(state->output, std::defer_lock);
+    if (flush_mode == FLUSH_WHEN_FULL) writer.lock();
+#endif
     DataBlock* last = state->last;
     for (DataBlock* p = state->first; p != last;) {
         DataBlock* next = p->next;
@@ -7395,17 +7704,36 @@ static std::tm logLocalTime(std::time_t time) {
     return result;
 }
 
+static void writeLogPrefix(std::ostream& ss, const LogMessage& msg, bool colorful);
+
 class FileLogger : public Logger {
 public:
-    FileLogger(zeroerr::String name) { file = openLogFile(name); }
+    explicit FileLogger(const String& name, bool bodyOnly = false)
+        : file(openLogFile(name)), messageOnly(bodyOnly) {}
     ~FileLogger() {
         if (file) fclose(file);
     }
     void flush(DataBlock* msg) override {
         if (file) {
-            zeroerr::String batch;
+            batch.clear();
             for (auto p = msg->begin(); p < msg->end(); p = moveBytes(p, p->info->size)) {
-                batch += log_custom_callback(*p, false);
+                if (!messageOnly && log_custom_callback != DefaultLogCallback) {
+                    batch += log_custom_callback(*p, false);
+                    continue;
+                }
+                if (!messageOnly) {
+                    const auto second = p->time.nanoseconds / 1000000000;
+                    if (prefixSite != p->info || prefixSecond != second) {
+                        std::ostringstream ss;
+                        writeLogPrefix(ss, *p, false);
+                        prefix = ss.str();
+                        prefixSite = p->info;
+                        prefixSecond = second;
+                    }
+                    batch += prefix;
+                }
+                p->appendTo(batch);
+                batch += '\n';
             }
             fwrite(batch.c_str(), batch.size(), 1, file);
             fflush(file);
@@ -7414,6 +7742,11 @@ public:
 
 protected:
     FILE* file;
+    const bool messageOnly;
+    String batch;
+    String prefix;
+    const LogInfo* prefixSite = nullptr;
+    std::int64_t prefixSecond = 0;
 };
 
 
@@ -7558,6 +7891,9 @@ LogStream& LogStream::getDefault() {
 }
 
 void LogStream::setFileLogger(zeroerr::String name, DirMode mode1, DirMode mode2, DirMode mode3) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+#endif
     if (logger) delete logger;
 
     if (mode1 == 0 || mode2 == 0 || mode3 == 0)
@@ -7569,12 +7905,27 @@ void LogStream::setFileLogger(zeroerr::String name, DirMode mode1, DirMode mode2
     }
 }
 
+void LogStream::setMessageOnlyFileLogger(const String& name) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+#endif
+    auto* replacement = new FileLogger(name, true);
+    delete logger;
+    logger = replacement;
+}
+
 void LogStream::setStdoutLogger() {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+#endif
     if (logger) delete logger;
     logger = new OStreamLogger(std::cout);
 }
 
 void LogStream::setStderrLogger() {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+#endif
     if (logger) delete logger;
     logger = new OStreamLogger(std::cerr);
 }
@@ -7618,8 +7969,7 @@ void resumeLog() {
 }
 
 #define zeroerr_color(x) (colorful ? x : "")
-static zeroerr::String DefaultLogCallback(const LogMessage& msg, bool colorful) {
-    std::stringstream ss;
+static void writeLogPrefix(std::ostream& ss, const LogMessage& msg, bool colorful) {
     std::time_t       t  = static_cast<std::time_t>(msg.time.nanoseconds / 1000000000);
     std::tm           tm = logLocalTime(t);
 
@@ -7641,8 +7991,12 @@ static zeroerr::String DefaultLogCallback(const LogMessage& msg, bool colorful) 
     if (q != zeroerr::String::npos) fileName = fileName.substr(q + 1);
 
     ss << " " << fileName << ":" << msg.info->line;
-    ss << zeroerr_color(Dim) << ']' << zeroerr_color(Reset) << "  " << msg.str();
-    ss << std::endl;
+    ss << zeroerr_color(Dim) << ']' << zeroerr_color(Reset) << "  ";
+}
+static zeroerr::String DefaultLogCallback(const LogMessage& msg, bool colorful) {
+    std::ostringstream ss;
+    writeLogPrefix(ss, msg, colorful);
+    ss << msg.str() << std::endl;
     return ss.str();
 }
 #undef zeroerr_color
