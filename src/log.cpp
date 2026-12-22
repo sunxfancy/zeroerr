@@ -10,6 +10,12 @@
 #include <ctime>
 #include <iomanip>
 #include <unordered_set>
+#include <map>
+#include <vector>
+#include <algorithm>
+#ifndef ZEROERR_NO_THREAD_SAFE
+#include <atomic>
+#endif
 
 #ifdef _WIN32
 #include <windows.h>
@@ -24,7 +30,72 @@ namespace zeroerr {
 
 int _ZEROERR_G_VERBOSE = 0;
 
-thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
+namespace detail {
+static thread_local std::vector<IContextScope*> contextScopes;
+void pushContextScope(IContextScope* scope) { contextScopes.push_back(scope); }
+void popContextScope() { contextScopes.pop_back(); }
+void printContextScopes() {
+    for (auto* scope : contextScopes) scope->str(getStderrPrinter().os);
+}
+}  // namespace detail
+
+// Field sets are usually small and read many times after construction.
+template <class V>
+struct LogFields<V>::Storage {
+    std::vector<value_type> fields;
+    typename std::vector<value_type>::iterator lower(const String& key) {
+        return std::lower_bound(fields.begin(), fields.end(), key,
+            [](const value_type& field, const String& name) { return field.first < name; });
+    }
+};
+
+template <class V>
+LogFields<V>::LogFields(const LogFields& other)
+    : storage_(other.storage_ ? new Storage(*other.storage_) : nullptr) {}
+
+template <class V>
+LogFields<V>::~LogFields() { delete storage_; }
+
+template <class V>
+std::size_t LogFields<V>::size() const noexcept {
+    return storage_ ? storage_->fields.size() : 0;
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::begin() const noexcept {
+    return storage_ ? storage_->fields.data() : nullptr;
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::end() const noexcept {
+    return empty() ? begin() : begin() + size();
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::find(const String& key) const {
+    if (!storage_) return end();
+    auto pos = storage_->lower(key);
+    return pos != storage_->fields.end() && pos->first == key ? &*pos : end();
+}
+
+template <class V>
+const V& LogFields<V>::at(const String& key) const {
+    auto pos = find(key);
+    if (pos == end()) throw std::out_of_range("Unknown log field");
+    return pos->second;
+}
+
+template <class V>
+V& LogFields<V>::operator[](const String& key) {
+    if (!storage_) storage_ = new Storage;
+    auto pos = storage_->lower(key);
+    if (pos == storage_->fields.end() || pos->first != key)
+        pos = storage_->fields.emplace(pos, key, V{});
+    return pos->second;
+}
+
+template class LogFields<int>;
+template class LogFields<String>;
 
 static zeroerr::String       DefaultLogCallback(const LogMessage& msg, bool colorful);
 static LogCustomCallback log_custom_callback = DefaultLogCallback;
@@ -56,8 +127,14 @@ LogInfo::LogInfo(const char* filename, const char* function, const char* message
 
 constexpr size_t LogStreamMaxSize = 64 * 1024 - 16;
 
+#ifdef ZEROERR_NO_THREAD_SAFE
+template <class T> using LogAtomic = T;
+#else
+template <class T> using LogAtomic = std::atomic<T>;
+#endif
+
 struct DataBlock {
-    ZEROERR_ATOMIC(size_t) size;
+    LogAtomic<size_t> size;
     DataBlock* next = nullptr;
     alignas(std::max_align_t) char data[LogStreamMaxSize];
 
@@ -66,7 +143,7 @@ struct DataBlock {
     ~DataBlock() { clear(); }
     void clear() {
         size_t offset = 0;
-        while (offset < ZEROERR_LOAD(size)) {
+        while (offset < size) {
             auto* message = reinterpret_cast<LogMessage*>(data + offset);
             offset += message->info->size;
             message->~LogMessage();
@@ -78,66 +155,75 @@ struct DataBlock {
     LogMessage* end() { return (LogMessage*)&data[size]; }
 };
 
-LogStream::LogStream() {
-    first = m_last = new DataBlock();
+// Keep the tail and the publication counters atomic for readers. Producers
+// hold the stream mutex across allocation, placement construction and commit.
+struct LogStream::State {
 #ifndef ZEROERR_NO_THREAD_SAFE
-    mutex = new detail::Mutex();
+    detail::Mutex mutex;
 #endif
+    DataBlock* first = new DataBlock();
+    LogAtomic<DataBlock*> last{first};
+};
+
+#ifndef ZEROERR_NO_THREAD_SAFE
+detail::Mutex& LogStream::stream_mutex() { return state->mutex; }
+#endif
+
+LogStream::LogStream() : state(new State) {
     setStderrLogger();
 }
 
 LogStream::~LogStream() {
-    while (first) {
-        DataBlock* next = first->next;
-        logger->flush(first);
-        delete first;
-        first = next;
+    while (state->first) {
+        DataBlock* next = state->first->next;
+        logger->flush(state->first);
+        delete state->first;
+        state->first = next;
     }
-    if (logger) delete logger;
-#ifndef ZEROERR_NO_THREAD_SAFE
-    delete mutex;
-#endif
+    delete logger;
+    delete state;
 }
 
 void* LogStream::alloc_block(unsigned size) {
     if (size > LogStreamMaxSize) {
         throw std::runtime_error("LogStream::push: size > LogStreamMaxSize");
     }
-    auto* last = ZEROERR_LOAD(m_last);
+    DataBlock* last = state->last;
     if (last->size + size > LogStreamMaxSize) {
         if (flush_mode == FLUSH_WHEN_FULL) {
             logger->flush(last);
             last->clear();
         } else {
             last->next = new DataBlock();
-            last       = last->next;
-            m_last     = last;
+            last = last->next;
+            state->last = last;
         }
     }
     void* p = last->data + last->size;
     return p;
 }
 
-void LogStream::commit_block(DataBlock* block, unsigned size) {
+void LogStream::commit_block(unsigned size) {
+    DataBlock* block = state->last;
     block->size += size;
 }
 
 LogIterator LogStream::current(zeroerr::String message, zeroerr::String function_name, int line) {
     LogIterator iter(*this, message, function_name, line);
-    DataBlock*  last = ZEROERR_LOAD(m_last);
+    DataBlock* last = state->last;
     iter.p           = last;
-    iter.q           = reinterpret_cast<LogMessage*>(&(last->data[ZEROERR_LOAD(last->size)]));
+    iter.q           = reinterpret_cast<LogMessage*>(&(last->data[last->size]));
     return iter;
 }
 
 void LogStream::flush() {
-    ZEROERR_LOCK(*mutex);
+    ZEROERR_LOCK(stream_mutex());
     flush_unlocked();
 }
 
 void LogStream::flush_unlocked() {
-    DataBlock* last = ZEROERR_LOAD(m_last);
-    for (DataBlock* p = first; p != last;) {
+    DataBlock* last = state->last;
+    for (DataBlock* p = state->first; p != last;) {
         DataBlock* next = p->next;
         logger->flush(p);
         delete p;
@@ -145,7 +231,7 @@ void LogStream::flush_unlocked() {
     }
     logger->flush(last);
     last->clear();
-    first      = last;
+    state->first = last;
 }
 
 static LogMessage* moveBytes(LogMessage* p, unsigned size) {
@@ -155,7 +241,7 @@ static LogMessage* moveBytes(LogMessage* p, unsigned size) {
 }
 
 void* LogStream::getRawLog(zeroerr::String func, unsigned line, zeroerr::String name) {
-    for (DataBlock* p = first; p; p = p->next)
+    for (DataBlock* p = state->first; p; p = p->next)
         for (auto q = p->begin(); q < p->end(); q = moveBytes(q, q->info->size))
             if (line == q->info->line && func == q->info->function) return q->getRawLog(name);
     return nullptr;
@@ -166,7 +252,7 @@ static bool startWith(const zeroerr::String& str, const zeroerr::String& prefix)
 }
 
 void* LogStream::getRawLog(zeroerr::String func, zeroerr::String msg, zeroerr::String name) {
-    for (DataBlock* p = first; p; p = p->next)
+    for (DataBlock* p = state->first; p; p = p->next)
         for (auto q = p->begin(); q < p->end(); q = moveBytes(q, q->info->size))
             if (startWith(q->info->message, msg) && func == q->info->function)
                 return q->getRawLog(name);
@@ -175,8 +261,8 @@ void* LogStream::getRawLog(zeroerr::String func, zeroerr::String msg, zeroerr::S
 
 LogIterator::LogIterator(LogStream& stream, zeroerr::String message, zeroerr::String function_name,
                          int line)
-    : p(stream.first),
-      q(stream.first->begin()),
+    : p(stream.state->first),
+      q(stream.state->first->begin()),
       function_name_filter(function_name),
       message_filter(message),
       line_filter(line) {
@@ -184,7 +270,7 @@ LogIterator::LogIterator(LogStream& stream, zeroerr::String message, zeroerr::St
 }
 
 void LogIterator::check_at_safe_pos() {
-    if (static_cast<size_t>((char*)q - p->data) >= ZEROERR_LOAD(p->size)) {
+    if (static_cast<size_t>((char*)q - p->data) >= p->size) {
         p = p->next;
         q = reinterpret_cast<LogMessage*>(p->data);
     }

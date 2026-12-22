@@ -11,6 +11,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <functional>
 #include <tuple>
 #include <vector>
 

@@ -3,7 +3,7 @@
 #include "zeroerr/internal/config.h"
 
 #include <cstdint>
-#include <cstring>
+#include <utility>
 #include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
@@ -140,12 +140,8 @@ public:
      * @return double Uniformly distributed double value in range [0,1], excluding 1.
      */
     inline double uniform01() noexcept {
-        auto i = (UINT64_C(0x3ff) << 52U) | (operator()() >> 12U);
-        // can't use union in c++ here for type puning, it's undefined behavior.
-        // std::memcpy is optimized anyways.
-        double d;
-        std::memcpy(&d, &i, sizeof(double));
-        return d - 1.0;
+        // Scale the same 52 random mantissa bits exactly, without type punning.
+        return static_cast<double>(operator()() >> 12U) * (1.0 / (UINT64_C(1) << 52U));
     }
 
     /**

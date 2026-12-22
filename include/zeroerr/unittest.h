@@ -14,9 +14,10 @@
 
 #include "zeroerr/internal/time.h"
 #include <iosfwd>
-#include <functional>
+#include <initializer_list>
+#include <new>
 #include "zeroerr/string.h"
-#include <vector>
+#include <utility>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -102,6 +103,139 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 namespace zeroerr {
 
 class IReporter;
+// Test metadata and argument lists own their elements. Empty lists do not allocate.
+template <class T>
+class TestList {
+    T* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+
+    explicit TestList(std::size_t capacity) : capacity_(capacity) {
+        if (!capacity) return;
+        if (capacity > std::size_t(-1) / sizeof(T)) throw std::bad_array_new_length();
+#if defined(__cpp_aligned_new)
+        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity, std::align_val_t(alignof(T))));
+#else
+        static_assert(alignof(T) <= alignof(std::max_align_t), "Over-aligned tests require C++17");
+        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity));
+#endif
+    }
+
+public:
+    using value_type = T;
+    TestList() = default;
+    TestList(std::initializer_list<T> values) : TestList(values.size()) {
+        for (const auto& value : values) push_back(value);
+    }
+    TestList(const TestList& other) : TestList(other.size()) {
+        for (const auto& value : other) push_back(value);
+    }
+    // Accept existing vectors of decorators and command-line arguments.
+    template <class Range, typename std::enable_if<
+        std::is_same<typename Range::value_type, T>::value, int>::type = 0>
+    TestList(const Range& values) : TestList(values.size()) {
+        for (const auto& value : values) push_back(value);
+    }
+    TestList(TestList&& other) noexcept { swap(other); }
+    TestList& operator=(TestList other) noexcept {
+        swap(other);
+        return *this;
+    }
+    ~TestList() {
+        clear();
+#if defined(__cpp_aligned_new)
+        ::operator delete(data_, std::align_val_t(alignof(T)));
+#else
+        ::operator delete(data_);
+#endif
+    }
+    void swap(TestList& other) noexcept {
+        std::swap(data_, other.data_);
+        std::swap(size_, other.size_);
+        std::swap(capacity_, other.capacity_);
+    }
+    void clear() noexcept {
+        while (size_) data_[--size_].~T();
+    }
+    void reserve(std::size_t capacity) {
+        if (capacity <= capacity_) return;
+        TestList next(capacity);
+        for (auto& value : *this) next.push_back(std::move_if_noexcept(value));
+        swap(next);
+    }
+    template <class... Args>
+    T& emplace_back(Args&&... args) {
+        if (size_ == capacity_) {
+            // Materialize arguments before relocating any referenced elements.
+            T value(std::forward<Args>(args)...);
+            if (size_ > std::size_t(-1) / 2) throw std::bad_array_new_length();
+            reserve(size_ ? size_ * 2 : 1);
+            return emplace_back(std::move_if_noexcept(value));
+        }
+        ::new (static_cast<void*>(data_ + size_)) T(std::forward<Args>(args)...);
+        return data_[size_++];
+    }
+    void push_back(const T& value) { emplace_back(value); }
+    void push_back(T&& value) { emplace_back(std::move(value)); }
+    std::size_t size() const noexcept { return size_; }
+    bool empty() const noexcept { return size_ == 0; }
+    T* begin() noexcept { return data_; }
+    const T* begin() const noexcept { return data_; }
+    T* end() noexcept { return size_ ? data_ + size_ : data_; }
+    const T* end() const noexcept { return size_ ? data_ + size_ : data_; }
+    T& operator[](std::size_t i) { return data_[i]; }
+    const T& operator[](std::size_t i) const { return data_[i]; }
+};
+
+namespace detail {
+[[noreturn]] void emptyTestCallback();
+}
+
+// Plain test functions need no allocation. Capturing callbacks are owned and
+// cloned on copy so mutable state is never accidentally shared between tests.
+template <class... Args>
+class TestCallback {
+    using Function = void (*)(Args...);
+    struct Target {
+        virtual ~Target() = default;
+        virtual Target* clone() const = 0;
+        virtual void invoke(Args... args) = 0;
+    };
+    template <class F>
+    struct Capture final : Target {
+        F fn;
+        explicit Capture(const F& f) : fn(f) {}
+        Target* clone() const override { return new Capture(fn); }
+        void invoke(Args... args) override { fn(args...); }
+    };
+    Function function_ = nullptr;
+    Target* target_ = nullptr;
+
+public:
+    TestCallback() = default;
+    TestCallback(Function fn) noexcept : function_(fn) {}
+    template <class F, class = decltype(std::declval<F&>()(std::declval<Args>()...))>
+    TestCallback(F fn) : target_(new Capture<F>(fn)) {}
+    TestCallback(const TestCallback& other)
+        : function_(other.function_), target_(other.target_ ? other.target_->clone() : nullptr) {}
+    TestCallback(TestCallback&& other) noexcept : function_(other.function_), target_(other.target_) {
+        other.function_ = nullptr;
+        other.target_ = nullptr;
+    }
+    TestCallback& operator=(TestCallback other) noexcept {
+        std::swap(function_, other.function_);
+        std::swap(target_, other.target_);
+        return *this;
+    }
+    ~TestCallback() { delete target_; }
+    explicit operator bool() const noexcept { return function_ || target_; }
+    void operator()(Args... args) const {
+        if (function_) function_(args...);
+        else if (target_) target_->invoke(args...);
+        else detail::emptyTestCallback();
+    }
+};
+
 struct TestCase;
 class Decorator;
 
@@ -216,7 +350,7 @@ struct UnitTest {
     zeroerr::String     coverage_output;
     // Run collection and analysis together, like the optional fuzz mode.
     bool            run_coverage = false;
-    std::vector<zeroerr::String> coverage_arguments;
+    TestList<zeroerr::String> coverage_arguments;
     struct Filters* filters = nullptr;
 };
 
@@ -233,9 +367,9 @@ struct TestCase {
     zeroerr::String                       name;
     zeroerr::String                       file;
     unsigned                          line;
-    std::function<void(TestContext*)> func;
-    std::vector<TestCase*>            subcases;
-    std::vector<Decorator*>           decorators;
+    TestCallback<TestContext*> func;
+    TestList<TestCase*>            subcases;
+    TestList<Decorator*>           decorators;
     /**
      * @brief Compare the test cases.
      * @param rhs The test case that will be compared.
@@ -249,8 +383,8 @@ struct TestCase {
      * @param file The file that the test case is defined.
      * @param line The line that the test case is defined.
      */
-    TestCase(zeroerr::String name, zeroerr::String file, unsigned line, std::vector<Decorator*> decorators)
-        : name(name), file(file), line(line), decorators(decorators) {}
+    TestCase(zeroerr::String name, zeroerr::String file, unsigned line, TestList<Decorator*> decorators)
+        : name(name), file(file), line(line), decorators(std::move(decorators)) {}
 
     /**
      * @brief Construct a new Test Case object
@@ -261,8 +395,8 @@ struct TestCase {
      * @param decorators The decorators that will be used to decorate the test case.
      */
     TestCase(zeroerr::String name, zeroerr::String file, unsigned line,
-             std::function<void(TestContext*)> func, std::vector<Decorator*> decorators)
-        : name(name), file(file), line(line), func(func), decorators(decorators) {}
+             TestCallback<TestContext*> func, TestList<Decorator*> decorators)
+        : name(name), file(file), line(line), func(std::move(func)), decorators(std::move(decorators)) {}
 };
 
 
@@ -271,17 +405,17 @@ struct TestCase {
  */
 struct SubCase : TestCase {
     SubCase(zeroerr::String name, zeroerr::String file, unsigned line, TestContext* context,
-            std::vector<Decorator*> decorators);
+            TestList<Decorator*> decorators);
     ~SubCase() = default;
     TestContext* context;
-    void         operator<<(std::function<void(TestContext*)> op);
+    void         operator<<(TestCallback<TestContext*> op);
 };
 
 
 template <typename T>
 struct TestedObjects {
     void           add(T&& obj) { objects.push_back(std::forward<T>(obj)); }
-    std::vector<T> objects;
+    TestList<T> objects;
 };
 
 
@@ -367,8 +501,8 @@ struct regReporter {
  */
 class CombinationalTest {
 public:
-    CombinationalTest(std::function<void()> func) : func(func) {}
-    std::function<void()> func;
+    CombinationalTest(TestCallback<> func) : func(std::move(func)) {}
+    TestCallback<> func;
 
     template <typename T>
     void operator()(T& arg) {
@@ -395,7 +529,7 @@ template <typename T>
 class TestArgs {
 public:
     TestArgs(std::initializer_list<T> args) : args(args) {}
-    std::vector<T> args;
+    TestList<T> args;
 
     operator T() const { return args[index]; }
     TestArgs& operator++() {
@@ -458,7 +592,7 @@ void setDeathTestState(const char* binary, int death_index);
 void setActiveTestName(const char* name);
 // Runs statement in a child process. Success means the child died and, when
 // message_regex is non-empty, its captured stderr matched that regex.
-bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
+bool runDeathTest(const TestCallback<>& statement, const char* message_regex,
                   zeroerr::String& diagnostic);
 }  // namespace detail
 

@@ -5,6 +5,8 @@
 #include "zeroerr/log.h"
 #include "zeroerr/unittest.h"
 
+#include <map>
+#include <vector>
 #include <string>
 
 using namespace zeroerr;
