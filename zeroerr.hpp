@@ -1232,14 +1232,18 @@ template <typename T>
 struct is_weak_pointer_like<T, void_t<decltype(std::declval<const T&>().lock())>>
     : is_pointer_like<decltype(std::declval<const T&>().lock())> {};
 
-// Unqualified, dependent lookup finds get in the value's associated namespace,
-// including declarations introduced after this header. Never declare in std.
+// Declare get in a namespace that does not enclose later ADL overloads.
+// The deleted declaration makes get<I> parse as a template call; the real
+// overload is found by argument-dependent lookup.
+namespace tuple_adl {
 template <std::size_t I>
 void get() = delete;
 template <std::size_t I, typename T>
 auto tuple_get(T&& value) -> decltype(get<I>(std::forward<T>(value))) {
     return get<I>(std::forward<T>(value));
 }
+}  // namespace tuple_adl
+using tuple_adl::tuple_get;
 
 template <typename T, typename Sequence, typename = void>
 struct has_tuple_get : std::false_type {};
@@ -7493,11 +7497,27 @@ static IsolatedResult spawnSelf(const std::vector<std::string>& args, float time
     if (write_pipe) CloseHandle(write_pipe);
     const DWORD wait_ms =
         timeout_seconds > 0.f ? static_cast<DWORD>(timeout_seconds * 1000.f) : INFINITE;
-    const DWORD waited = WaitForSingleObject(process.hProcess, wait_ms);
-    if (waited == WAIT_TIMEOUT) {
-        result.timed_out = true;
-        TerminateProcess(process.hProcess, 1);
-        WaitForSingleObject(process.hProcess, INFINITE);
+    const DWORD started = GetTickCount();
+    while (true) {
+        if (capture_stderr && read_pipe) {
+            DWORD available = 0;
+            while (PeekNamedPipe(read_pipe, nullptr, 0, nullptr, &available, nullptr) && available > 0) {
+                char  buffer[512];
+                DWORD got = 0;
+                const DWORD chunk = available < sizeof(buffer) ? available : sizeof(buffer);
+                if (!ReadFile(read_pipe, buffer, chunk, &got, nullptr) || got == 0) break;
+                result.output.append(buffer, buffer + got);
+            }
+        }
+        const DWORD slice = 20;
+        const DWORD waited = WaitForSingleObject(process.hProcess, slice);
+        if (waited == WAIT_OBJECT_0) break;
+        if (timeout_seconds > 0.f && GetTickCount() - started > wait_ms) {
+            result.timed_out = true;
+            TerminateProcess(process.hProcess, 1);
+            WaitForSingleObject(process.hProcess, INFINITE);
+            break;
+        }
     }
     DWORD code = 1;
     GetExitCodeProcess(process.hProcess, &code);
@@ -7644,9 +7664,10 @@ int UnitTest::run() {
         }
         reporter->testCaseStart(tc, new_buf);
         detail::setActiveTestName(tc.name.c_str());
+        bool isolate_timeout = false;
         if (!list_test_cases) {
             const float timeout_limit = testTimeoutSeconds(tc);
-            const bool  isolate_timeout =
+            isolate_timeout =
                 timeout_limit > 0.f && !timeout_worker && death_index < 0
 #ifdef ZEROERR_ENABLE_COVERAGE
                 && coverage_output.empty() && !run_coverage
@@ -7654,10 +7675,12 @@ int UnitTest::run() {
                 ;
             auto start = std::chrono::high_resolution_clock::now();
             if (isolate_timeout) {
+                // The child also enforces the test timeout. The parent waits a
+                // little longer so process startup is not counted as test time.
                 IsolatedResult isolated = spawnSelf(
                     {binary.c_str(), std::string("--testcase=") + regexEscapeExact(tc.name.c_str()),
                      "--zeroerr-timeout-worker", "--quiet", "--no-color"},
-                    timeout_limit, true);
+                    timeout_limit + 2.0f, true);
                 auto end = std::chrono::high_resolution_clock::now();
                 context.duration.seconds = std::chrono::duration<double>(end - start).count();
                 if (!isolated.output.empty()) new_buf.sputn(isolated.output.data(),
@@ -7695,14 +7718,16 @@ int UnitTest::run() {
                 std::cerr.rdbuf(orig_buf);
             }
         }
-        // Record timeout before should_fail/may_fail rewrite the result.
+        // Isolated workers already enforce the test timeout. Parent wall time
+        // includes process startup and must not fail a child that passed.
         const float finished_timeout = testTimeoutSeconds(tc);
-        if (finished_timeout > 0.f && context.duration.seconds > finished_timeout &&
-            context.failed_as == 0) {
+        if (!isolate_timeout && finished_timeout > 0.f &&
+            context.duration.seconds > finished_timeout && context.failed_as == 0) {
             context.failed_as = 1;
         }
-        // Decorators may rewrite pass/fail before results are accumulated.
-        runOnFinish(tc, context);
+        // Timeout workers report the raw result. The parent applies should_fail
+        // and may_fail so those decorators are not inverted twice.
+        if (!timeout_worker) runOnFinish(tc, context);
         int type = sum.add(context);
 #ifdef ZEROERR_ENABLE_COVERAGE
         if (!list_test_cases) {
@@ -8382,6 +8407,7 @@ bool runDeathTest(const std::function<void()>& statement, const char* message_re
     if (g_death_index >= 0) {
         const int current = g_death_seen++;
         if (current != g_death_index) return true;
+        _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
         try {
             statement();
         } catch (...) {
