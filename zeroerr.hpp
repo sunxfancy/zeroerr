@@ -1232,12 +1232,10 @@ template <typename T>
 struct is_weak_pointer_like<T, void_t<decltype(std::declval<const T&>().lock())>>
     : is_pointer_like<decltype(std::declval<const T&>().lock())> {};
 
-// Declare get in a namespace that does not enclose later ADL overloads.
-// The deleted declaration makes get<I> parse as a template call; the real
-// overload is found by argument-dependent lookup.
+// using std::get makes get<I> parse as a template call. A deleted get is not
+// used here: MSVC skips ADL when ordinary lookup finds only a deleted function.
 namespace tuple_adl {
-template <std::size_t I>
-void get() = delete;
+using std::get;
 template <std::size_t I, typename T>
 auto tuple_get(T&& value) -> decltype(get<I>(std::forward<T>(value))) {
     return get<I>(std::forward<T>(value));
