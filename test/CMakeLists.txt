@@ -135,3 +135,13 @@ add_dependencies(domain_regression_single assemble_single_header)
 target_compile_definitions(domain_regression_single PRIVATE ZEROERR_REGRESSION_SINGLE_HEADER)
 target_include_directories(domain_regression_single BEFORE PRIVATE ${CMAKE_BINARY_DIR})
 add_test(NAME DomainRegressionSingleHeader COMMAND domain_regression_single)
+
+add_executable(fuzz_regression fuzz_regression.cpp)
+target_link_libraries(fuzz_regression PRIVATE zeroerr)
+add_test(NAME FuzzRegression COMMAND fuzz_regression)
+
+add_executable(fuzz_regression_single fuzz_regression.cpp)
+add_dependencies(fuzz_regression_single assemble_single_header)
+target_compile_definitions(fuzz_regression_single PRIVATE ZEROERR_FUZZ_REGRESSION_SINGLE_HEADER)
+target_include_directories(fuzz_regression_single BEFORE PRIVATE ${CMAKE_BINARY_DIR})
+add_test(NAME FuzzRegressionSingleHeader COMMAND fuzz_regression_single)

@@ -89,7 +89,7 @@ jobs:
       run: ctest --test-dir build-compatibility --output-on-failure
 
   sanitizers:
-    name: Domain and serialization sanitizers
+    name: Domain, serialization, and fuzzing sanitizers
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
@@ -104,12 +104,12 @@ jobs:
         -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
         -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
     - name: Build regression tests
-      run: cmake --build build-sanitizers --target domain_regression domain_regression_single --parallel 2
+      run: cmake --build build-sanitizers --target domain_regression domain_regression_single fuzz_regression fuzz_regression_single --parallel 2
     - name: Run regression tests with leak detection
       env:
         ASAN_OPTIONS: detect_leaks=1
         UBSAN_OPTIONS: halt_on_error=1
-      run: ctest --test-dir build-sanitizers -R DomainRegression --output-on-failure
+      run: ctest --test-dir build-sanitizers -R "DomainRegression|FuzzRegression" --output-on-failure
   coverage:
     uses: ./.github/workflows/coverage.yml
     with:

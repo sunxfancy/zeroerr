@@ -56,18 +56,6 @@ FUZZ_TEST_CASE("fuzz_test4") {
 }
 
 
-FUZZ_TEST_CASE("fuzz_test4") {
-    LOG("Run fuzz_test4");
-    FUZZ_FUNC([=](int k, std::map<int, std::string> num) {
-        int t = static_cast<int>(num.size());
-        LOG("k: {k}, t: {t}", k, t);
-    })
-        .WithDomains(InRange<int>(0, 10), ContainerOf<std::map<int, std::string>>(
-                                              PairOf(Arbitrary<int>(), Arbitrary<std::string>())))
-        .Run(10);
-}
-
-
 
 int find_the_biggest(std::vector<int> vec) {
     if (vec.empty()) {
