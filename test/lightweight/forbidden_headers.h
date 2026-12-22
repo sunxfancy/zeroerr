@@ -32,8 +32,9 @@
 #error "Default consumer introduced atomic or tuple"
 #endif
 
+// MSVC's STL can include these C wrappers transitively even in the default
+// consumer. Only enforce their transitive absence on libstdc++ and libc++.
 #if defined(_GLIBCXX_CSTDIO) || defined(_GLIBCXX_CSTRING) || defined(_GLIBCXX_CERRNO) || \
-    defined(_LIBCPP_CSTDIO) || defined(_LIBCPP_CSTRING) || defined(_LIBCPP_CERRNO) || \
-    defined(_CSTDIO_) || defined(_CSTRING_) || defined(_CERRNO_)
+    defined(_LIBCPP_CSTDIO) || defined(_LIBCPP_CSTRING) || defined(_LIBCPP_CERRNO)
 #error "Default consumer introduced cstdio, cstring or cerrno"
 #endif
