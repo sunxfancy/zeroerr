@@ -15,6 +15,7 @@ static zeroerr::String messageOnly(const zeroerr::LogMessage& message, bool) {
 }
 
 int main(int argc, char**) {
+    // MSVC fopen_s opens files exclusively. Close each writer before reading.
     // The cached default prefix must follow the logging site and severity.
     {
         zeroerr::LogStream stream;
@@ -23,6 +24,8 @@ int main(int argc, char**) {
         for (int i = 0; i < 2; ++i) ZEROERR_LOG("body={}", stream, i);
         ZEROERR_WARN("other={}", stream, 42);
         stream.flush();
+    }
+    {
         std::ifstream input("log-prefix.txt");
         std::string line;
         for (int i = 0; i < 3; ++i) {
@@ -83,6 +86,7 @@ int main(int argc, char**) {
             if (total != static_cast<int>(seen.size())) return 2;
             std::cout << threads << " threads, mode=" << mode << ": "
                       << total / elapsed << " records/s\n";
+            input.close();
             std::remove(path.c_str());
         }
     }
@@ -135,6 +139,8 @@ int main(int argc, char**) {
             done = true;
             flusher.join();
             stream.flush();
+        }
+        {
             std::ifstream input("log-order.txt");
             std::vector<int> next(producers);
             int t, seq;
@@ -203,6 +209,8 @@ int main(int argc, char**) {
         ZEROERR_LOG("fail", stream);
         ZEROERR_LOG("{}", stream, zeroerr::String(1024, 'x'));
         stream.flush();
+    }
+    {
         std::ifstream input("log-direct.txt");
         if (!std::getline(input, line) || line != "fail") return 19;
         if (!std::getline(input, line) || line != std::string(1024, 'x')) return 20;
