@@ -27,7 +27,7 @@ TEST_CASE("unstreamable enum has a diagnostic fallback") {
     CHECK(output.str().find("UnstreamableState") != std::string::npos);
 }
 
-TEST_CASE("print_test") {
+TEST_CASE("print_test", zeroerr::should_fail()) {
     if (detail::is_streamable<std::ostream, int>::value) {
         std::cerr << "int is streamable" << std::endl;
     } else {
@@ -131,7 +131,7 @@ void outside_of_test() {
 
 constexpr zeroerr::TestContext* test_expr = nullptr;
 
-TEST_CASE("outside of the test") {
+TEST_CASE("outside of the test", zeroerr::should_fail()) {
     auto print = getStderrPrinter();
     outside_of_test();
 }

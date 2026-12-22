@@ -38,6 +38,12 @@
 // If you wish ot disable BDD style macros
 // #define ZEROERR_DISABLE_BDD
 
+// CHECK failures count as test errors by default. Define ZEROERR_CHECK_AS_WARN
+// before including zeroerr to restore the historical warning-only CHECK mode.
+#if !defined(ZEROERR_CHECK_AS_WARN) && !defined(ZEROERR_CHECK_AS_ERROR)
+#define ZEROERR_CHECK_AS_ERROR
+#endif
+
 // Detect C++ standard with a cross-platform way
 
 #ifdef _MSC_VER
@@ -1226,21 +1232,28 @@ template <typename T>
 struct is_weak_pointer_like<T, void_t<decltype(std::declval<const T&>().lock())>>
     : is_pointer_like<decltype(std::declval<const T&>().lock())> {};
 
-// Unqualified, dependent lookup finds get in the value's associated namespace,
-// including declarations introduced after this header. Never declare in std.
-template <std::size_t I>
-void get() = delete;
+// using std::get makes get<I> parse as a template call. A deleted get is not
+// used here: MSVC skips ADL when ordinary lookup finds only a deleted function.
+namespace tuple_adl {
+using std::get;
 template <std::size_t I, typename T>
 auto tuple_get(T&& value) -> decltype(get<I>(std::forward<T>(value))) {
     return get<I>(std::forward<T>(value));
 }
+}  // namespace tuple_adl
+using tuple_adl::tuple_get;
+
+// MSVC 19.52 does not match a partial specialization whose default argument
+// pack-expands inside void_t, even when every tuple_get expression is valid.
+// The same expressions in a helper return type remain usable for detection.
+template <typename T, unsigned... I>
+auto tuple_gets_exist(seq<I...>) -> void_t<decltype(tuple_get<I>(std::declval<const T&>()))...>;
 
 template <typename T, typename Sequence, typename = void>
 struct has_tuple_get : std::false_type {};
 
 template <typename T, unsigned... I>
-struct has_tuple_get<T, seq<I...>, void_t<decltype(tuple_get<I>(std::declval<const T&>()))...>>
-    : std::true_type {};
+struct has_tuple_get<T, seq<I...>, decltype(tuple_gets_exist<T>(seq<I...>()))> : std::true_type {};
 
 template <typename T, typename = void>
 struct is_tuple_like : std::false_type {};
@@ -2474,9 +2487,9 @@ ZEROERR_CLANG_SUPPRESS_WARNING_POP
 // clang-format off
 ZEROERR_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wgnu-zero-variadic-macro-arguments")
 
-// Keep warning-only checks compatible by default. Consumers can opt into runner
-// failure accounting, including context-free helpers, before including zeroerr.
-#ifdef ZEROERR_CHECK_AS_ERROR
+// CHECK failures are errors by default. Define ZEROERR_CHECK_AS_WARN to keep
+// the historical warning-only CHECK behavior.
+#if defined(ZEROERR_CHECK_AS_ERROR) && !defined(ZEROERR_CHECK_AS_WARN)
 #define ZEROERR_CHECK_LEVEL ZEROERR_ERROR
 #else
 #define ZEROERR_CHECK_LEVEL ZEROERR_WARN
@@ -3420,10 +3433,41 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
     class classname : public fixture {                                                       \
     public:                                                                                  \
         void funcname(zeroerr::TestContext*);                                                \
+        void runFixture(zeroerr::TestContext* ctx) {                                         \
+            try {                                                                            \
+                zeroerr::detail::FixtureHook<                                                \
+                    sizeof(zeroerrDetectSetUp<classname>(0)) == 1>::setup(this);             \
+                funcname(ctx);                                                               \
+            } catch (...) {                                                                  \
+                zeroerr::detail::FixtureHook<                                                \
+                    sizeof(zeroerrDetectTearDown<classname>(0)) == 1>::teardown(this);       \
+                throw;                                                                       \
+            }                                                                                \
+            zeroerr::detail::FixtureHook<                                                    \
+                sizeof(zeroerrDetectTearDown<classname>(0)) == 1>::teardown(this);           \
+        }                                                                                    \
+        template <typename F>                                                                \
+        void invokeSetUp() {                                                                 \
+            static_cast<F*>(this)->SetUp();                                                  \
+        }                                                                                    \
+        template <typename F>                                                                \
+        void invokeTearDown() {                                                              \
+            static_cast<F*>(this)->TearDown();                                               \
+        }                                                                                    \
+                                                                                             \
+    private:                                                                                 \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectSetUp(decltype(&U::SetUp)*))[1];                          \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectSetUp(...))[2];                                           \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectTearDown(decltype(&U::TearDown)*))[1];                    \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectTearDown(...))[2];                                        \
     };                                                                                       \
     static void ZEROERR_CAT(call_, funcname)(zeroerr::TestContext * _ZEROERR_TEST_CONTEXT) { \
         classname instance;                                                                  \
-        instance.funcname(_ZEROERR_TEST_CONTEXT);                                            \
+        instance.runFixture(_ZEROERR_TEST_CONTEXT);                                          \
     }                                                                                        \
     static zeroerr::detail::regTest ZEROERR_NAMEGEN(_zeroerr_reg)(                           \
         zeroerr::TestCase(name, __FILE__, __LINE__, ZEROERR_CAT(call_, funcname),            \
@@ -3555,6 +3599,9 @@ struct UnitTest {
     zeroerr::String     correct_output_path;
     zeroerr::String     reporter_name = "console";
     zeroerr::String     binary;
+    // Internal worker flags used by timeout and Windows death-test isolation.
+    bool            timeout_worker = false;
+    int             death_index    = -1;
     // Fresh output directory for optional Clang per-test raw profiles.
     zeroerr::String     coverage_output;
     // Run collection and analysis together, like the optional fuzz mode.
@@ -3766,6 +3813,9 @@ public:
 
     // Called when the test finished, return true means the test containing changes
     virtual bool onFinish(const TestCase&, TestContext&) { return false; }
+
+    // Positive values request runner-enforced timeouts, in seconds.
+    virtual float limitSeconds() const { return 0.f; }
 };
 
 Decorator* skip(bool isSkip = true);
@@ -3773,7 +3823,72 @@ Decorator* timeout(float timeout = 0.1f);  // in seconds
 Decorator* may_fail(bool isMayFail = true);
 Decorator* should_fail(bool isShouldFail = true);
 
+namespace detail {
+template <bool Enable>
+struct FixtureHook {
+    template <typename T>
+    static void setup(T*) {}
+    template <typename T>
+    static void teardown(T*) {}
+};
+
+template <>
+struct FixtureHook<true> {
+    template <typename T>
+    static void setup(T* fixture) {
+        fixture->template invokeSetUp<T>();
+    }
+    template <typename T>
+    static void teardown(T* fixture) {
+        fixture->template invokeTearDown<T>();
+    }
+};
+
+void setDeathTestState(const char* binary, int death_index);
+void setActiveTestName(const char* name);
+// Runs statement in a child process. Success means the child died and, when
+// message_regex is non-empty, its captured stderr matched that regex.
+bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
+                  zeroerr::String& diagnostic);
+}  // namespace detail
+
 }  // namespace zeroerr
+
+#ifdef ZEROERR_NO_ASSERT
+#define CHECK_DEATH(...)
+#define CHECK_DEATH_MATCH(...)
+#define REQUIRE_DEATH(...)
+#define REQUIRE_DEATH_MATCH(...)
+#define ASSERT_DEATH(...)
+#define ASSERT_DEATH_MATCH(...)
+#else
+#define ZEROERR_DEATH_TEST(level, statement, regex)                                            \
+    ZEROERR_FUNC_SCOPE_BEGIN {                                                                 \
+        zeroerr::assert_info info{zeroerr::assert_level::ZEROERR_CAT(level, _l),               \
+                                  zeroerr::assert_throw::no_throw, false};                     \
+        zeroerr::AssertionData assertion_data(__FILE__, __LINE__, #statement, info);           \
+        zeroerr::String        death_diagnostic;                                               \
+        bool                   died =                                                          \
+            zeroerr::detail::runDeathTest([&]() { statement; }, regex, death_diagnostic);      \
+        assertion_data.passed  = died;                                                         \
+        assertion_data.message = death_diagnostic;                                             \
+        zeroerr::detail::context_helper<                                                       \
+            decltype(_ZEROERR_TEST_CONTEXT),                                                   \
+            std::is_same<decltype(_ZEROERR_TEST_CONTEXT),                                      \
+                         const bool>::value>::setContext(assertion_data, _ZEROERR_TEST_CONTEXT); \
+        ZEROERR_PRINT_ASSERT(!died, level, " Death test failed: {}", death_diagnostic);        \
+        assertion_data();                                                                      \
+        ZEROERR_FUNC_SCOPE_RET(died);                                                          \
+    }                                                                                          \
+    ZEROERR_FUNC_SCOPE_END
+
+#define CHECK_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_CHECK_LEVEL, statement, "")
+#define CHECK_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_CHECK_LEVEL, statement, regex)
+#define REQUIRE_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_ERROR, statement, "")
+#define REQUIRE_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_ERROR, statement, regex)
+#define ASSERT_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_FATAL, statement, "")
+#define ASSERT_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_FATAL, statement, regex)
+#endif
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
@@ -6773,6 +6888,23 @@ LogMessage::LogMessage() {
 #include <set>
 #include <string>
 #include <vector>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <errno.h>
+#include <signal.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 #ifdef ZEROERR_ENABLE_COVERAGE
 #include <cstdint>
@@ -7216,6 +7348,14 @@ UnitTest& UnitTest::parseArgs(int argc, const char** argv) {
             add_regex(filters->file, arg.substr(5), "--file=");
             return true;
         }
+        if (arg == "zeroerr-timeout-worker") {
+            this->timeout_worker = true;
+            return true;
+        }
+        if (arg.find("zeroerr-death-index=") == 0) {
+            this->death_index = std::atoi(arg.substr(20).c_str());
+            return true;
+        }
         std::cerr << "Unknown option: --" << arg << std::endl;
         this->invalid_args = true;
         return false;
@@ -7282,6 +7422,180 @@ static bool runOnFinish(const TestCase& tc, TestContext& ctx) {
     return contain_changes;
 }
 
+static float testTimeoutSeconds(const TestCase& tc) {
+    float limit = 0.f;
+    for (auto* decorator : tc.decorators) {
+        if (decorator && decorator->limitSeconds() > limit) limit = decorator->limitSeconds();
+    }
+    return limit;
+}
+
+static std::string regexEscapeExact(const std::string& text) {
+    std::string escaped = "^";
+    for (char c : text) {
+        if (std::strchr(".^$*+?()[]{}|\\", c)) escaped.push_back('\\');
+        escaped.push_back(c);
+    }
+    escaped.push_back('$');
+    return escaped;
+}
+
+struct IsolatedResult {
+    int         exit_code = 1;
+    bool        timed_out = false;
+    std::string output;
+};
+
+#ifdef _WIN32
+static std::string quoteWindowsArg(const std::string& arg) {
+    std::string quoted = "\"";
+    size_t      slashes = 0;
+    for (char c : arg) {
+        if (c == '\\') {
+            ++slashes;
+            continue;
+        }
+        quoted.append(c == '"' ? slashes * 2 + 1 : slashes, '\\');
+        quoted += c;
+        slashes = 0;
+    }
+    quoted.append(slashes * 2, '\\');
+    return quoted + '"';
+}
+#endif
+
+static IsolatedResult spawnSelf(const std::vector<std::string>& args, float timeout_seconds,
+                                bool capture_stderr) {
+    IsolatedResult result;
+    if (args.empty()) return result;
+#ifdef _WIN32
+    SECURITY_ATTRIBUTES inherit{};
+    inherit.nLength        = sizeof(inherit);
+    inherit.bInheritHandle = TRUE;
+    HANDLE read_pipe = nullptr, write_pipe = nullptr;
+    if (capture_stderr) {
+        if (!CreatePipe(&read_pipe, &write_pipe, &inherit, 0)) return result;
+        SetHandleInformation(read_pipe, HANDLE_FLAG_INHERIT, 0);
+    }
+    std::string command;
+    for (size_t i = 0; i < args.size(); ++i) {
+        if (i) command.push_back(' ');
+        command += quoteWindowsArg(args[i]);
+    }
+    STARTUPINFOA        startup{};
+    PROCESS_INFORMATION process{};
+    startup.cb         = sizeof(startup);
+    startup.dwFlags    = STARTF_USESTDHANDLES;
+    startup.hStdInput  = GetStdHandle(STD_INPUT_HANDLE);
+    startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+    startup.hStdError  = capture_stderr ? write_pipe : GetStdHandle(STD_ERROR_HANDLE);
+    std::vector<char> mutable_command(command.begin(), command.end());
+    mutable_command.push_back('\0');
+    if (!CreateProcessA(nullptr, mutable_command.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr,
+                        &startup, &process)) {
+        if (read_pipe) CloseHandle(read_pipe);
+        if (write_pipe) CloseHandle(write_pipe);
+        return result;
+    }
+    if (write_pipe) CloseHandle(write_pipe);
+    const DWORD wait_ms =
+        timeout_seconds > 0.f ? static_cast<DWORD>(timeout_seconds * 1000.f) : INFINITE;
+    const DWORD started = GetTickCount();
+    while (true) {
+        if (capture_stderr && read_pipe) {
+            DWORD available = 0;
+            while (PeekNamedPipe(read_pipe, nullptr, 0, nullptr, &available, nullptr) && available > 0) {
+                char  buffer[512];
+                DWORD got = 0;
+                const DWORD chunk = available < sizeof(buffer) ? available : sizeof(buffer);
+                if (!ReadFile(read_pipe, buffer, chunk, &got, nullptr) || got == 0) break;
+                result.output.append(buffer, buffer + got);
+            }
+        }
+        const DWORD slice = 20;
+        const DWORD waited = WaitForSingleObject(process.hProcess, slice);
+        if (waited == WAIT_OBJECT_0) break;
+        if (timeout_seconds > 0.f && GetTickCount() - started > wait_ms) {
+            result.timed_out = true;
+            TerminateProcess(process.hProcess, 1);
+            WaitForSingleObject(process.hProcess, INFINITE);
+            break;
+        }
+    }
+    DWORD code = 1;
+    GetExitCodeProcess(process.hProcess, &code);
+    result.exit_code = static_cast<int>(code);
+    if (capture_stderr && read_pipe) {
+        char  buffer[512];
+        DWORD got = 0;
+        while (ReadFile(read_pipe, buffer, sizeof(buffer), &got, nullptr) && got > 0)
+            result.output.append(buffer, buffer + got);
+        CloseHandle(read_pipe);
+    }
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    return result;
+#else
+    int pipefd[2] = {-1, -1};
+    if (capture_stderr && pipe(pipefd) != 0) return result;
+    const pid_t pid = fork();
+    if (pid == 0) {
+        if (capture_stderr) {
+            close(pipefd[0]);
+            dup2(pipefd[1], STDERR_FILENO);
+            close(pipefd[1]);
+        }
+        std::vector<char*> argv;
+        for (const auto& arg : args) argv.push_back(const_cast<char*>(arg.c_str()));
+        argv.push_back(nullptr);
+        execvp(argv[0], argv.data());
+        _exit(127);
+    }
+    if (pid < 0) {
+        if (capture_stderr) {
+            close(pipefd[0]);
+            close(pipefd[1]);
+        }
+        return result;
+    }
+    if (capture_stderr) close(pipefd[1]);
+    const auto started = std::chrono::steady_clock::now();
+    int        status  = 0;
+    while (true) {
+        const pid_t waited = waitpid(pid, &status, WNOHANG);
+        if (waited == pid) break;
+        if (waited < 0 && errno != EINTR) break;
+        if (timeout_seconds > 0.f) {
+            const double elapsed =
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+            if (elapsed > timeout_seconds) {
+                kill(pid, SIGKILL);
+                waitpid(pid, &status, 0);
+                result.timed_out = true;
+                break;
+            }
+        }
+        if (capture_stderr) {
+            char buffer[512];
+            const ssize_t got = read(pipefd[0], buffer, sizeof(buffer));
+            if (got > 0) result.output.append(buffer, buffer + got);
+        } else {
+            usleep(10000);
+        }
+    }
+    if (capture_stderr) {
+        char buffer[512];
+        ssize_t got = 0;
+        while ((got = read(pipefd[0], buffer, sizeof(buffer))) > 0)
+            result.output.append(buffer, buffer + got);
+        close(pipefd[0]);
+    }
+    if (WIFEXITED(status)) result.exit_code = WEXITSTATUS(status);
+    else if (WIFSIGNALED(status)) result.exit_code = 128 + WTERMSIG(status);
+    return result;
+#endif
+}
+
 int UnitTest::run() {
     if (show_help) {
         printUsage();
@@ -7290,6 +7604,8 @@ int UnitTest::run() {
     if (invalid_args) {
         return 1;
     }
+
+    detail::setDeathTestState(binary.c_str(), death_index);
 
     unsigned types = TestType::test_case;
     if (run_bench) types |= TestType::bench;
@@ -7350,32 +7666,71 @@ int UnitTest::run() {
             continue;
         }
         reporter->testCaseStart(tc, new_buf);
+        detail::setActiveTestName(tc.name.c_str());
+        bool isolate_timeout = false;
         if (!list_test_cases) {
-            std::streambuf* orig_buf = std::cerr.rdbuf();
-            std::cerr.rdbuf(&new_buf);
-            std::cerr << std::endl;
+            const float timeout_limit = testTimeoutSeconds(tc);
+            isolate_timeout =
+                timeout_limit > 0.f && !timeout_worker && death_index < 0
 #ifdef ZEROERR_ENABLE_COVERAGE
-            coverage->begin();
+                && coverage_output.empty() && !run_coverage
 #endif
+                ;
             auto start = std::chrono::high_resolution_clock::now();
-            try {
-                tc.func(&context);  // run the test case
-            } catch (const AssertionData&) {
-                // Context-free helper assertions must not disappear at the catch.
-                if (context.failed_as == 0) context.failed_as = 1;
-            } catch (const FuzzFinishedException&) {
-            } catch (const std::exception& e) {
-                std::cerr << e.what() << std::endl;
-                if (context.failed_as == 0) {
+            if (isolate_timeout) {
+                // The child also enforces the test timeout. The parent waits a
+                // little longer so process startup is not counted as test time.
+                IsolatedResult isolated = spawnSelf(
+                    {binary.c_str(), std::string("--testcase=") + regexEscapeExact(tc.name.c_str()),
+                     "--zeroerr-timeout-worker", "--quiet", "--no-color"},
+                    timeout_limit + 2.0f, true);
+                auto end = std::chrono::high_resolution_clock::now();
+                context.duration.seconds = std::chrono::duration<double>(end - start).count();
+                if (!isolated.output.empty()) new_buf.sputn(isolated.output.data(),
+                                                            static_cast<std::streamsize>(isolated.output.size()));
+                if (isolated.timed_out) {
+                    std::ostream err(&new_buf);
+                    err << "Timeout: exceeded " << timeout_limit << "s\n";
                     context.failed_as = 1;
+                } else if (isolated.exit_code != 0) {
+                    context.failed_as = 1;
+                } else {
+                    context.passed_as = 1;
                 }
+            } else {
+                std::streambuf* orig_buf = std::cerr.rdbuf();
+                std::cerr.rdbuf(&new_buf);
+                std::cerr << std::endl;
+#ifdef ZEROERR_ENABLE_COVERAGE
+                coverage->begin();
+#endif
+                try {
+                    tc.func(&context);  // run the test case
+                } catch (const AssertionData&) {
+                    // Context-free helper assertions must not disappear at the catch.
+                    if (context.failed_as == 0) context.failed_as = 1;
+                } catch (const FuzzFinishedException&) {
+                } catch (const std::exception& e) {
+                    std::cerr << e.what() << std::endl;
+                    if (context.failed_as == 0) {
+                        context.failed_as = 1;
+                    }
+                }
+                auto end         = std::chrono::high_resolution_clock::now();
+                context.duration.seconds = std::chrono::duration<double>(end - start).count();
+                std::cerr.rdbuf(orig_buf);
             }
-            auto end         = std::chrono::high_resolution_clock::now();
-            context.duration.seconds = std::chrono::duration<double>(end - start).count();
-            std::cerr.rdbuf(orig_buf);
         }
-        // Decorators may rewrite pass/fail before results are accumulated.
-        runOnFinish(tc, context);
+        // Isolated workers already enforce the test timeout. Parent wall time
+        // includes process startup and must not fail a child that passed.
+        const float finished_timeout = testTimeoutSeconds(tc);
+        if (!isolate_timeout && finished_timeout > 0.f &&
+            context.duration.seconds > finished_timeout && context.failed_as == 0) {
+            context.failed_as = 1;
+        }
+        // Timeout workers report the raw result. The parent applies should_fail
+        // and may_fail so those decorators are not inverted twice.
+        if (!timeout_worker) runOnFinish(tc, context);
         int type = sum.add(context);
 #ifdef ZEROERR_ENABLE_COVERAGE
         if (!list_test_cases) {
@@ -7402,11 +7757,7 @@ int UnitTest::run() {
     }
     if (coverage_failed) return 2;
 #endif
-#ifdef ZEROERR_CHECK_AS_ERROR
-    return (sum.failed > 0 || sum.failed_as > 0 || sum.warning_as > 0) ? 1 : 0;
-#else
     return (sum.failed > 0 || sum.failed_as > 0) ? 1 : 0;
-#endif
 }
 
 // sorted by file names and line numbers
@@ -7944,12 +8295,15 @@ public:
     TimeoutDecorator(float timeout) : timeout(timeout) {}
 
     bool onFinish(const TestCase&, TestContext& ctx) override {
-        if (ctx.duration > std::chrono::duration<double>(timeout)) {
-            std::cerr << FgRed <<  "Timeout: " << Reset << ctx.duration.count() << "s > " << timeout << "s" << std::endl;
+        if (timeout > 0.f && ctx.duration.seconds > timeout) {
+            std::cerr << FgRed << "Timeout: " << Reset << ctx.duration.count() << "s > " << timeout
+                      << "s" << std::endl;
             return true;
         }
         return false;
     }
+
+    float limitSeconds() const override { return timeout; }
 };
 
 Decorator* timeout(float timeout) {
@@ -8009,6 +8363,138 @@ Decorator* should_fail(bool isShouldFail) {
 }
 
 
+}  // namespace zeroerr
+
+namespace zeroerr {
+namespace detail {
+namespace {
+std::string g_death_binary;
+std::string g_active_test;
+int         g_death_index = -1;
+int         g_death_seen  = 0;
+
+bool deathMatched(const std::string& output, const char* regex, std::string& diagnostic) {
+    if (regex == nullptr || regex[0] == '\0') return true;
+    try {
+        if (std::regex_search(output, std::regex(regex))) return true;
+        diagnostic = std::string("stderr did not match regex: ") + regex;
+        return false;
+    } catch (const std::regex_error& e) {
+        diagnostic = std::string("invalid death-test regex: ") + e.what();
+        return false;
+    }
+}
+
+bool childDied(int exit_code, bool signaled) {
+#ifdef _WIN32
+    (void)signaled;
+    // 42 means the statement returned without dying.
+    return exit_code != 0 && exit_code != 42;
+#else
+    return signaled || exit_code != 0;
+#endif
+}
+}  // namespace
+
+void setDeathTestState(const char* binary, int death_index) {
+    g_death_binary = binary ? binary : "";
+    g_death_index  = death_index;
+    g_death_seen   = 0;
+}
+
+void setActiveTestName(const char* name) {
+    g_active_test = name ? name : "";
+    // Death-test indexes are counted inside one test case. The Windows child
+    // reruns only that case, so the parent must restart the count as well.
+    g_death_seen  = 0;
+}
+
+bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
+                  zeroerr::String& diagnostic) {
+#ifdef _WIN32
+    if (g_death_index >= 0) {
+        const int current = g_death_seen++;
+        if (current != g_death_index) return true;
+        _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+        try {
+            statement();
+        } catch (...) {
+        }
+        std::_Exit(42);
+    }
+    if (g_death_binary.empty() || g_active_test.empty()) {
+        diagnostic = "death test requires a running test binary";
+        return false;
+    }
+    const int index = g_death_seen++;
+    IsolatedResult isolated = spawnSelf(
+        {g_death_binary, std::string("--testcase=") + regexEscapeExact(g_active_test),
+         std::string("--zeroerr-death-index=") + std::to_string(index), "--zeroerr-timeout-worker",
+         "--quiet", "--no-color"},
+        10.f, true);
+    std::string message;
+    if (isolated.timed_out) {
+        diagnostic = "death test timed out";
+        return false;
+    }
+    const bool died = childDied(isolated.exit_code, false);
+    if (!died) {
+        diagnostic = isolated.exit_code == 42 ? "statement returned without dying"
+                                              : "statement exited successfully";
+        return false;
+    }
+    if (!deathMatched(isolated.output, message_regex, message)) {
+        diagnostic = message.c_str();
+        return false;
+    }
+    return true;
+#else
+    int pipefd[2];
+    if (pipe(pipefd) != 0) {
+        diagnostic = "could not create death-test pipe";
+        return false;
+    }
+    std::fflush(nullptr);
+    const pid_t pid = fork();
+    if (pid == 0) {
+        close(pipefd[0]);
+        dup2(pipefd[1], STDERR_FILENO);
+        close(pipefd[1]);
+        try {
+            statement();
+        } catch (...) {
+        }
+        _exit(0);
+    }
+    close(pipefd[1]);
+    if (pid < 0) {
+        close(pipefd[0]);
+        diagnostic = "could not fork death test";
+        return false;
+    }
+    std::string output;
+    char        buffer[512];
+    ssize_t     got = 0;
+    while ((got = read(pipefd[0], buffer, sizeof(buffer))) > 0) output.append(buffer, buffer + got);
+    close(pipefd[0]);
+    int   status = 0;
+    pid_t waited;
+    do { waited = waitpid(pid, &status, 0); } while (waited < 0 && errno == EINTR);
+    const bool signaled = WIFSIGNALED(status);
+    const int  code     = WIFEXITED(status) ? WEXITSTATUS(status) : 1;
+    std::string message;
+    if (!childDied(code, signaled)) {
+        diagnostic = "statement returned without dying";
+        return false;
+    }
+    if (!deathMatched(output, message_regex, message)) {
+        diagnostic = message.c_str();
+        return false;
+    }
+    return true;
+#endif
+}
+}  // namespace detail
 }  // namespace zeroerr
 
 

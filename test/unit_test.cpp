@@ -6,6 +6,8 @@
 #include "zeroerr/log.h"
 #include "zeroerr/print.h"
 #include "zeroerr/unittest.h"
+#include <cstdio>
+#include <cstdlib>
 #include <memory>
 #include <string>
 #include <thread>
@@ -38,7 +40,7 @@ TEST_CASE("test class A") {
 }
 
 
-TEST_CASE("test function B") {
+TEST_CASE("test function B", should_fail()) {
     std::cerr << "sizeof(A): " << collectA.objects.size() << std::endl;
     for (auto& a : collectA.objects) {
         for (int b : {1, 2, 5}) {
@@ -64,7 +66,7 @@ TEST_CASE("assert combine matcher") {
 }
 
 
-TEST_CASE("assert in if") {
+TEST_CASE("assert in if", should_fail()) {
     int a = 0;
     if (CHECK(a == 1)) {
         std::cerr << "a == 1" << std::endl;
@@ -80,7 +82,7 @@ int g() {
 }
 
 
-TEST_CASE("check exception") {
+TEST_CASE("check exception", should_fail()) {
     REQUIRE_THROWS(f());
     CHECK_THROWS(g());
 }
@@ -97,7 +99,7 @@ public:
 TEST_CASE_FIXTURE(test_fixture, "test fixture") { dbg(getK()); }
 
 
-TEST_CASE("test sub cases") {
+TEST_CASE("test sub cases", should_fail()) {
     SUB_CASE("sub case 1") { CHECK(1 == 1); };
     SUB_CASE("sub case 2") { CHECK(1 == 2); };
     SUB_CASE("sub case 3") { CHECK(2 == 2); };
@@ -115,7 +117,7 @@ TEST_CASE("match ostream") {
 }
 
 
-TEST_CASE("traditional check macro") {
+TEST_CASE("traditional check macro", should_fail()) {
     int a = 1;
     int b = 2;
     CHECK_EQ(a, b);
@@ -272,7 +274,7 @@ struct Node
     }
 };
 
-TEST_CASE("assertion") {
+TEST_CASE("assertion", should_fail()) {
     // reference 
 
     int a = 1;
@@ -288,7 +290,7 @@ TEST_CASE("assertion") {
     CHECK(n2.val == 0 AND n1.val == 0);
 }
 
-TEST_CASE("range") {
+TEST_CASE("range", should_fail()) {
     float a = 2.5;
     CHECK(0.5 <= a < 3.0);
     CHECK(0.5 <= a <= 1.0);
@@ -300,7 +302,7 @@ static int targetFunc(int a, int b) {
 }
 
 
-TEST_CASE("combinational test args") {
+TEST_CASE("combinational test args", should_fail()) {
     TestArgs<int> a{1, 2, 3};
     TestArgs<int> b{4, 5, 6};
 
@@ -310,12 +312,12 @@ TEST_CASE("combinational test args") {
     test(a, b);
 }
 
-TEST_CASE("check 0") {
+TEST_CASE("check 0", should_fail()) {
     CHECK(0 == 1);
 }
 
 
-SCENARIO("vectors can be sized and resized") {
+SCENARIO("vectors can be sized and resized", should_fail()) {
     GIVEN("A vector with some items") {
         std::vector<int> v(5);
 
@@ -376,4 +378,34 @@ TEST_CASE("Test skip", skip()) {
 TEST_CASE("Test timeout", timeout(0.10f)) {
     std::this_thread::sleep_for(std::chrono::duration<double>(0.05));
 }
+
+TEST_CASE("Test timeout exceeded", should_fail(), timeout(0.05f)) {
+    std::this_thread::sleep_for(std::chrono::duration<double>(0.40));
+}
+
+static int g_fixture_teardown = 0;
+
+struct AutoFixture {
+protected:
+    int value = 0;
+    void SetUp() { value = 17; }
+    void TearDown() { g_fixture_teardown = value; }
+};
+
+TEST_CASE_FIXTURE(AutoFixture, "fixture auto setup") { REQUIRE(value == 17); }
+
+TEST_CASE("fixture teardown ran") { REQUIRE(g_fixture_teardown == 17); }
+
+static void die_with_abort() { std::abort(); }
+
+static void die_with_message() {
+    std::fputs("zeroerr-death-marker\n", stderr);
+    std::abort();
+}
+
+TEST_CASE("death abort") { REQUIRE_DEATH(die_with_abort()); }
+
+TEST_CASE("death message match") { REQUIRE_DEATH_MATCH(die_with_message(), "zeroerr-death-marker"); }
+
+TEST_CASE("death survives", should_fail()) { REQUIRE_DEATH((void)0); }
 
