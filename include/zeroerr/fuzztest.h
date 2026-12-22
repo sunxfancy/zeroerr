@@ -10,10 +10,11 @@
 #include "zeroerr/domains/in_range.h"
 #include "zeroerr/internal/rng.h"
 
-
 #include "zeroerr/internal/fuzz_signal.h"
-#include <functional>
 #include "zeroerr/string.h"
+#include <fstream>
+#include <functional>
+#include <iterator>
 #include <tuple>
 #include <type_traits>
 #include <vector>
@@ -35,6 +36,8 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
 
 namespace zeroerr {
+
+std::vector<zeroerr::String> ListCorpusFiles(const zeroerr::String& dir);
 
 namespace detail {
 
@@ -67,6 +70,11 @@ struct memfun_type<Ret (Class::*)(Args...) const> {
     using ret_type = FunctionDecomposition<typename std::decay<Args>::type...>;
 };
 
+template <typename Ret, typename Class, typename... Args>
+struct memfun_type<Ret (Class::*)(Args...)> {
+    using ret_type = FunctionDecomposition<typename std::decay<Args>::type...>;
+};
+
 template <typename F>
 typename memfun_type<decltype(&F::operator())>::ret_type FunctionDecompositionImpl(F);
 
@@ -91,20 +99,20 @@ template <typename TargetFunction, typename FuncType, typename Domain,
 struct FuzzTestWithDomain;
 
 struct IFuzzTest {
-    virtual void        Run(int count = 1000, int seed = 0)          = 0;
-    virtual void        RunOneTime(const uint8_t* data, size_t size) = 0;
+    virtual void            Run(int count = 1000, int seed = 0)          = 0;
+    virtual void            RunOneTime(const uint8_t* data, size_t size) = 0;
     virtual zeroerr::String MutateData(const uint8_t* data, size_t size, size_t max_size,
-                                   unsigned int seed)                = 0;
+                                       unsigned int seed)                = 0;
 
     int  count = 0, max_count = 0;
-    bool should_stop() { return count == max_count; }
+    bool should_stop() { return count >= max_count; }
 };
 
 
 
 // The details are described in the declaration of the class.
 template <typename TargetFunction, typename FuncType>
-struct FuzzTest : IFuzzTest {
+struct FuzzTest {
     using ValueType = typename FuncType::ValueType;
     FuzzTest(TargetFunction func, TestContext* context) : func(func), context(context) {}
     FuzzTest(const FuzzTest& other)
@@ -130,8 +138,9 @@ struct FuzzTest : IFuzzTest {
      * The previous function is matched in this call.
      */
     template <typename... T>
-    FuzzTestWithDomainType<T...> WithDomains(T&&... domains) {
-        return WithDomains(TupleOf(std::forward<T>(domains)...));
+    FuzzTestWithDomainType<typename std::decay<T>::type...> WithDomains(T&&... domains) {
+        return WithDomains(TupleOf(
+            static_cast<typename std::decay<T>::type>(std::forward<T>(domains))...));
     }
 
     FuzzTest& WithSeeds(std::vector<ValueType> _seeds) {
@@ -139,10 +148,21 @@ struct FuzzTest : IFuzzTest {
         return *this;
     }
 
-    // This should create default domains
-    virtual void        Run(int = 1000, int = 0) {}
-    virtual void        RunOneTime(const uint8_t*, size_t) {}
-    virtual zeroerr::String MutateData(const uint8_t*, size_t, size_t, unsigned int) { return ""; }
+    template <unsigned... I>
+    void RunWithDefaultDomains(int count, int seed, detail::seq<I...>) {
+        WithDomains(Arbitrary<typename std::tuple_element<I, ValueType>::type>()...)
+            .WithSeeds(this->seeds)
+            .Run(count, seed);
+    }
+
+    // Create Arbitrary domains from the target signature when none were provided.
+    // This stays non-virtual so constructing a fuzz target does not instantiate
+    // Arbitrary domains for types that will be replaced by WithDomains().
+    void Run(int count = 1000, int seed = 0) {
+        RunWithDefaultDomains(count, seed, detail::gen_seq<FuncType::numOfArgs>{});
+    }
+    void            RunOneTime(const uint8_t*, size_t) {}
+    zeroerr::String MutateData(const uint8_t*, size_t, size_t, unsigned int) { return ""; }
 
     TargetFunction         func;
     TestContext*           context;
@@ -161,33 +181,29 @@ extern void RunFuzzTest(IFuzzTest& fuzz_test, int seed = 0, int runs = 1000, int
  * @tparam Base The base class to inherit from.
  */
 template <typename TargetFunction, typename FuncType, typename Domain, typename Base>
-struct FuzzTestWithDomain : public Base {
+struct FuzzTestWithDomain : public Base, public IFuzzTest {
     FuzzTestWithDomain(const Base& ft, const Domain& domain) : Base(ft), m_domain(domain) {}
 
-    virtual void Run(int _count = 1000, int _seed = 0) override {
-        Base::count     = 1;
-        Base::max_count = _count;
-        m_rng           = new Rng(_seed);
-        RunFuzzTest(*this, _seed, _count, 500, 1200, 1);
-        delete m_rng;
-        m_rng = nullptr;
+    FuzzTestWithDomain& WithSeeds(std::vector<typename Base::ValueType> _seeds) {
+        Base::WithSeeds(std::move(_seeds));
+        return *this;
     }
 
-    typename Domain::CorpusType GetRandomCorpus() {
-        Rng& rng = *this->m_rng;
-        if (Base::seeds.size() > 0 && rng.bounded(2) == 0) {
-            return m_domain.FromValue(Base::seeds[rng() % Base::seeds.size()]);
+    typename Domain::CorpusType GetRandomCorpus(Rng& rng) {
+        if (!Base::seeds.empty() && rng.bounded(2) == 0) {
+            return m_domain.FromValue(
+                Base::seeds[rng.bounded(static_cast<uint32_t>(Base::seeds.size()))]);
         }
         return m_domain.GetRandomCorpus(rng);
     }
 
-    typename Domain::CorpusType TryParse(const zeroerr::String& input) {
+    typename Domain::CorpusType TryParse(const zeroerr::String& input, Rng& rng) {
         try {
             IRObject obj = IRObject::FromString(input);
-            if (obj.type == IRObject::Type::Undefined) return GetRandomCorpus();
+            if (obj.type == IRObject::Type::Undefined) return GetRandomCorpus(rng);
             return m_domain.ParseCorpus(obj);
         } catch (...) {
-            return GetRandomCorpus();
+            return GetRandomCorpus(rng);
         }
     }
 
@@ -196,26 +212,64 @@ struct FuzzTestWithDomain : public Base {
         this->func(std::get<I>(args)...);
     }
 
-    virtual void RunOneTime(const uint8_t* data, size_t size) override {
-        Base::count++;
-        zeroerr::String                 input  = zeroerr::String((const char*)data, size);
-        typename Domain::CorpusType corpus = TryParse(input);
-        typename Domain::ValueType  value  = m_domain.GetValue(corpus);
+    void ExecuteCorpus(const typename Domain::CorpusType& corpus) {
+        typename Domain::ValueType value = m_domain.GetValue(corpus);
         apply(value, detail::gen_seq<std::tuple_size<typename Domain::ValueType>::value>{});
+        this->count++;
     }
 
-    virtual zeroerr::String MutateData(const uint8_t* data, size_t size, size_t /*max_size*/,
-                                   unsigned int seed) override {
+    virtual void Run(int _count = 1000, int _seed = 0) override {
+        this->count           = 0;
+        const int seed_count  = static_cast<int>(Base::seeds.size());
+        this->max_count       = _count > seed_count ? _count : seed_count;
+        Rng rng(static_cast<uint64_t>(_seed));
+
+        for (size_t i = 0; i < Base::seeds.size(); ++i) {
+            ExecuteCorpus(m_domain.FromValue(Base::seeds[i]));
+        }
+
+        const int remaining = this->max_count - this->count;
+#ifdef ZEROERR_ENABLE_FUZZING
+        if (remaining > 0) RunFuzzTest(*this, _seed, remaining, 500, 1200, 1);
+#else
+        typename Domain::CorpusType corpus;
+        bool                        have_corpus = false;
+        while (this->count < this->max_count) {
+            if (have_corpus && rng.bounded(2) == 1) {
+                m_domain.Mutate(rng, corpus, false);
+            } else {
+                corpus      = GetRandomCorpus(rng);
+                have_corpus = true;
+            }
+            ExecuteCorpus(corpus);
+        }
+#endif
+        (void)remaining;
+    }
+
+    virtual void RunOneTime(const uint8_t* data, size_t size) override {
+        Rng                         rng(static_cast<uint64_t>(size) + 1);
+        zeroerr::String             input  = zeroerr::String((const char*)data, size);
+        typename Domain::CorpusType corpus = TryParse(input, rng);
+        ExecuteCorpus(corpus);
+    }
+
+    virtual zeroerr::String MutateData(const uint8_t* data, size_t size, size_t max_size,
+                                       unsigned int seed) override {
         Rng                         rng(seed);
-        zeroerr::String                 input  = zeroerr::String((const char*)data, size);
-        typename Domain::CorpusType corpus = TryParse(input);
+        zeroerr::String             input  = zeroerr::String((const char*)data, size);
+        typename Domain::CorpusType corpus = TryParse(input, rng);
         m_domain.Mutate(rng, corpus, false);
-        IRObject mutated_obj = m_domain.SerializeCorpus(corpus);
-        return IRObject::ToString(mutated_obj);
+        IRObject        mutated_obj = m_domain.SerializeCorpus(corpus);
+        zeroerr::String mutated     = IRObject::ToString(mutated_obj);
+        if (max_size > 0 && mutated.size() > max_size) {
+            if (size <= max_size) return input;
+            return zeroerr::String(input.data(), max_size);
+        }
+        return mutated;
     }
 
     Domain m_domain;
-    Rng*   m_rng;
 };
 
 
@@ -225,7 +279,19 @@ FuzzTest<T> FuzzFunction(T func, TestContext* context) {
 }
 
 template <typename T>
-std::vector<T> ReadCorpusFromDir(zeroerr::String dir);
+std::vector<T> ReadCorpusFromDir(zeroerr::String dir) {
+    std::vector<T>               result;
+    std::vector<zeroerr::String> files = ListCorpusFiles(dir);
+    for (size_t i = 0; i < files.size(); ++i) {
+        std::ifstream in(files[i].c_str(), std::ios::binary);
+        if (!in) continue;
+        std::string contents((std::istreambuf_iterator<char>(in)),
+                             std::istreambuf_iterator<char>());
+        IRObject    obj = IRObject::FromString(contents);
+        result.push_back(IRObject::ToCorpus<T>(obj));
+    }
+    return result;
+}
 
 
 }  // namespace zeroerr

@@ -137,7 +137,21 @@ public:
 };
 
 template <typename T>
-using is_modifiable = typename std::enable_if<detail::is_modifiable<T>::value>::type;
+using is_associative =
+    typename std::enable_if<detail::is_associative_container<T>::value>::type;
+
+template <typename T>
+class Arbitrary<T, 1, is_associative<T>>
+    : public AssociativeContainerOf<T, Arbitrary<typename T::value_type>> {
+public:
+    Arbitrary()
+        : AssociativeContainerOf<T, Arbitrary<typename T::value_type>>(
+              Arbitrary<typename T::value_type>{}) {}
+};
+
+template <typename T>
+using is_modifiable = typename std::enable_if<
+    detail::is_modifiable<T>::value && !detail::is_associative_container<T>::value>::type;
 
 template <typename T>
 class Arbitrary<T, 1, is_modifiable<T>>
@@ -151,12 +165,30 @@ public:
 template <typename T, typename U>
 class Arbitrary<std::pair<T, U>, 1>
     : public AggregateOf<
-          std::pair<typename std::remove_const<T>::type, typename std::remove_const<U>::type>> {};
+          std::pair<typename std::remove_const<T>::type, typename std::remove_const<U>::type>,
+          Arbitrary<typename std::remove_const<T>::type>,
+          Arbitrary<typename std::remove_const<U>::type>> {
+public:
+    Arbitrary()
+        : AggregateOf<
+              std::pair<typename std::remove_const<T>::type, typename std::remove_const<U>::type>,
+              Arbitrary<typename std::remove_const<T>::type>,
+              Arbitrary<typename std::remove_const<U>::type>>(
+              Arbitrary<typename std::remove_const<T>::type>{},
+              Arbitrary<typename std::remove_const<U>::type>{}) {}
+};
 
 
 template <typename... T>
 class Arbitrary<std::tuple<T...>, 1>
-    : public AggregateOf<std::tuple<typename std::remove_const<T>::type...>> {};
+    : public AggregateOf<std::tuple<typename std::remove_const<T>::type...>,
+                         Arbitrary<typename std::remove_const<T>::type>...> {
+public:
+    Arbitrary()
+        : AggregateOf<std::tuple<typename std::remove_const<T>::type...>,
+                      Arbitrary<typename std::remove_const<T>::type>...>(
+              Arbitrary<typename std::remove_const<T>::type>{}...) {}
+};
 
 template <typename T>
 class Arbitrary<const T, 2> : public Arbitrary<T> {};

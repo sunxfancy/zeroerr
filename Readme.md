@@ -183,9 +183,9 @@ FUZZ_TEST_CASE("fuzz_test") {
 
 Inspired by [fuzztest](https://github.com/google/fuzztest), Domain is a concept to specify the input data range (or patterns) for the target function. Here, we use `InRange` to specify the range of `k` is 0 to 10, and `Arbitrary` to specify the data of `num` can be any random string. Then, we use `WithSeeds` to specify the initial seeds for the fuzzing. 
 
-The macro `FUZZ_TEST_CASE` will generate a test case which can connect with `libFuzzer` to run the fuzzing. Finally, we use `Run(10)` to call `libFuzzer` to run the target for 10 times.
+The macro `FUZZ_TEST_CASE` registers a fuzz test. `Run(10)` executes the target 10 times with the built-in domain driver. Link libFuzzer when you want coverage-guided mutations.
 
-To build the test case with fuzzing, you need to use `clang++` to compile the code and with `-fsanitize=fuzzer-no-link` and link the `-lclang_rt.fuzzer_no_main-x86_64` which is a version of libFuzzer without main function. You can find this runtime library by calling `clang++ -print-runtime-dir`. Here is the complete command to build the test case with fuzzing support:
+To build with libFuzzer, use `clang++` with `-fsanitize=fuzzer-no-link` and link `-lclang_rt.fuzzer_no_main-x86_64`, a version of libFuzzer without a main function. You can find this runtime library by calling `clang++ -print-runtime-dir`. Here is the complete command:
 
 ```bash
 clang++ -std=c++11 -fsanitize=fuzzer-no-link -L=`clang++ -print-runtime-dir` -lclang_rt.fuzzer_no_main-x86_64  -o test_fuzz test_fuzz.cpp 

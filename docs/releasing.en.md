@@ -30,7 +30,7 @@ also reusable by `release.yml` with an immutable commit SHA. It checks:
 - C++17 builds, examples, and tests on Linux, Windows, and macOS;
 - GCC/Clang C++11, C++14, and C++20 compatibility;
 - standalone headers, Clang warning hygiene, generated-header consistency;
-- domain/serialization ASan and UBSan checks with leak detection;
+- domain/serialization/fuzzing regression ASan and UBSan checks with leak detection;
 - real Clang per-test coverage integration;
 - all 12 color/thread-safety/auto-init combinations on Linux;
 - release validation and packaging regression tests.
