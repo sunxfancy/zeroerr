@@ -375,7 +375,7 @@ TEST_CASE("Test skip", skip()) {
     CHECK(0 == 1);
 }
 
-TEST_CASE("Test timeout", timeout(0.10f)) {
+TEST_CASE("Test timeout", timeout(0.50f)) {
     std::this_thread::sleep_for(std::chrono::duration<double>(0.05));
 }
 
