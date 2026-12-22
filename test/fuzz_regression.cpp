@@ -15,7 +15,9 @@
 #include <fstream>
 #include <map>
 #include <memory>
+#if defined(__cplusplus) && __cplusplus >= 201703L
 #include <optional>
+#endif
 #include <stdexcept>
 #include <tuple>
 #include <string>
@@ -293,6 +295,7 @@ static void failure_corpus_is_saved_and_shrunk() {
 }
 
 static void aggregate_enum_optional_and_pointers() {
+#if ZEROERR_CXX_STANDARD >= 14
     zeroerr::Rng rng(4);
     auto point_domain = zeroerr::AggregateOf<Point, zeroerr::InRange<int>, zeroerr::InRange<int>>(
         zeroerr::InRange<int>(0, 3), zeroerr::InRange<int>(4, 6));
@@ -312,7 +315,11 @@ static void aggregate_enum_optional_and_pointers() {
         .WithDomains(point_domain)
         .Run(5, 9);
     require(calls == 5, "Struct domains execute");
+#else
+    int calls = 0;
+#endif
 
+#if ZEROERR_CXX_STANDARD >= 17
     calls = 0;
     zeroerr::FuzzFunction(
         [&](Shade shade, std::optional<int> maybe, std::unique_ptr<int> ptr) {
@@ -327,6 +334,20 @@ static void aggregate_enum_optional_and_pointers() {
                      zeroerr::SmartPointerOf<std::unique_ptr<int>>(zeroerr::InRange<int>(0, 2)))
         .Run(8, 2);
     require(calls == 8, "Enum, optional, and pointer domains execute");
+#else
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](Shade shade, std::unique_ptr<int> ptr) {
+            ++calls;
+            require(shade == Light || shade == Dark, "Enum domain");
+            if (ptr) require(*ptr >= 0 && *ptr <= 2, "Pointer payload");
+        },
+        nullptr)
+        .WithDomains(zeroerr::ElementOf<Shade>({Light, Dark}),
+                     zeroerr::SmartPointerOf<std::unique_ptr<int>>(zeroerr::InRange<int>(0, 2)))
+        .Run(8, 2);
+    require(calls == 8, "Enum and pointer domains execute");
+#endif
 }
 
 static void corpus_directories_round_trip() {
