@@ -1,3 +1,6 @@
+#ifndef ZEROERR_ENABLE_PFR
+#define ZEROERR_ENABLE_PFR
+#endif
 #ifdef ZEROERR_FUZZ_REGRESSION_SINGLE_HEADER
 #define ZEROERR_NO_MAIN
 #define ZEROERR_DISABLE_AUTO_INIT
@@ -11,7 +14,10 @@
 #include <cstdio>
 #include <fstream>
 #include <map>
+#include <memory>
+#include <optional>
 #include <stdexcept>
+#include <tuple>
 #include <string>
 #include <vector>
 
@@ -33,6 +39,11 @@
 // 9. Exceptions thrown by the target propagate out of Run.
 // 10. ReadCorpusFromDir loads serialized values from a corpus directory.
 // 11. Function pointers and mutable lambdas are valid fuzz targets.
+// 12. A failing input is recorded, written to disk, and shrunk.
+// 13. Aggregate structs, enums, optional values, and smart pointers can be fuzzed.
+// 14. Corpus directories can be written, reloaded, and replayed.
+// 15. IR objects round-trip through the binary serializer.
+// 16. Function references and ref-qualified call operators are valid fuzz targets.
 
 static void require(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -247,6 +258,135 @@ static void function_pointers_and_maps() {
     require(calls == 7, "Associative container domains execute");
 }
 
+struct Point {
+    int x;
+    int y;
+};
+
+enum Shade { Light = 1, Dark = 2 };
+
+static void failure_corpus_is_saved_and_shrunk() {
+    const char* dir = "fuzz_failure_regression";
+    make_dir(dir);
+    auto items = zeroerr::ContainerOf<std::vector<int>>(zeroerr::InRange<int>(0, 9));
+    items.WithMaxSize(8);
+    throws(
+        [&] {
+            zeroerr::FuzzFunction(
+                [](std::vector<int> values) {
+                    if (values.size() >= 2) throw std::runtime_error("too many items");
+                },
+                nullptr)
+                .WithDomains(items)
+                .WithSeeds({{{1, 2, 3, 4, 5}}})
+                .WithFailureDir(dir)
+                .Run(1, 3);
+        },
+        "A failing fuzz target must still throw");
+    require(!zeroerr::LastFuzzFailureCorpus().empty(), "Failing corpus is recorded");
+    std::vector<zeroerr::String> files = zeroerr::ListCorpusFiles(dir);
+    require(!files.empty(), "Failing corpus is written to the failure directory");
+    zeroerr::IRObject parsed = zeroerr::IRObject::FromString(zeroerr::LastFuzzFailureCorpus());
+    auto shrunk = zeroerr::IRObject::ToCorpus<std::tuple<std::vector<int>>>(parsed);
+    require(std::get<0>(shrunk).size() == 2,
+            "Shrink reduces a failing vector to the smallest failing size");
+}
+
+static void aggregate_enum_optional_and_pointers() {
+    zeroerr::Rng rng(4);
+    auto point_domain = zeroerr::AggregateOf<Point, zeroerr::InRange<int>, zeroerr::InRange<int>>(
+        zeroerr::InRange<int>(0, 3), zeroerr::InRange<int>(4, 6));
+    Point point = point_domain.GetValue(point_domain.GetRandomCorpus(rng));
+    require(point.x >= 0 && point.x <= 3 && point.y >= 4 && point.y <= 6, "Struct aggregate bounds");
+    auto restored = point_domain.FromValue(point);
+    Point again   = point_domain.GetValue(restored);
+    require(again.x == point.x && again.y == point.y, "Struct aggregate round trip");
+
+    int calls = 0;
+    zeroerr::FuzzFunction(
+        [&](Point value) {
+            ++calls;
+            require(value.x >= 0 && value.x <= 3, "Fuzzed struct field");
+        },
+        nullptr)
+        .WithDomains(point_domain)
+        .Run(5, 9);
+    require(calls == 5, "Struct domains execute");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](Shade shade, std::optional<int> maybe, std::unique_ptr<int> ptr) {
+            ++calls;
+            require(shade == Light || shade == Dark, "Enum domain");
+            if (maybe) require(*maybe >= 0 && *maybe <= 2, "Optional payload");
+            if (ptr) require(*ptr >= 0 && *ptr <= 2, "Pointer payload");
+        },
+        nullptr)
+        .WithDomains(zeroerr::ElementOf<Shade>({Light, Dark}),
+                     zeroerr::OptionalOf(zeroerr::InRange<int>(0, 2)),
+                     zeroerr::SmartPointerOf<std::unique_ptr<int>>(zeroerr::InRange<int>(0, 2)))
+        .Run(8, 2);
+    require(calls == 8, "Enum, optional, and pointer domains execute");
+}
+
+static void corpus_directories_round_trip() {
+    const char* dir = "fuzz_write_corpus_regression";
+    make_dir(dir);
+    zeroerr::WriteCorpusToDir(dir, std::vector<int>{3, 8});
+    std::vector<int> loaded = zeroerr::ReadCorpusFromDir<int>(dir);
+    require(loaded.size() == 2, "WriteCorpusToDir stores every value");
+
+    std::vector<int> seen;
+    zeroerr::FuzzFunction([&](int value) { seen.push_back(value); }, nullptr)
+        .WithDomains(zeroerr::InRange<int>(0, 10))
+        .WithCorpusDir(dir)
+        .Run(2, 1);
+    bool saw_three = false, saw_eight = false;
+    for (size_t i = 0; i < seen.size(); ++i) {
+        saw_three |= seen[i] == 3;
+        saw_eight |= seen[i] == 8;
+    }
+    require(saw_three && saw_eight, "WithCorpusDir replays stored corpus values");
+}
+
+static void binary_ir_round_trip() {
+    zeroerr::IRObject original = zeroerr::IRObject::FromCorpus(
+        std::make_pair(7, std::string("payload-bytes")));
+    std::vector<uint8_t> binary = zeroerr::IRObject::ToBinary(original);
+    require(!binary.empty(), "ToBinary writes a payload");
+    zeroerr::IRObject restored = zeroerr::IRObject::FromBinary(binary);
+    auto value = zeroerr::IRObject::ToCorpus<std::pair<int, std::string>>(restored);
+    require(value.first == 7 && value.second == "payload-bytes", "Binary IR round trip");
+}
+
+static int ref_function_calls = 0;
+static void ref_target(int value) {
+    ++ref_function_calls;
+    require(value >= 1 && value <= 2, "Function reference domain");
+}
+
+struct RefQualifiedTarget {
+    int* calls;
+    void operator()(int value) const& {
+        ++*calls;
+        require(value == 4 || value == 5, "Const ref-qualified target");
+    }
+};
+
+static void more_callable_targets() {
+    ref_function_calls = 0;
+    void (&fn)(int)    = ref_target;
+    zeroerr::FuzzFunction(fn, nullptr).WithDomains(zeroerr::InRange<int>(1, 2)).Run(4, 5);
+    require(ref_function_calls == 4, "Function references are valid fuzz targets");
+
+    int calls = 0;
+    const RefQualifiedTarget target{&calls};
+    zeroerr::FuzzFunction(target, nullptr)
+        .WithDomains(zeroerr::ElementOf<int>({4, 5}))
+        .Run(3, 6);
+    require(calls == 3, "Const ref-qualified call operators are valid fuzz targets");
+}
+
 static void read_corpus_from_dir() {
     const char* dir = "fuzz_corpus_regression";
     make_dir(dir);
@@ -272,6 +412,11 @@ int main() {
         failures_propagate_and_callables_work();
         function_pointers_and_maps();
         read_corpus_from_dir();
+        failure_corpus_is_saved_and_shrunk();
+        aggregate_enum_optional_and_pointers();
+        corpus_directories_round_trip();
+        binary_ir_round_trip();
+        more_callable_targets();
     } catch (const std::exception& error) {
         std::fprintf(stderr, "%s\n", error.what());
         return 1;

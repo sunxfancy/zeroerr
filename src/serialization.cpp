@@ -208,14 +208,107 @@ IRObject IRObject::FromString(zeroerr::String str) {
     return from_string(ss, token);
 }
 
-std::vector<uint8_t> IRObject::ToBinary(IRObject /*obj*/) {
+static void append_u32(std::vector<uint8_t>& bin, uint32_t value) {
+    bin.push_back(static_cast<uint8_t>(value));
+    bin.push_back(static_cast<uint8_t>(value >> 8));
+    bin.push_back(static_cast<uint8_t>(value >> 16));
+    bin.push_back(static_cast<uint8_t>(value >> 24));
+}
+
+static uint32_t read_u32(const std::vector<uint8_t>& bin, size_t& offset) {
+    if (offset + 4 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+    uint32_t value = static_cast<uint32_t>(bin[offset]) |
+                     (static_cast<uint32_t>(bin[offset + 1]) << 8) |
+                     (static_cast<uint32_t>(bin[offset + 2]) << 16) |
+                     (static_cast<uint32_t>(bin[offset + 3]) << 24);
+    offset += 4;
+    return value;
+}
+
+static void write_binary(const IRObject& obj, std::vector<uint8_t>& bin) {
+    bin.push_back(obj.type);
+    switch (obj.type) {
+        case IRObject::Type::Int: {
+            uint64_t bits = static_cast<uint64_t>(obj.i);
+            for (int i = 0; i < 8; ++i) bin.push_back(static_cast<uint8_t>(bits >> (8 * i)));
+            break;
+        }
+        case IRObject::Type::Float: {
+            uint64_t bits = 0;
+            std::memcpy(&bits, &obj.f, sizeof(bits));
+            for (int i = 0; i < 8; ++i) bin.push_back(static_cast<uint8_t>(bits >> (8 * i)));
+            break;
+        }
+        case IRObject::Type::String: {
+            uint32_t size = static_cast<uint32_t>(std::strlen(obj.s));
+            append_u32(bin, size);
+            bin.insert(bin.end(), obj.s, obj.s + size);
+            break;
+        }
+        case IRObject::Type::ShortString: {
+            uint32_t size = static_cast<uint32_t>(std::strlen(obj.ss));
+            append_u32(bin, size);
+            bin.insert(bin.end(), obj.ss, obj.ss + size);
+            break;
+        }
+        case IRObject::Type::Object: {
+            auto children = obj.GetChildren();
+            append_u32(bin, static_cast<uint32_t>(children.size));
+            for (int64_t i = 0; i < children.size; ++i) write_binary(children.children[i], bin);
+            break;
+        }
+        default: break;
+    }
+}
+
+static IRObject read_binary(const std::vector<uint8_t>& bin, size_t& offset) {
+    if (offset >= bin.size()) throw std::invalid_argument("Truncated binary IR");
+    IRObject obj;
+    obj.type = bin[offset++];
+    switch (obj.type) {
+        case IRObject::Type::Int: {
+            if (offset + 8 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            uint64_t bits = 0;
+            for (int i = 0; i < 8; ++i) bits |= static_cast<uint64_t>(bin[offset++]) << (8 * i);
+            obj.i = static_cast<int64_t>(bits);
+            break;
+        }
+        case IRObject::Type::Float: {
+            if (offset + 8 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            uint64_t bits = 0;
+            for (int i = 0; i < 8; ++i) bits |= static_cast<uint64_t>(bin[offset++]) << (8 * i);
+            std::memcpy(&obj.f, &bits, sizeof(bits));
+            break;
+        }
+        case IRObject::Type::String:
+        case IRObject::Type::ShortString: {
+            uint32_t size = read_u32(bin, offset);
+            if (offset + size > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            obj.SetScalar(zeroerr::String(reinterpret_cast<const char*>(&bin[offset]), size));
+            offset += size;
+            break;
+        }
+        case IRObject::Type::Object: {
+            uint32_t  size     = read_u32(bin, offset);
+            IRObject* children = IRObject::alloc(size);
+            obj.SetChildren(children);
+            for (uint32_t i = 0; i < size; ++i) children[i] = read_binary(bin, offset);
+            break;
+        }
+        default: obj.type = IRObject::Type::Undefined; break;
+    }
+    return obj;
+}
+
+std::vector<uint8_t> IRObject::ToBinary(IRObject obj) {
     std::vector<uint8_t> bin;
+    write_binary(obj, bin);
     return bin;
 }
 
-IRObject IRObject::FromBinary(std::vector<uint8_t> /*bin*/) {
-    IRObject obj;
-    return obj;
+IRObject IRObject::FromBinary(std::vector<uint8_t> bin) {
+    size_t offset = 0;
+    return read_binary(bin, offset);
 }
 
 
