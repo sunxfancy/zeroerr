@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import release
+import prepare_release as prepare
 
 
 class ReleaseTests(unittest.TestCase):
@@ -51,8 +52,52 @@ class ReleaseTests(unittest.TestCase):
         self.git('tag', '-a', 'v0.4.2', '-m', 'release')
         self.assertEqual(release.validate('v0.4.2'), self.sha)
 
+    def test_bumps(self):
+        for bump, expected in [('patch', 'v0.4.3'), ('minor', 'v0.5.0'), ('major', 'v1.0.0')]:
+            self.assertEqual(prepare.next_tag('v0.4.2', bump), expected)
+        versions = ['v0.4.2', 'v0.5.0-alpha.1', 'v0.5.0-beta.1',
+                    'v0.5.0-rc.2', 'v0.5.0-rc.10', 'v0.5.0']
+        for current, target in zip(versions, versions[1:]):
+            self.assertEqual(prepare.next_tag(current, 'custom', target[1:]), target)
+            with self.assertRaises(ValueError):
+                prepare.next_tag(target, 'custom', current)
+        with self.assertRaises(ValueError):
+            prepare.next_tag('v0.4.2', 'custom', '0.4.2')
+        with self.assertRaises(ValueError):
+            prepare.next_tag('v0.4.2', 'minor', '1.0.0')
+
+    def test_prepare_and_promote(self):
+        path = Path(release.CONFIG)
+        path.write_bytes((self.header + '#define ZEROERR_VERSION_SUFFIX ""\n').replace(
+            '\n', '\r\n').encode())
+        Path('scripts').mkdir()
+        Path('scripts/gen-single-file.cmake').write_text(
+            'configure_file(include/zeroerr/internal/config.h zeroerr.hpp COPYONLY)')
+        for tag in ['v0.5.0-rc.1', 'v0.5.0']:
+            self.assertEqual(prepare.prepare('custom', tag), tag)
+            self.assertIn(b'\r\n', path.read_bytes())
+            self.assertEqual(Path('RELEASE_VERSION').read_text().strip(), tag)
+            self.assertTrue(Path('CHANGELOG.md').read_text().startswith('## ' + tag))
+            self.git('add', '.')
+            self.git('commit', '-qm', tag)
+            with self.assertRaisesRegex(ValueError, 'tip'):
+                prepare.promotion()
+            self.git('update-ref', 'refs/remotes/origin/master', 'HEAD')
+            self.assertEqual(prepare.promotion(), tag)
+            self.git('tag', tag)
+            with self.assertRaisesRegex(ValueError, 'already exists'):
+                prepare.promotion()
+            self.assertEqual(release.validate(tag), self.git('rev-parse', 'HEAD'))
+        self.assertIn('## v0.5.0-rc.1', Path('CHANGELOG.md').read_text())
+
+    def test_suffix_must_match(self):
+        self.git('tag', 'v0.4.2-rc.1')
+        with self.assertRaisesRegex(ValueError, 'version'):
+            release.validate('v0.4.2-rc.1')
+
     def test_invalid_tags(self):
-        for tag in ['main', 'v01.4.2', 'v0.4.2-rc1', 'v0.4.2\nsha=bad', '--help']:
+        for tag in ['main', 'v01.4.2', 'v0.4.2-rc1', 'v0.4.2-rc.01',
+                    'v0.4.2-dev.1', 'v0.4.2-alpha.-1', 'v0.4.2\nsha=bad', '--help']:
             with self.subTest(tag=tag), self.assertRaises(ValueError):
                 release.validate(tag)
 
