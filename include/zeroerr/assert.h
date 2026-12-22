@@ -147,9 +147,9 @@ ZEROERR_CLANG_SUPPRESS_WARNING_POP
 // clang-format off
 ZEROERR_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wgnu-zero-variadic-macro-arguments")
 
-// Keep warning-only checks compatible by default. Consumers can opt into runner
-// failure accounting, including context-free helpers, before including zeroerr.
-#ifdef ZEROERR_CHECK_AS_ERROR
+// CHECK failures are errors by default. Define ZEROERR_CHECK_AS_WARN to keep
+// the historical warning-only CHECK behavior.
+#if defined(ZEROERR_CHECK_AS_ERROR) && !defined(ZEROERR_CHECK_AS_WARN)
 #define ZEROERR_CHECK_LEVEL ZEROERR_ERROR
 #else
 #define ZEROERR_CHECK_LEVEL ZEROERR_WARN

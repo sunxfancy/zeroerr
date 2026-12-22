@@ -36,6 +36,12 @@
 // If you wish ot disable BDD style macros
 // #define ZEROERR_DISABLE_BDD
 
+// CHECK failures count as test errors by default. Define ZEROERR_CHECK_AS_WARN
+// before including zeroerr to restore the historical warning-only CHECK mode.
+#if !defined(ZEROERR_CHECK_AS_WARN) && !defined(ZEROERR_CHECK_AS_ERROR)
+#define ZEROERR_CHECK_AS_ERROR
+#endif
+
 // Detect C++ standard with a cross-platform way
 
 #ifdef _MSC_VER

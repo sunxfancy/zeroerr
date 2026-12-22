@@ -43,10 +43,41 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
     class classname : public fixture {                                                       \
     public:                                                                                  \
         void funcname(zeroerr::TestContext*);                                                \
+        void runFixture(zeroerr::TestContext* ctx) {                                         \
+            try {                                                                            \
+                zeroerr::detail::FixtureHook<                                                \
+                    sizeof(zeroerrDetectSetUp<classname>(0)) == 1>::setup(this);             \
+                funcname(ctx);                                                               \
+            } catch (...) {                                                                  \
+                zeroerr::detail::FixtureHook<                                                \
+                    sizeof(zeroerrDetectTearDown<classname>(0)) == 1>::teardown(this);       \
+                throw;                                                                       \
+            }                                                                                \
+            zeroerr::detail::FixtureHook<                                                    \
+                sizeof(zeroerrDetectTearDown<classname>(0)) == 1>::teardown(this);           \
+        }                                                                                    \
+        template <typename F>                                                                \
+        void invokeSetUp() {                                                                 \
+            static_cast<F*>(this)->SetUp();                                                  \
+        }                                                                                    \
+        template <typename F>                                                                \
+        void invokeTearDown() {                                                              \
+            static_cast<F*>(this)->TearDown();                                               \
+        }                                                                                    \
+                                                                                             \
+    private:                                                                                 \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectSetUp(decltype(&U::SetUp)*))[1];                          \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectSetUp(...))[2];                                           \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectTearDown(decltype(&U::TearDown)*))[1];                    \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectTearDown(...))[2];                                        \
     };                                                                                       \
     static void ZEROERR_CAT(call_, funcname)(zeroerr::TestContext * _ZEROERR_TEST_CONTEXT) { \
         classname instance;                                                                  \
-        instance.funcname(_ZEROERR_TEST_CONTEXT);                                            \
+        instance.runFixture(_ZEROERR_TEST_CONTEXT);                                          \
     }                                                                                        \
     static zeroerr::detail::regTest ZEROERR_NAMEGEN(_zeroerr_reg)(                           \
         zeroerr::TestCase(name, __FILE__, __LINE__, ZEROERR_CAT(call_, funcname),            \
@@ -178,6 +209,9 @@ struct UnitTest {
     zeroerr::String     correct_output_path;
     zeroerr::String     reporter_name = "console";
     zeroerr::String     binary;
+    // Internal worker flags used by timeout and Windows death-test isolation.
+    bool            timeout_worker = false;
+    int             death_index    = -1;
     // Fresh output directory for optional Clang per-test raw profiles.
     zeroerr::String     coverage_output;
     // Run collection and analysis together, like the optional fuzz mode.
@@ -389,6 +423,9 @@ public:
 
     // Called when the test finished, return true means the test containing changes
     virtual bool onFinish(const TestCase&, TestContext&) { return false; }
+
+    // Positive values request runner-enforced timeouts, in seconds.
+    virtual float limitSeconds() const { return 0.f; }
 };
 
 Decorator* skip(bool isSkip = true);
@@ -396,7 +433,72 @@ Decorator* timeout(float timeout = 0.1f);  // in seconds
 Decorator* may_fail(bool isMayFail = true);
 Decorator* should_fail(bool isShouldFail = true);
 
+namespace detail {
+template <bool Enable>
+struct FixtureHook {
+    template <typename T>
+    static void setup(T*) {}
+    template <typename T>
+    static void teardown(T*) {}
+};
+
+template <>
+struct FixtureHook<true> {
+    template <typename T>
+    static void setup(T* fixture) {
+        fixture->template invokeSetUp<T>();
+    }
+    template <typename T>
+    static void teardown(T* fixture) {
+        fixture->template invokeTearDown<T>();
+    }
+};
+
+void setDeathTestState(const char* binary, int death_index);
+void setActiveTestName(const char* name);
+// Runs statement in a child process. Success means the child died and, when
+// message_regex is non-empty, its captured stderr matched that regex.
+bool runDeathTest(const std::function<void()>& statement, const char* message_regex,
+                  zeroerr::String& diagnostic);
+}  // namespace detail
+
 }  // namespace zeroerr
+
+#ifdef ZEROERR_NO_ASSERT
+#define CHECK_DEATH(...)
+#define CHECK_DEATH_MATCH(...)
+#define REQUIRE_DEATH(...)
+#define REQUIRE_DEATH_MATCH(...)
+#define ASSERT_DEATH(...)
+#define ASSERT_DEATH_MATCH(...)
+#else
+#define ZEROERR_DEATH_TEST(level, statement, regex)                                            \
+    ZEROERR_FUNC_SCOPE_BEGIN {                                                                 \
+        zeroerr::assert_info info{zeroerr::assert_level::ZEROERR_CAT(level, _l),               \
+                                  zeroerr::assert_throw::no_throw, false};                     \
+        zeroerr::AssertionData assertion_data(__FILE__, __LINE__, #statement, info);           \
+        zeroerr::String        death_diagnostic;                                               \
+        bool                   died =                                                          \
+            zeroerr::detail::runDeathTest([&]() { statement; }, regex, death_diagnostic);      \
+        assertion_data.passed  = died;                                                         \
+        assertion_data.message = death_diagnostic;                                             \
+        zeroerr::detail::context_helper<                                                       \
+            decltype(_ZEROERR_TEST_CONTEXT),                                                   \
+            std::is_same<decltype(_ZEROERR_TEST_CONTEXT),                                      \
+                         const bool>::value>::setContext(assertion_data, _ZEROERR_TEST_CONTEXT); \
+        ZEROERR_PRINT_ASSERT(!died, level, " Death test failed: {}", death_diagnostic);        \
+        assertion_data();                                                                      \
+        ZEROERR_FUNC_SCOPE_RET(died);                                                          \
+    }                                                                                          \
+    ZEROERR_FUNC_SCOPE_END
+
+#define CHECK_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_CHECK_LEVEL, statement, "")
+#define CHECK_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_CHECK_LEVEL, statement, regex)
+#define REQUIRE_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_ERROR, statement, "")
+#define REQUIRE_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_ERROR, statement, regex)
+#define ASSERT_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_FATAL, statement, "")
+#define ASSERT_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_FATAL, statement, regex)
+#endif
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 

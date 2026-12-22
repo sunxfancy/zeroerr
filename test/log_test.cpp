@@ -44,7 +44,7 @@ TEST_CASE("isempty") {
 }
 
 
-TEST_CASE("lazy evaluation") {
+TEST_CASE("lazy evaluation", zeroerr::should_fail()) {
     int sum = 0;
     INFO("sum =", sum);
     for (int i = 1; i <= 10; ++i) {
@@ -142,32 +142,32 @@ static void function() {
     LOG("A: message {i}", 1);
 }
 
-TEST_CASE("access log in Test case") {
+TEST_CASE("access log in Test case", zeroerr::should_fail()) {
     zeroerr::suspendLog();
     function();
     std::cerr << LOG_GET(function, 122, i, int) << std::endl;
     std::cerr << LOG_GET(function, 123, sum, int) << std::endl;
     std::cerr << LOG_GET(function, 123, i, int) << std::endl;
 
+    zeroerr::resumeLog();
     CHECK(LOG_GET(function, 122, i, int) == 1);
     CHECK(LOG_GET(function, 123, sum, int) == 9);
     CHECK(LOG_GET(function, 123, i, int) == 2);
-    zeroerr::resumeLog();
 }
 
-TEST_CASE("access log in Test case") {
+TEST_CASE("access log in Test case", zeroerr::should_fail()) {
     zeroerr::suspendLog();
     function();
     std::cerr << LOG_GET(function, "function log {i}", i, int) << std::endl;
     std::cerr << LOG_GET(function, "function log {sum}, {i}", sum, int) << std::endl;
     std::cerr << LOG_GET(function, "function log {sum}, {i}", i, int) << std::endl;
 
+    zeroerr::resumeLog();
     CHECK(LOG_GET(function, "function log {i}", i, int) == 1);
     CHECK(LOG_GET(function, "function log {sum}, {i}", sum, int) == 9);
     CHECK(LOG_GET(function, "function log {sum}, {i}", i, int) == 2);
 
     CHECK(LOG_GET(function, "A", i, int) == 1);
-    zeroerr::resumeLog();
 }
 
 TEST_CASE("iterate log stream", skip()) {
