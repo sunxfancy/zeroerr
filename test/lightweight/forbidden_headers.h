@@ -1,6 +1,6 @@
 // Include immediately after the library, before any other consumer includes.
 // libstdc++ <memory> includes <ostream>/<string> for C++20 unique_ptr insertion.
-// The core's smart-pointer traits need <memory>; the standalone String must
+// The diagnostic address-of fallback needs <memory>. The standalone String must
 // remain free of these headers even in C++20. Other heavy headers stay forbidden.
 #if !(defined(ZEROERR_TEST_CORE_USES_MEMORY) && defined(__GLIBCXX__) && __cplusplus >= 202002L)
 #if defined(_STRING_) || defined(_XSTRING_) || defined(_OSTREAM_) || defined(_IOSTREAM_) || \
@@ -19,4 +19,22 @@
 
 #if defined(_LIBCPP_REMOVE_TRANSITIVE_INCLUDES) && !defined(ZEROERR_TEST_TRANSITIVE_INCLUDES_PRESET)
 #error "zeroerr leaked the libc++ transitive include setting"
+#endif
+
+#if defined(_GLIBCXX_MAP) || defined(_GLIBCXX_VECTOR) || defined(_GLIBCXX_FUNCTIONAL) || \
+    defined(_LIBCPP_MAP) || defined(_LIBCPP_VECTOR) || defined(_LIBCPP_FUNCTIONAL) || \
+    defined(_MAP_) || defined(_VECTOR_) || defined(_FUNCTIONAL_)
+#error "Default consumer introduced map, vector or functional"
+#endif
+
+#if defined(_GLIBCXX_ATOMIC) || defined(_GLIBCXX_TUPLE) || defined(_LIBCPP_ATOMIC) || \
+    defined(_LIBCPP_TUPLE) || defined(_ATOMIC_) || defined(_TUPLE_)
+#error "Default consumer introduced atomic or tuple"
+#endif
+
+// MSVC's STL can include these C wrappers transitively even in the default
+// consumer. Only enforce their transitive absence on libstdc++ and libc++.
+#if defined(_GLIBCXX_CSTDIO) || defined(_GLIBCXX_CSTRING) || defined(_GLIBCXX_CERRNO) || \
+    defined(_LIBCPP_CSTDIO) || defined(_LIBCPP_CSTRING) || defined(_LIBCPP_CERRNO)
+#error "Default consumer introduced cstdio, cstring or cerrno"
 #endif

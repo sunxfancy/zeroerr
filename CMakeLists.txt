@@ -71,6 +71,7 @@ endif()
 option(BUILD_EXAMPLES "Build examples(ON, OFF)" OFF)
 option(BUILD_DOC "Build documentation" OFF)
 option(BUILD_TEST "Build unittest" OFF)
+option(BUILD_LOG_BENCHMARK "Build logging framework comparisons" OFF)
 option(ZEROERR_ENABLE_COVERAGE "Enable Clang per-test source coverage" OFF)
 
 if(ZEROERR_ENABLE_COVERAGE)
@@ -164,6 +165,10 @@ if(MAIN_PROJECT)
     if(BUILD_TEST)
         enable_testing()
         add_subdirectory(test)
+    endif()
+
+    if(BUILD_LOG_BENCHMARK)
+        add_subdirectory(benchmark/log)
     endif()
 
     # Single Header

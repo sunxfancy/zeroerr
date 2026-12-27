@@ -2,8 +2,10 @@
 
 #include "zeroerr/domains/domain.h"
 #include "zeroerr/internal/config.h"
+#include "zeroerr/internal/typetraits.h"
 
 #include <tuple>
+#include <utility>
 
 #if defined(ZEROERR_ENABLE_PFR) && (ZEROERR_CXX_STANDARD >= 14)
 #include "pfr.hpp"
@@ -13,30 +15,48 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
 namespace zeroerr {
 
+namespace detail {
+
+template <unsigned I, typename T>
+decltype(std::get<I>(std::declval<const T&>())) aggregate_get_impl(const T& value,
+                                                                   std::true_type) {
+    return std::get<I>(value);
+}
+
+#if defined(ZEROERR_ENABLE_PFR) && (ZEROERR_CXX_STANDARD >= 14)
+template <unsigned I, typename T>
+decltype(pfr::get<I>(std::declval<const T&>())) aggregate_get_impl(const T& value,
+                                                                  std::false_type) {
+    return pfr::get<I>(value);
+}
+#else
+template <unsigned I, typename T>
+const T& aggregate_get_impl(const T&, std::false_type) {
+    static_assert(sizeof(T) == 0,
+                  "Struct domains need ZEROERR_ENABLE_PFR and C++14 or later");
+    return *static_cast<const T*>(nullptr);
+}
+#endif
+
+template <unsigned I, typename T>
+decltype(aggregate_get_impl<I>(
+    std::declval<const T&>(),
+    std::integral_constant<bool, is_specialization<T, std::tuple>::value ||
+                                     is_specialization<T, std::pair>::value>{}))
+aggregate_get(const T& value) {
+    return aggregate_get_impl<I>(
+        value, std::integral_constant<bool, is_specialization<T, std::tuple>::value ||
+                                                is_specialization<T, std::pair>::value>{});
+}
+
+}  // namespace detail
 
 /**
  * @brief AggregateOf is a domain that combines multiple inner domains into a tuple or aggregate type
- * 
+ *
  * @tparam T The aggregate type to generate (e.g. struct or tuple)
  * @tparam Inner The inner domain types that will generate each field
- * 
- * This domain allows generating structured data by composing multiple inner domains.
- * Each inner domain generates one field of the aggregate type.
- * 
- * Example:
- * ```cpp
- * struct Point {
- *   int x;
- *   int y; 
- * };
- * 
- * auto domain = AggregateOf<Point>(
- *   InRange(0, 100),  // Domain for x
- *   InRange(0, 100)   // Domain for y
- * );
- * ```
  */
-
 template <typename T, typename... Inner>
 class AggregateOf : public Domain<T, std::tuple<typename Inner::CorpusType...>> {
 public:
@@ -56,7 +76,8 @@ private:
 
     template <unsigned... I>
     inline CorpusType from_tuple(const ValueType& v, detail::seq<I...>) const {
-        return CorpusType{std::get<I>(inner_domains).FromValue(std::get<I>(v))...};
+        return CorpusType{
+            std::get<I>(inner_domains).FromValue(detail::aggregate_get<I>(v))...};
     }
 
     std::tuple<Inner...> inner_domains;
@@ -87,21 +108,20 @@ public:
     };
 
     void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (sizeof...(Inner) == 0) return;
         unsigned               index = rng.bounded(sizeof...(Inner));
         GetTupleDomainMapValue visitor{rng, only_shrink};
         detail::visit2_at(inner_domains, v, index, visitor);
     }
 };
 
-
-#ifdef ZEROERR_ENABLE_PFR
+template <typename T, typename... Inner>
+using AggregateOfImpl = AggregateOf<T, Inner...>;
 
 template <typename T, typename... Inner>
-AggregateOfImpl<T, Inner...> StructOf(Inner&&... inner) {
-    return AggregateOfImpl<T, Inner...>(std::move(inner)...);
+AggregateOf<T, Inner...> StructOf(Inner&&... inner) {
+    return AggregateOf<T, Inner...>(std::move(inner)...);
 }
-
-#endif
 
 template <typename... Inner>
 AggregateOf<std::tuple<typename Inner::ValueType...>, Inner...> TupleOf(Inner&&... inner) {

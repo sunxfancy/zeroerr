@@ -10,7 +10,8 @@
 
 
 #include <cstddef>
-#include <functional>
+// <typeindex> declares std::hash, sufficient for the String specialization.
+#include <typeindex>
 #include <type_traits>
 #include <utility>
 
@@ -126,6 +127,10 @@ inline bool operator>(const String& a, const String& b) noexcept { return a.comp
 inline bool operator<=(const String& a, const String& b) noexcept { return a.compare(b) <= 0; }
 inline bool operator>=(const String& a, const String& b) noexcept { return a.compare(b) >= 0; }
 String      operator+(const String& a, const String& b);
+inline String operator+(String&& a, const String& b) {
+    a.append(b);
+    return static_cast<String&&>(a);
+}
 
 template <class Stream, class T,
           typename std::enable_if<std::is_same<typename std::decay<T>::type, String>::value &&

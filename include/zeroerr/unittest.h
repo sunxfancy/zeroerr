@@ -13,10 +13,12 @@
 #include "zeroerr/assert.h"
 
 #include "zeroerr/internal/time.h"
+#include "zeroerr/internal/list.h"
 #include <iosfwd>
-#include <functional>
+#include <initializer_list>
+#include <new>
 #include "zeroerr/string.h"
-#include <vector>
+#include <utility>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -43,10 +45,41 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
     class classname : public fixture {                                                       \
     public:                                                                                  \
         void funcname(zeroerr::TestContext*);                                                \
+        void runFixture(zeroerr::TestContext* ctx) {                                         \
+            try {                                                                            \
+                zeroerr::detail::FixtureHook<                                                \
+                    sizeof(zeroerrDetectSetUp<classname>(0)) == 1>::setup(this);             \
+                funcname(ctx);                                                               \
+            } catch (...) {                                                                  \
+                zeroerr::detail::FixtureHook<                                                \
+                    sizeof(zeroerrDetectTearDown<classname>(0)) == 1>::teardown(this);       \
+                throw;                                                                       \
+            }                                                                                \
+            zeroerr::detail::FixtureHook<                                                    \
+                sizeof(zeroerrDetectTearDown<classname>(0)) == 1>::teardown(this);           \
+        }                                                                                    \
+        template <typename F>                                                                \
+        void invokeSetUp() {                                                                 \
+            static_cast<F*>(this)->SetUp();                                                  \
+        }                                                                                    \
+        template <typename F>                                                                \
+        void invokeTearDown() {                                                              \
+            static_cast<F*>(this)->TearDown();                                               \
+        }                                                                                    \
+                                                                                             \
+    private:                                                                                 \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectSetUp(decltype(&U::SetUp)*))[1];                          \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectSetUp(...))[2];                                           \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectTearDown(decltype(&U::TearDown)*))[1];                    \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectTearDown(...))[2];                                        \
     };                                                                                       \
     static void ZEROERR_CAT(call_, funcname)(zeroerr::TestContext * _ZEROERR_TEST_CONTEXT) { \
         classname instance;                                                                  \
-        instance.funcname(_ZEROERR_TEST_CONTEXT);                                            \
+        instance.runFixture(_ZEROERR_TEST_CONTEXT);                                          \
     }                                                                                        \
     static zeroerr::detail::regTest ZEROERR_NAMEGEN(_zeroerr_reg)(                           \
         zeroerr::TestCase(name, __FILE__, __LINE__, ZEROERR_CAT(call_, funcname),            \
@@ -71,6 +104,58 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 namespace zeroerr {
 
 class IReporter;
+template <class T>
+using TestList = detail::List<T>;
+
+namespace detail {
+[[noreturn]] void emptyTestCallback();
+}
+
+// Plain test functions need no allocation. Capturing callbacks are owned and
+// cloned on copy so mutable state is never accidentally shared between tests.
+template <class... Args>
+class TestCallback {
+    using Function = void (*)(Args...);
+    struct Target {
+        virtual ~Target() = default;
+        virtual Target* clone() const = 0;
+        virtual void invoke(Args... args) = 0;
+    };
+    template <class F>
+    struct Capture final : Target {
+        F fn;
+        explicit Capture(const F& f) : fn(f) {}
+        Target* clone() const override { return new Capture(fn); }
+        void invoke(Args... args) override { fn(args...); }
+    };
+    Function function_ = nullptr;
+    Target* target_ = nullptr;
+
+public:
+    TestCallback() = default;
+    TestCallback(Function fn) noexcept : function_(fn) {}
+    template <class F, class = decltype(std::declval<F&>()(std::declval<Args>()...))>
+    TestCallback(F fn) : target_(new Capture<F>(fn)) {}
+    TestCallback(const TestCallback& other)
+        : function_(other.function_), target_(other.target_ ? other.target_->clone() : nullptr) {}
+    TestCallback(TestCallback&& other) noexcept : function_(other.function_), target_(other.target_) {
+        other.function_ = nullptr;
+        other.target_ = nullptr;
+    }
+    TestCallback& operator=(TestCallback other) noexcept {
+        std::swap(function_, other.function_);
+        std::swap(target_, other.target_);
+        return *this;
+    }
+    ~TestCallback() { delete target_; }
+    explicit operator bool() const noexcept { return function_ || target_; }
+    void operator()(Args... args) const {
+        if (function_) function_(args...);
+        else if (target_) target_->invoke(args...);
+        else detail::emptyTestCallback();
+    }
+};
+
 struct TestCase;
 class Decorator;
 
@@ -178,11 +263,14 @@ struct UnitTest {
     zeroerr::String     correct_output_path;
     zeroerr::String     reporter_name = "console";
     zeroerr::String     binary;
+    // Internal worker flags used by timeout and Windows death-test isolation.
+    bool            timeout_worker = false;
+    int             death_index    = -1;
     // Fresh output directory for optional Clang per-test raw profiles.
     zeroerr::String     coverage_output;
     // Run collection and analysis together, like the optional fuzz mode.
     bool            run_coverage = false;
-    std::vector<zeroerr::String> coverage_arguments;
+    TestList<zeroerr::String> coverage_arguments;
     struct Filters* filters = nullptr;
 };
 
@@ -199,9 +287,9 @@ struct TestCase {
     zeroerr::String                       name;
     zeroerr::String                       file;
     unsigned                          line;
-    std::function<void(TestContext*)> func;
-    std::vector<TestCase*>            subcases;
-    std::vector<Decorator*>           decorators;
+    TestCallback<TestContext*> func;
+    TestList<TestCase*>            subcases;
+    TestList<Decorator*>           decorators;
     /**
      * @brief Compare the test cases.
      * @param rhs The test case that will be compared.
@@ -215,8 +303,8 @@ struct TestCase {
      * @param file The file that the test case is defined.
      * @param line The line that the test case is defined.
      */
-    TestCase(zeroerr::String name, zeroerr::String file, unsigned line, std::vector<Decorator*> decorators)
-        : name(name), file(file), line(line), decorators(decorators) {}
+    TestCase(zeroerr::String name, zeroerr::String file, unsigned line, TestList<Decorator*> decorators)
+        : name(name), file(file), line(line), decorators(std::move(decorators)) {}
 
     /**
      * @brief Construct a new Test Case object
@@ -227,8 +315,8 @@ struct TestCase {
      * @param decorators The decorators that will be used to decorate the test case.
      */
     TestCase(zeroerr::String name, zeroerr::String file, unsigned line,
-             std::function<void(TestContext*)> func, std::vector<Decorator*> decorators)
-        : name(name), file(file), line(line), func(func), decorators(decorators) {}
+             TestCallback<TestContext*> func, TestList<Decorator*> decorators)
+        : name(name), file(file), line(line), func(std::move(func)), decorators(std::move(decorators)) {}
 };
 
 
@@ -237,17 +325,17 @@ struct TestCase {
  */
 struct SubCase : TestCase {
     SubCase(zeroerr::String name, zeroerr::String file, unsigned line, TestContext* context,
-            std::vector<Decorator*> decorators);
+            TestList<Decorator*> decorators);
     ~SubCase() = default;
     TestContext* context;
-    void         operator<<(std::function<void(TestContext*)> op);
+    void         operator<<(TestCallback<TestContext*> op);
 };
 
 
 template <typename T>
 struct TestedObjects {
     void           add(T&& obj) { objects.push_back(std::forward<T>(obj)); }
-    std::vector<T> objects;
+    TestList<T> objects;
 };
 
 
@@ -333,8 +421,8 @@ struct regReporter {
  */
 class CombinationalTest {
 public:
-    CombinationalTest(std::function<void()> func) : func(func) {}
-    std::function<void()> func;
+    CombinationalTest(TestCallback<> func) : func(std::move(func)) {}
+    TestCallback<> func;
 
     template <typename T>
     void operator()(T& arg) {
@@ -361,7 +449,7 @@ template <typename T>
 class TestArgs {
 public:
     TestArgs(std::initializer_list<T> args) : args(args) {}
-    std::vector<T> args;
+    TestList<T> args;
 
     operator T() const { return args[index]; }
     TestArgs& operator++() {
@@ -389,6 +477,9 @@ public:
 
     // Called when the test finished, return true means the test containing changes
     virtual bool onFinish(const TestCase&, TestContext&) { return false; }
+
+    // Positive values request runner-enforced timeouts, in seconds.
+    virtual float limitSeconds() const { return 0.f; }
 };
 
 Decorator* skip(bool isSkip = true);
@@ -396,7 +487,72 @@ Decorator* timeout(float timeout = 0.1f);  // in seconds
 Decorator* may_fail(bool isMayFail = true);
 Decorator* should_fail(bool isShouldFail = true);
 
+namespace detail {
+template <bool Enable>
+struct FixtureHook {
+    template <typename T>
+    static void setup(T*) {}
+    template <typename T>
+    static void teardown(T*) {}
+};
+
+template <>
+struct FixtureHook<true> {
+    template <typename T>
+    static void setup(T* fixture) {
+        fixture->template invokeSetUp<T>();
+    }
+    template <typename T>
+    static void teardown(T* fixture) {
+        fixture->template invokeTearDown<T>();
+    }
+};
+
+void setDeathTestState(const char* binary, int death_index);
+void setActiveTestName(const char* name);
+// Runs statement in a child process. Success means the child died and, when
+// message_regex is non-empty, its captured stderr matched that regex.
+bool runDeathTest(const TestCallback<>& statement, const char* message_regex,
+                  zeroerr::String& diagnostic);
+}  // namespace detail
+
 }  // namespace zeroerr
+
+#ifdef ZEROERR_NO_ASSERT
+#define CHECK_DEATH(...)
+#define CHECK_DEATH_MATCH(...)
+#define REQUIRE_DEATH(...)
+#define REQUIRE_DEATH_MATCH(...)
+#define ASSERT_DEATH(...)
+#define ASSERT_DEATH_MATCH(...)
+#else
+#define ZEROERR_DEATH_TEST(level, statement, regex)                                            \
+    ZEROERR_FUNC_SCOPE_BEGIN {                                                                 \
+        zeroerr::assert_info info{zeroerr::assert_level::ZEROERR_CAT(level, _l),               \
+                                  zeroerr::assert_throw::no_throw, false};                     \
+        zeroerr::AssertionData assertion_data(__FILE__, __LINE__, #statement, info);           \
+        zeroerr::String        death_diagnostic;                                               \
+        bool                   died =                                                          \
+            zeroerr::detail::runDeathTest([&]() { statement; }, regex, death_diagnostic);      \
+        assertion_data.passed  = died;                                                         \
+        assertion_data.message = death_diagnostic;                                             \
+        zeroerr::detail::context_helper<                                                       \
+            decltype(_ZEROERR_TEST_CONTEXT),                                                   \
+            std::is_same<decltype(_ZEROERR_TEST_CONTEXT),                                      \
+                         const bool>::value>::setContext(assertion_data, _ZEROERR_TEST_CONTEXT); \
+        ZEROERR_PRINT_ASSERT(!died, level, " Death test failed: {}", death_diagnostic);        \
+        assertion_data();                                                                      \
+        ZEROERR_FUNC_SCOPE_RET(died);                                                          \
+    }                                                                                          \
+    ZEROERR_FUNC_SCOPE_END
+
+#define CHECK_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_CHECK_LEVEL, statement, "")
+#define CHECK_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_CHECK_LEVEL, statement, regex)
+#define REQUIRE_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_ERROR, statement, "")
+#define REQUIRE_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_ERROR, statement, regex)
+#define ASSERT_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_FATAL, statement, "")
+#define ASSERT_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_FATAL, statement, regex)
+#endif
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 

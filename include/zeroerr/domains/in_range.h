@@ -42,6 +42,13 @@ public:
         return sample(rng);
     }
 
+    CorpusType ParseCorpus(IRObject v) const override {
+        CorpusType value = IRObject::ToCorpus<T>(v);
+        if (value < min) return min;
+        if (value > max) return max;
+        return value;
+    }
+
     void Mutate(Rng& rng, CorpusType& v, bool) const override {
         v = GetRandomCorpus(rng);
     }

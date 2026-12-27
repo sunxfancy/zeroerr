@@ -3,8 +3,9 @@
 #pragma once
 
 #define ZEROERR_VERSION_MAJOR 0
-#define ZEROERR_VERSION_MINOR 5
+#define ZEROERR_VERSION_MINOR 6
 #define ZEROERR_VERSION_PATCH 0
+#define ZEROERR_VERSION_SUFFIX ""
 #define ZEROERR_VERSION \
     (ZEROERR_VERSION_MAJOR * 10000 + ZEROERR_VERSION_MINOR * 100 + ZEROERR_VERSION_PATCH)
 
@@ -12,7 +13,7 @@
 
 #define ZEROERR_VERSION_STR_BUILDER(a, b, c) ZEROERR_STR(a) "." ZEROERR_STR(b) "." ZEROERR_STR(c)
 #define ZEROERR_VERSION_STR \
-    ZEROERR_VERSION_STR_BUILDER(ZEROERR_VERSION_MAJOR, ZEROERR_VERSION_MINOR, ZEROERR_VERSION_PATCH)
+    ZEROERR_VERSION_STR_BUILDER(ZEROERR_VERSION_MAJOR, ZEROERR_VERSION_MINOR, ZEROERR_VERSION_PATCH) ZEROERR_VERSION_SUFFIX
 
 // If you just wish to use the color without dynamic
 // enable or disable it, you can uncomment the following line
@@ -37,6 +38,12 @@
 
 // If you wish ot disable BDD style macros
 // #define ZEROERR_DISABLE_BDD
+
+// CHECK failures count as test errors by default. Define ZEROERR_CHECK_AS_WARN
+// before including zeroerr to restore the historical warning-only CHECK mode.
+#if !defined(ZEROERR_CHECK_AS_WARN) && !defined(ZEROERR_CHECK_AS_ERROR)
+#define ZEROERR_CHECK_AS_ERROR
+#endif
 
 // Detect C++ standard with a cross-platform way
 
@@ -378,7 +385,8 @@
 
 
 #include <cstddef>
-#include <functional>
+// <typeindex> declares std::hash, sufficient for the String specialization.
+#include <typeindex>
 #include <type_traits>
 #include <utility>
 
@@ -494,6 +502,10 @@ inline bool operator>(const String& a, const String& b) noexcept { return a.comp
 inline bool operator<=(const String& a, const String& b) noexcept { return a.compare(b) <= 0; }
 inline bool operator>=(const String& a, const String& b) noexcept { return a.compare(b) >= 0; }
 String      operator+(const String& a, const String& b);
+inline String operator+(String&& a, const String& b) {
+    a.append(b);
+    return static_cast<String&&>(a);
+}
 
 template <class Stream, class T,
           typename std::enable_if<std::is_same<typename std::decay<T>::type, String>::value &&
@@ -880,74 +892,14 @@ __attribute__((always_inline)) __inline__ static void debug_break(void) { raise(
 #endif /* ifdef _MSC_VER */
 
 
-// Here is for checking the debugger is running
-
-#include <cstdio>
-#include <cerrno>
-#include <cstring>
-
+// Keep caller overrides local to each translation unit.
 #ifdef IS_DEBUGGER_ACTIVE
-__attribute__((always_inline)) __inline__ static bool isDebuggerActive() {
-    return IS_DEBUGGER_ACTIVE();
-}
-#else  // IS_DEBUGGER_ACTIVE
-#ifdef __linux__
-class ErrnoGuard {
-public:
-    ErrnoGuard() : m_oldErrno(errno) {}
-    ~ErrnoGuard() { errno = m_oldErrno; }
-
-private:
-    int m_oldErrno;
-};
-// See the comments in Catch2 for the reasoning behind this implementation:
-// https://github.com/catchorg/Catch2/blob/v2.13.1/include/internal/catch_debugger.cpp#L79-L102
-__attribute__((always_inline)) __inline__ static bool isDebuggerActive() {
-    ErrnoGuard    guard;
-    FILE* in = std::fopen("/proc/self/status", "r");
-    if (!in) return false;
-    char line[256];
-    while (std::fgets(line, sizeof(line), in)) {
-        static const unsigned PREFIX_LEN = 11;
-        if (std::strncmp(line, "TracerPid:\t", PREFIX_LEN) == 0) {
-            bool active = line[PREFIX_LEN] != '0';
-            std::fclose(in);
-            return active;
-        }
-    }
-    std::fclose(in);
-    return false;
-}
-#elif defined(__APPLE__)
-#include <sys/sysctl.h>
-#include <unistd.h>
-
-// The following function is taken directly from the following technical note:
-// https://developer.apple.com/library/archive/qa/qa1361/_index.html
-// Returns true if the current process is being debugged (either
-// running under the debugger or has a debugger attached post facto).
-__attribute__((always_inline)) __inline__ static bool isDebuggerActive() {
-    int        mib[4];
-    kinfo_proc info;
-    size_t     size;
-    // Initialize the flags so that, if sysctl fails for some bizarre
-    // reason, we get a predictable result.
-    info.kp_proc.p_flag = 0;
-    // Initialize mib, which tells sysctl the info we want, in this case
-    // we're looking for information about a specific process ID.
-    mib[0] = CTL_KERN;
-    mib[1] = KERN_PROC;
-    mib[2] = KERN_PROC_PID;
-    mib[3] = getpid();
-    // Call sysctl.
-    size = sizeof(info);
-    if (sysctl(mib, (sizeof(mib) / sizeof(*mib)), &info, &size, 0, 0) != 0) {
-        std::fputs("\nCall to sysctl failed - unable to determine if debugger is active **\n", stderr);
-        return false;
-    }
-    // We're being debugged if the P_TRACED flag is set.
-    return ((info.kp_proc.p_flag & P_TRACED) != 0);
-}
+static inline bool isDebuggerActive() { return IS_DEBUGGER_ACTIVE(); }
+#elif defined(__linux__) || defined(__APPLE__)
+namespace zeroerr { namespace detail {
+bool platformDebuggerActive();
+}}
+static inline bool isDebuggerActive() { return zeroerr::detail::platformDebuggerActive(); }
 #elif defined(__MINGW32__) || defined(__MINGW64__)
 extern "C" __declspec(dllimport) int __stdcall IsDebuggerPresent();
 __attribute__((always_inline)) __inline__  static bool isDebuggerActive() {
@@ -961,7 +913,6 @@ inline __forceinline static bool isDebuggerActive() {
 #else
 
 __attribute__((always_inline)) __inline__ static bool isDebuggerActive() { return false; }
-#endif
 #endif  // IS_DEBUGGER_ACTIVE
 
 
@@ -982,24 +933,19 @@ __attribute__((always_inline)) __inline__ static bool isDebuggerActive() { retur
  * @brief Thread safety support
  * This header provides thread-safe support for zeroerr.
  *
- * It defines macros for mutexes, locks, and atomic operations.
+ * It defines macros for mutexes and locks.
  * The macros are conditionally defined based on the ZEROERR_NO_THREAD_SAFE flag.
  */
 #ifdef ZEROERR_NO_THREAD_SAFE
 
 #define ZEROERR_MUTEX(x)
 #define ZEROERR_LOCK(x)
-#define ZEROERR_ATOMIC(x) x
-#define ZEROERR_LOAD(x)   x
 
 #else
 
 #define ZEROERR_MUTEX(x)  static zeroerr::detail::Mutex x;
 #define ZEROERR_LOCK(x)   zeroerr::detail::LockGuard lock(x);
-#define ZEROERR_ATOMIC(x) std::atomic<x>
-#define ZEROERR_LOAD(x)   x.load()
 
-#include <atomic>
 namespace zeroerr { namespace detail {
 class Mutex {
 public:
@@ -1021,6 +967,104 @@ private: Mutex& mutex_;
 #endif
 
 #pragma pop_macro("_LIBCPP_REMOVE_TRANSITIVE_INCLUDES")
+
+#pragma once
+
+#include <cstddef>
+#include <initializer_list>
+#include <new>
+#include <type_traits>
+#include <utility>
+
+namespace zeroerr {
+namespace detail {
+// Log literal and test argument lists own their elements. Empty lists do not allocate.
+template <class T>
+class List {
+    T* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+
+    explicit List(std::size_t capacity) : capacity_(capacity) {
+        if (!capacity) return;
+        if (capacity > std::size_t(-1) / sizeof(T)) throw std::bad_array_new_length();
+#if defined(__cpp_aligned_new)
+        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity, std::align_val_t(alignof(T))));
+#else
+        static_assert(alignof(T) <= alignof(std::max_align_t), "Over-aligned elements require C++17");
+        data_ = static_cast<T*>(::operator new(sizeof(T) * capacity));
+#endif
+    }
+
+public:
+    using value_type = T;
+    List() = default;
+    List(std::initializer_list<T> values) : List(values.size()) {
+        for (const auto& value : values) push_back(value);
+    }
+    List(const List& other) : List(other.size()) {
+        for (const auto& value : other) push_back(value);
+    }
+    // Accept existing vectors of decorators and command-line arguments.
+    template <class Range, typename std::enable_if<
+        std::is_same<typename Range::value_type, T>::value, int>::type = 0>
+    List(const Range& values) : List(values.size()) {
+        for (const auto& value : values) push_back(value);
+    }
+    List(List&& other) noexcept { swap(other); }
+    List& operator=(List other) noexcept {
+        swap(other);
+        return *this;
+    }
+    ~List() {
+        clear();
+#if defined(__cpp_aligned_new)
+        ::operator delete(data_, std::align_val_t(alignof(T)));
+#else
+        ::operator delete(data_);
+#endif
+    }
+    void swap(List& other) noexcept {
+        std::swap(data_, other.data_);
+        std::swap(size_, other.size_);
+        std::swap(capacity_, other.capacity_);
+    }
+    void clear() noexcept {
+        while (size_) data_[--size_].~T();
+    }
+    void reserve(std::size_t capacity) {
+        if (capacity <= capacity_) return;
+        List next(capacity);
+        for (auto& value : *this) next.push_back(std::move_if_noexcept(value));
+        swap(next);
+    }
+    template <class... Args>
+    T& emplace_back(Args&&... args) {
+        if (size_ == capacity_) {
+            // Materialize arguments before relocating any referenced elements.
+            T value(std::forward<Args>(args)...);
+            if (size_ > std::size_t(-1) / 2) throw std::bad_array_new_length();
+            reserve(size_ ? size_ * 2 : 1);
+            return emplace_back(std::move_if_noexcept(value));
+        }
+        ::new (static_cast<void*>(data_ + size_)) T(std::forward<Args>(args)...);
+        return data_[size_++];
+    }
+    void push_back(const T& value) { emplace_back(value); }
+    void push_back(T&& value) { emplace_back(std::move(value)); }
+    std::size_t size() const noexcept { return size_; }
+    bool empty() const noexcept { return size_ == 0; }
+    const T& back() const { return data_[size_ - 1]; }
+    T* begin() noexcept { return data_; }
+    const T* begin() const noexcept { return data_; }
+    T* end() noexcept { return size_ ? data_ + size_ : data_; }
+    const T* end() const noexcept { return size_ ? data_ + size_ : data_; }
+    T& operator[](std::size_t i) { return data_[i]; }
+    const T& operator[](std::size_t i) const { return data_[i]; }
+};
+
+}  // namespace detail
+}  // namespace zeroerr
 
 #pragma once
 namespace zeroerr {
@@ -1065,10 +1109,8 @@ public:
 
 
 
-#include <tuple>  // this should be removed
 #include <type_traits>
 
-#include <memory>
 #include <cstddef>
 #include <utility>
 
@@ -1226,21 +1268,28 @@ template <typename T>
 struct is_weak_pointer_like<T, void_t<decltype(std::declval<const T&>().lock())>>
     : is_pointer_like<decltype(std::declval<const T&>().lock())> {};
 
-// Unqualified, dependent lookup finds get in the value's associated namespace,
-// including declarations introduced after this header. Never declare in std.
-template <std::size_t I>
-void get() = delete;
+// using std::get makes get<I> parse as a template call. A deleted get is not
+// used here: MSVC skips ADL when ordinary lookup finds only a deleted function.
+namespace tuple_adl {
+using std::get;
 template <std::size_t I, typename T>
 auto tuple_get(T&& value) -> decltype(get<I>(std::forward<T>(value))) {
     return get<I>(std::forward<T>(value));
 }
+}  // namespace tuple_adl
+using tuple_adl::tuple_get;
+
+// MSVC 19.52 does not match a partial specialization whose default argument
+// pack-expands inside void_t, even when every tuple_get expression is valid.
+// The same expressions in a helper return type remain usable for detection.
+template <typename T, unsigned... I>
+auto tuple_gets_exist(seq<I...>) -> void_t<decltype(tuple_get<I>(std::declval<const T&>()))...>;
 
 template <typename T, typename Sequence, typename = void>
 struct has_tuple_get : std::false_type {};
 
 template <typename T, unsigned... I>
-struct has_tuple_get<T, seq<I...>, void_t<decltype(tuple_get<I>(std::declval<const T&>()))...>>
-    : std::true_type {};
+struct has_tuple_get<T, seq<I...>, decltype(tuple_gets_exist<T>(seq<I...>()))> : std::true_type {};
 
 template <typename T, typename = void>
 struct is_tuple_like : std::false_type {};
@@ -1495,9 +1544,15 @@ zeroerr::String assertionText(const zeroerr::String& condition, const zeroerr::S
 
 
 
-#include <functional>
-
+#include <iosfwd>
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_addressof)
+#define ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+#endif
+#endif
+#ifndef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
 #include <memory>
+#endif
 #include <initializer_list>
 #include <typeinfo>
 
@@ -1658,8 +1713,10 @@ public:
                << reinterpret_cast<const void*>(value) << ">" << lb;
     }
 
-    template <class R, class... Args>
-    void print(const std::function<R(Args...)>& value, unsigned level, const char* lb, rank<3>) {
+    // Recognize std::function at instantiation time without loading <functional>.
+    template <template <class> class F, class R, class... Args>
+    auto print(const F<R(Args...)>& value, unsigned level, const char* lb, rank<3>)
+        -> decltype(value.target_type().name(), static_cast<bool>(value), void()) {
         if (!value)
             os << tab(level) << "nullptr" << lb;
         else
@@ -1843,7 +1900,13 @@ void printDiagnosticValue(Printer& printer, const void* value) {
 
 template <typename T>
 DiagnosticValue makeDiagnosticValue(T& value) {
-    return {const_cast<const void*>(static_cast<const volatile void*>(std::addressof(value))),
+#ifdef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+    auto* address = __builtin_addressof(value);
+#undef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+#else
+    auto* address = std::addressof(value);
+#endif
+    return {const_cast<const void*>(static_cast<const volatile void*>(address)),
             &printDiagnosticValue<T>};
 }
 
@@ -2262,8 +2325,7 @@ ZEROERR_DIAGNOSTIC_NOINLINE zeroerr::String format(const char* fmt, T&&... args)
 
 
 
-
-#include <tuple>  // for std::get and std::tie
+#include <utility>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -2289,9 +2351,14 @@ struct last<T1> {
  * @brief get_last is a function to get the last argument of a variadic template.
  *        It is used by DebugExpr.
  */
-template <typename... Args>
-auto get_last(Args&&... args) -> typename last<Args...>::type {
-    return std::get<sizeof...(Args) - 1>(std::tie(args...));
+template <typename T>
+T get_last(T&& value) {
+    return std::forward<T>(value);
+}
+
+template <typename First, typename Second, typename... Rest>
+auto get_last(First&&, Second&& next, Rest&&... rest) -> typename last<Second, Rest...>::type {
+    return zeroerr::get_last(std::forward<Second>(next), std::forward<Rest>(rest)...);
 }
 
 
@@ -2474,9 +2541,9 @@ ZEROERR_CLANG_SUPPRESS_WARNING_POP
 // clang-format off
 ZEROERR_CLANG_SUPPRESS_WARNING_WITH_PUSH("-Wgnu-zero-variadic-macro-arguments")
 
-// Keep warning-only checks compatible by default. Consumers can opt into runner
-// failure accounting, including context-free helpers, before including zeroerr.
-#ifdef ZEROERR_CHECK_AS_ERROR
+// CHECK failures are errors by default. Define ZEROERR_CHECK_AS_WARN to keep
+// the historical warning-only CHECK behavior.
+#if defined(ZEROERR_CHECK_AS_ERROR) && !defined(ZEROERR_CHECK_AS_WARN)
 #define ZEROERR_CHECK_LEVEL ZEROERR_ERROR
 #else
 #define ZEROERR_CHECK_LEVEL ZEROERR_WARN
@@ -2672,12 +2739,12 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+
 #include <iosfwd>
 #include <cstddef>
-#include <map>
+#include <new>
 
 #include <utility>
-#include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -2819,19 +2886,21 @@ extern int _ZEROERR_G_VERBOSE;
 
 #define ZEROERR_VERBOSE(v) if (zeroerr::_ZEROERR_G_VERBOSE >= (v))
 
+// A static stream may drain after its call sites would have been destroyed.
+// Keep one immutable descriptor per site for the lifetime of the process.
 #define ZEROERR_LOG_(severity, message, ...)                                        \
     do {                                                                            \
         ZEROERR_G_CONTEXT_SCOPE(true);                                              \
         auto msg = zeroerr::makeLogRecord(__VA_ARGS__);                             \
                                                                                     \
-        static zeroerr::LogInfo log_info{__FILE__,                                  \
+        static const auto* const log_info = new zeroerr::LogInfo{__FILE__,          \
                                          __func__,                                  \
                                          message,                                   \
                                          ZEROERR_LOG_CATEGORY,                      \
                                          __LINE__,                                  \
                                          sizeof(msg.entry),                         \
                                          zeroerr::LogSeverity::severity};           \
-        msg.entry.info = &log_info;                                                 \
+        msg.entry.info = log_info;                                                  \
         msg.stream.write(std::move(msg.entry));                                     \
     } while (0)
 
@@ -2849,12 +2918,8 @@ extern int _ZEROERR_G_VERBOSE;
 #undef ZEROERR_G_CONTEXT_SCOPE
 #endif
 
-#define ZEROERR_G_CONTEXT_SCOPE(x)                                                     \
-    if (x) {                                                                           \
-        for (auto* zeroerr_context_scope : zeroerr::_ZEROERR_G_CONTEXT_SCOPE_VECTOR) { \
-            zeroerr_context_scope->str(zeroerr::getStderrPrinter().os);                                     \
-        }                                                                              \
-    }
+#define ZEROERR_G_CONTEXT_SCOPE(x) \
+    if (x) { zeroerr::detail::printContextScopes(); }
 
 #ifdef ZEROERR_PRINT_ASSERT_DEFAULT_PRINTER
 #undef ZEROERR_PRINT_ASSERT_DEFAULT_PRINTER
@@ -2871,14 +2936,35 @@ extern int _ZEROERR_G_VERBOSE;
 
 namespace detail {
 
-template <typename T, unsigned... I>
-zeroerr::String gen_str(const char* msg, const T& args, seq<I...>) {
-    return format(msg, std::get<I>(args)...);
-}
+// Each argument has its own index, even when several have the same type.
+// The record owns its values inline so deferred logging needs no extra allocation.
+template <std::size_t I, class T>
+struct LogArgument {
+    T value;
+};
 
-template <typename T>
-zeroerr::String gen_str(const char* msg, const T&, seq<>) {
-    return msg;
+template <class Indices, class... T>
+struct LogArguments;
+
+template <unsigned... I, class... T>
+struct LogArguments<seq<I...>, T...> : LogArgument<I, T>... {
+    explicit LogArguments(T&&... values) : LogArgument<I, T>{std::forward<T>(values)}... {}
+
+    template <class F>
+    void visit(std::size_t index, F& visitor) const {
+        visit_impl<sizeof...(T)>::visit(*this, index, visitor);
+    }
+
+    String render(const char* message) const {
+        if (sizeof...(T) == 0) return message;
+        return format(message, LogArgument<I, T>::value...);
+    }
+};
+
+// Found by tuple_get through argument-dependent lookup in visit_impl.
+template <std::size_t I, class T>
+const T& get(const LogArgument<I, T>& argument) {
+    return argument.value;
 }
 
 }  // namespace detail
@@ -2890,6 +2976,45 @@ enum LogSeverity {
     WARN_l,
     ERROR_l,
     FATAL_l,  // it will contain a stack trace
+};
+
+// Ordered log metadata and rendered fields. Storage lives in log.cpp.
+// Iterators are read-only and insertion can invalidate them.
+template <class Value>
+class LogFields {
+    struct Storage;
+    Storage* storage_ = nullptr;
+
+public:
+    using key_type = String;
+    using mapped_type = Value;
+    using value_type = std::pair<String, Value>;
+    using const_iterator = const value_type*;
+
+    LogFields() = default;
+    LogFields(const LogFields& other);
+    LogFields(LogFields&& other) noexcept : storage_(other.storage_) { other.storage_ = nullptr; }
+    LogFields& operator=(LogFields other) noexcept {
+        std::swap(storage_, other.storage_);
+        return *this;
+    }
+    ~LogFields();
+
+    std::size_t size() const noexcept;
+    bool empty() const noexcept { return size() == 0; }
+    const_iterator begin() const noexcept;
+    const_iterator end() const noexcept;
+    const_iterator find(const String& key) const;
+    std::size_t count(const String& key) const { return find(key) != end(); }
+    const Value& at(const String& key) const;
+    Value& at(const String& key) { return const_cast<Value&>(static_cast<const LogFields&>(*this).at(key)); }
+    Value& operator[](const String& key);
+
+    // Allow callers that include <map> to keep explicitly typed results.
+    template <class Map, typename std::enable_if<
+        std::is_same<typename Map::key_type, String>::value &&
+        std::is_same<typename Map::mapped_type, Value>::value, int>::type = 0>
+    operator Map() const { return Map(begin(), end()); }
 };
 
 /**
@@ -2925,11 +3050,37 @@ struct LogInfo {
     unsigned                   line;
     unsigned                   size;
     LogSeverity                severity;
-    std::map<zeroerr::String, int> names;
+    LogFields<int> names;
+
+    // Literal spans between placeholders, parsed once per logging site.
+    struct Literal { const char* data; std::size_t size; };
+    detail::List<Literal> literals;
 
     LogInfo(const char* filename, const char* function, const char* message, const char* category,
             unsigned line, unsigned size, LogSeverity severity);
 };
+
+namespace detail {
+struct LogInteger {
+    unsigned long long magnitude;
+    bool negative;
+    template <typename T>
+    explicit LogInteger(T value)
+        : magnitude(static_cast<unsigned long long>(value)), negative(value < 0) {
+        if (negative) magnitude = 0 - magnitude;
+    }
+};
+
+template <typename... T> struct IntegerLog;
+template <> struct IntegerLog<> : std::true_type {};
+template <typename T, typename... Rest>
+struct IntegerLog<T, Rest...> : std::integral_constant<bool,
+    std::is_integral<T>::value && !std::is_same<T, bool>::value &&
+    !std::is_same<T, char>::value && !std::is_same<T, wchar_t>::value &&
+    sizeof(T) <= sizeof(unsigned long long) && IntegerLog<Rest...>::value> {};
+
+void appendLogIntegers(String& out, const LogInfo& info, const LogInteger* values);
+}  // namespace detail
 
 struct LogMessage;
 typedef zeroerr::String (*LogCustomCallback)(const LogMessage&, bool colorful);
@@ -2963,7 +3114,7 @@ extern void resumeLog();
  * @brief LogMessage is a class to store the log message.
  * @details LogMessage is a class to store the log message and a base class
  * for all the messages implementation. You can create a log message with any
- * type of arguments and it will store the arguments in a tuple.
+ * type of argument and stores each value inline.
  * The log message can be converted to a string with the str() function.
  * You can also get the raw pointer of the arguments with the getRawLog() function.
  */
@@ -2973,6 +3124,8 @@ struct alignas(std::max_align_t) LogMessage {
 
     // convert the log message to a string
     virtual zeroerr::String str() const = 0;
+    // Append the body without a line terminator. Preserve custom message types.
+    virtual void appendTo(String& out) const { out += str(); }
 
     // get the raw data pointer of the field with the name
     virtual void* getRawLog(zeroerr::String name) const = 0;
@@ -2980,7 +3133,7 @@ struct alignas(std::max_align_t) LogMessage {
     // a map of the data indexing by the field name
     // for example: log("print {i}", 1);
     // a map of {"i": "1"} will be returned
-    virtual std::map<zeroerr::String, zeroerr::String> getData() const = 0;
+    virtual LogFields<String> getData() const = 0;
 
     // meta data of this log message
     const LogInfo* info = nullptr;
@@ -2995,19 +3148,49 @@ struct alignas(std::max_align_t) LogMessage {
 /**
  * @brief LogMessageImpl is the implementation of the LogMessage.
  * @details LogMessageImpl is the implementation of the LogMessage. It stores
- * the arguments in a tuple and provides the str() function to convert the log
+ * the arguments by index and provides the str() function to convert the log
  * message to a string. All fields could be accessed by getRawLog() or getData().
  */
 template <typename... T>
 struct LogMessageImpl final : LogMessage {
-    std::tuple<T...> args;
-    LogMessageImpl(T... args) : LogMessage(), args(std::move(args)...) {}
+    detail::LogArguments<typename detail::gen_seq<sizeof...(T)>::type, T...> args;
+    LogMessageImpl(T... args) : LogMessage(), args(std::forward<T>(args)...) {}
 
-    zeroerr::String str() const override {
-        return gen_str(info->message, args, detail::gen_seq<sizeof...(T)>{});
+    using Integers = detail::IntegerLog<typename std::remove_cv<T>::type...>;
+
+    String str() const override {
+        // Return the generic formatter's owned result without copying it.
+        if (!Integers::value) return args.render(info->message);
+        String text;
+        appendTo(text);
+        return text;
     }
 
-    // This is a helper class to get the raw pointer of the tuple
+    void appendTo(String& out) const override {
+        render(out, Integers{}, detail::gen_seq<sizeof...(T)>{});
+    }
+
+    template <unsigned... I>
+    void render(String& out, std::false_type, detail::seq<I...>) const {
+        out += args.render(info->message);
+    }
+
+    template <unsigned... I>
+    void render(String& out, std::true_type, detail::seq<I...> indices) const {
+        if (sizeof...(I) == 0) {
+            out += info->message;
+            return;
+        }
+        if (info->literals.size() != sizeof...(I) + 1) {
+            render(out, std::false_type{}, indices);
+            return;
+        }
+        const detail::LogInteger values[] = {detail::LogInteger(detail::tuple_get<I>(args))...,
+                                             detail::LogInteger(0)};
+        detail::appendLogIntegers(out, *info, values);
+    }
+
+    // Extract a pointer to the selected argument.
     struct GetTuplePtr {
         void* ptr = nullptr;
         template <typename H>
@@ -3018,12 +3201,12 @@ struct LogMessageImpl final : LogMessage {
 
     void* getRawLog(zeroerr::String name) const override {
         GetTuplePtr f;
-        detail::visit_at(args, info->names.at(name), f);
+        args.visit(info->names.at(name), f);
         return f.ptr;
     }
 
     struct PrintTupleData {
-        std::map<zeroerr::String, zeroerr::String> data;
+        LogFields<String> data;
         Printer                            print;
         zeroerr::String                        name;
 
@@ -3038,11 +3221,11 @@ struct LogMessageImpl final : LogMessage {
         }
     };
 
-    std::map<zeroerr::String, zeroerr::String> getData() const override {
+    LogFields<String> getData() const override {
         PrintTupleData printer;
         for (auto it = info->names.begin(); it != info->names.end(); ++it) {
             printer.name = it->first;
-            detail::visit_at(args, it->second, printer);
+            args.visit(it->second, printer);
         }
         return printer.data;
     }
@@ -3142,6 +3325,8 @@ class LogStream {
 public:
     LogStream();
     virtual ~LogStream();
+    LogStream(const LogStream&) = delete;
+    LogStream& operator=(const LogStream&) = delete;
 
     enum FlushMode { FLUSH_AT_ONCE, FLUSH_WHEN_FULL, FLUSH_MANUALLY };
     enum LogMode { ASYNC, SYNC };
@@ -3164,7 +3349,7 @@ public:
      * with the arguments. The log message is not written to the log file until
      * the stream is flushed.
      *
-     * The log message is structured as a tuple of the arguments in the inner
+     * The log message is structured as an indexed pack of arguments in the inner
      * implementation class LogMessageImpl. After the log message is created, it
      * used type erasure to return a LogMessage pointer to the caller.
      *
@@ -3180,12 +3365,12 @@ public:
     PushResult push(T&&... args) {
         static_assert(alignof(LogMessageImpl<detail::to_store_type_t<T>...>) <= alignof(std::max_align_t),
                       "Over-aligned log arguments are not supported");
-        ZEROERR_LOCK(*mutex);
+        ZEROERR_LOCK(stream_mutex());
         unsigned size = sizeof(LogMessageImpl<detail::to_store_type_t<T>...>);
         void* p = alloc_block(size);
         LogMessage* msg =
             new (p) LogMessageImpl<detail::to_store_type_t<T>...>(std::forward<T>(args)...);
-        commit_block(ZEROERR_LOAD(m_last), size);
+        commit_block(size);
         return {msg, size, *this};
     }
 
@@ -3196,11 +3381,19 @@ public:
     void write(LogMessageImpl<T...>&& message) {
         static_assert(alignof(LogMessageImpl<T...>) <= alignof(std::max_align_t),
                       "Over-aligned log arguments are not supported");
-        ZEROERR_LOCK(*mutex);
+#ifndef ZEROERR_NO_THREAD_SAFE
+        if (async && flush_mode == FLUSH_WHEN_FULL) {
+            writeAsync(message, sizeof(message), [](void* storage, LogMessage& source) {
+                using Entry = LogMessageImpl<T...>;
+                new (storage) Entry(std::move(static_cast<Entry&>(source)));
+            });
+            return;
+        }
+#endif
+        ZEROERR_LOCK(stream_mutex());
         void* storage = alloc_block(sizeof(message));
         new (storage) LogMessageImpl<T...>(std::move(message));
-        auto* last = ZEROERR_LOAD(m_last);
-        commit_block(last, sizeof(message));
+        commit_block(sizeof(message));
         if (flush_mode == FLUSH_AT_ONCE) flush_unlocked();
     }
 
@@ -3249,40 +3442,50 @@ public:
     void flush();
     void setFileLogger(zeroerr::String name, DirMode mode1 = SINGLE_FILE, DirMode mode2 = SINGLE_FILE,
                        DirMode mode3 = SINGLE_FILE);
+    // Single file, one message body per line. Bypasses the global callback.
+    void setMessageOnlyFileLogger(const String& name);
     void setStdoutLogger();
     void setStderrLogger();
 
     static LogStream& getDefault();
 
-    void setFlushAtOnce() { flush_mode = FLUSH_AT_ONCE; }
-    void setFlushWhenFull() { flush_mode = FLUSH_WHEN_FULL; }
-    void setFlushManually() { flush_mode = FLUSH_MANUALLY; }
-    void setAsyncLog() { log_mode = ASYNC; }
-    void setSyncLog() { log_mode = SYNC; }
+    void setFlushAtOnce() { setFlushMode(FLUSH_AT_ONCE); }
+    void setFlushWhenFull() { setFlushMode(FLUSH_WHEN_FULL); }
+    void setFlushManually() { setFlushMode(FLUSH_MANUALLY); }
+    // With full-block flushing, use a bounded background writer. Configure
+    // before starting producers. Explicit flush waits for all queued blocks.
+    void setAsyncLog() { setLogMode(ASYNC); }
+    void setSyncLog() { setLogMode(SYNC); }
 
     FlushMode getFlushMode() const { return flush_mode; }
-    void      setFlushMode(FlushMode mode) { flush_mode = mode; }
+    void      setFlushMode(FlushMode mode);
     LogMode   getLogMode() const { return log_mode; }
-    void      setLogMode(LogMode mode) { log_mode = mode; }
+    void      setLogMode(LogMode mode);
 
-    // Compatibility flag; publication now always uses the stream mutex.
+    // Compatibility flag. Producers use the stream mutex or a lane mutex.
     bool use_lock_free = true;
 
     friend class LogIterator;
 
 private:
-    DataBlock* first;
-    ZEROERR_ATOMIC(DataBlock*) m_last;
+    struct State;
+    State* state;
     Logger*   logger     = nullptr;
     FlushMode flush_mode = FLUSH_AT_ONCE;
     LogMode   log_mode   = SYNC;
 #ifndef ZEROERR_NO_THREAD_SAFE
-    detail::Mutex* mutex;
+    detail::Mutex& stream_mutex();
+    DataBlock* spare = nullptr;
+    struct AsyncWriter;
+    AsyncWriter* async = nullptr;
+    using MoveMessage = void (*)(void*, LogMessage&);
+    void writeAsync(LogMessage& message, unsigned size, MoveMessage move);
+    void configureAsync(LogMode mode, FlushMode flushing);
 #endif
 
     // The implementation of alloc objects by giving a size
     void* alloc_block(unsigned size);
-    void commit_block(DataBlock* block, unsigned size);
+    void commit_block(unsigned size);
     void flush_unlocked();
 
 
@@ -3337,7 +3540,11 @@ public:
     virtual void str(zeroerr::StringBuffer& os) const = 0;
 };
 
-extern thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
+namespace detail {
+void pushContextScope(IContextScope* scope);
+void popContextScope();
+void printContextScopes();
+}  // namespace detail
 
 /**
  * @brief Template implementation of context scope
@@ -3348,8 +3555,8 @@ extern thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
 template <typename F>
 class ContextScope : public IContextScope {
 public:
-    ContextScope(F f) : f_(f) { _ZEROERR_G_CONTEXT_SCOPE_VECTOR.push_back(this); }
-    ~ContextScope() { _ZEROERR_G_CONTEXT_SCOPE_VECTOR.pop_back(); }
+    ContextScope(F f) : f_(f) { detail::pushContextScope(this); }
+    ~ContextScope() { detail::popContextScope(); }
 
     virtual void str(zeroerr::StringBuffer& os) const override { return f_(os); }
 
@@ -3390,10 +3597,12 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
-#include <iosfwd>
-#include <functional>
 
-#include <vector>
+#include <iosfwd>
+#include <initializer_list>
+#include <new>
+
+#include <utility>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -3420,10 +3629,41 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
     class classname : public fixture {                                                       \
     public:                                                                                  \
         void funcname(zeroerr::TestContext*);                                                \
+        void runFixture(zeroerr::TestContext* ctx) {                                         \
+            try {                                                                            \
+                zeroerr::detail::FixtureHook<                                                \
+                    sizeof(zeroerrDetectSetUp<classname>(0)) == 1>::setup(this);             \
+                funcname(ctx);                                                               \
+            } catch (...) {                                                                  \
+                zeroerr::detail::FixtureHook<                                                \
+                    sizeof(zeroerrDetectTearDown<classname>(0)) == 1>::teardown(this);       \
+                throw;                                                                       \
+            }                                                                                \
+            zeroerr::detail::FixtureHook<                                                    \
+                sizeof(zeroerrDetectTearDown<classname>(0)) == 1>::teardown(this);           \
+        }                                                                                    \
+        template <typename F>                                                                \
+        void invokeSetUp() {                                                                 \
+            static_cast<F*>(this)->SetUp();                                                  \
+        }                                                                                    \
+        template <typename F>                                                                \
+        void invokeTearDown() {                                                              \
+            static_cast<F*>(this)->TearDown();                                               \
+        }                                                                                    \
+                                                                                             \
+    private:                                                                                 \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectSetUp(decltype(&U::SetUp)*))[1];                          \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectSetUp(...))[2];                                           \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectTearDown(decltype(&U::TearDown)*))[1];                    \
+        template <typename U>                                                                \
+        static char (&zeroerrDetectTearDown(...))[2];                                        \
     };                                                                                       \
     static void ZEROERR_CAT(call_, funcname)(zeroerr::TestContext * _ZEROERR_TEST_CONTEXT) { \
         classname instance;                                                                  \
-        instance.funcname(_ZEROERR_TEST_CONTEXT);                                            \
+        instance.runFixture(_ZEROERR_TEST_CONTEXT);                                          \
     }                                                                                        \
     static zeroerr::detail::regTest ZEROERR_NAMEGEN(_zeroerr_reg)(                           \
         zeroerr::TestCase(name, __FILE__, __LINE__, ZEROERR_CAT(call_, funcname),            \
@@ -3448,6 +3688,58 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 namespace zeroerr {
 
 class IReporter;
+template <class T>
+using TestList = detail::List<T>;
+
+namespace detail {
+[[noreturn]] void emptyTestCallback();
+}
+
+// Plain test functions need no allocation. Capturing callbacks are owned and
+// cloned on copy so mutable state is never accidentally shared between tests.
+template <class... Args>
+class TestCallback {
+    using Function = void (*)(Args...);
+    struct Target {
+        virtual ~Target() = default;
+        virtual Target* clone() const = 0;
+        virtual void invoke(Args... args) = 0;
+    };
+    template <class F>
+    struct Capture final : Target {
+        F fn;
+        explicit Capture(const F& f) : fn(f) {}
+        Target* clone() const override { return new Capture(fn); }
+        void invoke(Args... args) override { fn(args...); }
+    };
+    Function function_ = nullptr;
+    Target* target_ = nullptr;
+
+public:
+    TestCallback() = default;
+    TestCallback(Function fn) noexcept : function_(fn) {}
+    template <class F, class = decltype(std::declval<F&>()(std::declval<Args>()...))>
+    TestCallback(F fn) : target_(new Capture<F>(fn)) {}
+    TestCallback(const TestCallback& other)
+        : function_(other.function_), target_(other.target_ ? other.target_->clone() : nullptr) {}
+    TestCallback(TestCallback&& other) noexcept : function_(other.function_), target_(other.target_) {
+        other.function_ = nullptr;
+        other.target_ = nullptr;
+    }
+    TestCallback& operator=(TestCallback other) noexcept {
+        std::swap(function_, other.function_);
+        std::swap(target_, other.target_);
+        return *this;
+    }
+    ~TestCallback() { delete target_; }
+    explicit operator bool() const noexcept { return function_ || target_; }
+    void operator()(Args... args) const {
+        if (function_) function_(args...);
+        else if (target_) target_->invoke(args...);
+        else detail::emptyTestCallback();
+    }
+};
+
 struct TestCase;
 class Decorator;
 
@@ -3555,11 +3847,14 @@ struct UnitTest {
     zeroerr::String     correct_output_path;
     zeroerr::String     reporter_name = "console";
     zeroerr::String     binary;
+    // Internal worker flags used by timeout and Windows death-test isolation.
+    bool            timeout_worker = false;
+    int             death_index    = -1;
     // Fresh output directory for optional Clang per-test raw profiles.
     zeroerr::String     coverage_output;
     // Run collection and analysis together, like the optional fuzz mode.
     bool            run_coverage = false;
-    std::vector<zeroerr::String> coverage_arguments;
+    TestList<zeroerr::String> coverage_arguments;
     struct Filters* filters = nullptr;
 };
 
@@ -3576,9 +3871,9 @@ struct TestCase {
     zeroerr::String                       name;
     zeroerr::String                       file;
     unsigned                          line;
-    std::function<void(TestContext*)> func;
-    std::vector<TestCase*>            subcases;
-    std::vector<Decorator*>           decorators;
+    TestCallback<TestContext*> func;
+    TestList<TestCase*>            subcases;
+    TestList<Decorator*>           decorators;
     /**
      * @brief Compare the test cases.
      * @param rhs The test case that will be compared.
@@ -3592,8 +3887,8 @@ struct TestCase {
      * @param file The file that the test case is defined.
      * @param line The line that the test case is defined.
      */
-    TestCase(zeroerr::String name, zeroerr::String file, unsigned line, std::vector<Decorator*> decorators)
-        : name(name), file(file), line(line), decorators(decorators) {}
+    TestCase(zeroerr::String name, zeroerr::String file, unsigned line, TestList<Decorator*> decorators)
+        : name(name), file(file), line(line), decorators(std::move(decorators)) {}
 
     /**
      * @brief Construct a new Test Case object
@@ -3604,8 +3899,8 @@ struct TestCase {
      * @param decorators The decorators that will be used to decorate the test case.
      */
     TestCase(zeroerr::String name, zeroerr::String file, unsigned line,
-             std::function<void(TestContext*)> func, std::vector<Decorator*> decorators)
-        : name(name), file(file), line(line), func(func), decorators(decorators) {}
+             TestCallback<TestContext*> func, TestList<Decorator*> decorators)
+        : name(name), file(file), line(line), func(std::move(func)), decorators(std::move(decorators)) {}
 };
 
 
@@ -3614,17 +3909,17 @@ struct TestCase {
  */
 struct SubCase : TestCase {
     SubCase(zeroerr::String name, zeroerr::String file, unsigned line, TestContext* context,
-            std::vector<Decorator*> decorators);
+            TestList<Decorator*> decorators);
     ~SubCase() = default;
     TestContext* context;
-    void         operator<<(std::function<void(TestContext*)> op);
+    void         operator<<(TestCallback<TestContext*> op);
 };
 
 
 template <typename T>
 struct TestedObjects {
     void           add(T&& obj) { objects.push_back(std::forward<T>(obj)); }
-    std::vector<T> objects;
+    TestList<T> objects;
 };
 
 
@@ -3710,8 +4005,8 @@ struct regReporter {
  */
 class CombinationalTest {
 public:
-    CombinationalTest(std::function<void()> func) : func(func) {}
-    std::function<void()> func;
+    CombinationalTest(TestCallback<> func) : func(std::move(func)) {}
+    TestCallback<> func;
 
     template <typename T>
     void operator()(T& arg) {
@@ -3738,7 +4033,7 @@ template <typename T>
 class TestArgs {
 public:
     TestArgs(std::initializer_list<T> args) : args(args) {}
-    std::vector<T> args;
+    TestList<T> args;
 
     operator T() const { return args[index]; }
     TestArgs& operator++() {
@@ -3766,6 +4061,9 @@ public:
 
     // Called when the test finished, return true means the test containing changes
     virtual bool onFinish(const TestCase&, TestContext&) { return false; }
+
+    // Positive values request runner-enforced timeouts, in seconds.
+    virtual float limitSeconds() const { return 0.f; }
 };
 
 Decorator* skip(bool isSkip = true);
@@ -3773,19 +4071,84 @@ Decorator* timeout(float timeout = 0.1f);  // in seconds
 Decorator* may_fail(bool isMayFail = true);
 Decorator* should_fail(bool isShouldFail = true);
 
+namespace detail {
+template <bool Enable>
+struct FixtureHook {
+    template <typename T>
+    static void setup(T*) {}
+    template <typename T>
+    static void teardown(T*) {}
+};
+
+template <>
+struct FixtureHook<true> {
+    template <typename T>
+    static void setup(T* fixture) {
+        fixture->template invokeSetUp<T>();
+    }
+    template <typename T>
+    static void teardown(T* fixture) {
+        fixture->template invokeTearDown<T>();
+    }
+};
+
+void setDeathTestState(const char* binary, int death_index);
+void setActiveTestName(const char* name);
+// Runs statement in a child process. Success means the child died and, when
+// message_regex is non-empty, its captured stderr matched that regex.
+bool runDeathTest(const TestCallback<>& statement, const char* message_regex,
+                  zeroerr::String& diagnostic);
+}  // namespace detail
+
 }  // namespace zeroerr
+
+#ifdef ZEROERR_NO_ASSERT
+#define CHECK_DEATH(...)
+#define CHECK_DEATH_MATCH(...)
+#define REQUIRE_DEATH(...)
+#define REQUIRE_DEATH_MATCH(...)
+#define ASSERT_DEATH(...)
+#define ASSERT_DEATH_MATCH(...)
+#else
+#define ZEROERR_DEATH_TEST(level, statement, regex)                                            \
+    ZEROERR_FUNC_SCOPE_BEGIN {                                                                 \
+        zeroerr::assert_info info{zeroerr::assert_level::ZEROERR_CAT(level, _l),               \
+                                  zeroerr::assert_throw::no_throw, false};                     \
+        zeroerr::AssertionData assertion_data(__FILE__, __LINE__, #statement, info);           \
+        zeroerr::String        death_diagnostic;                                               \
+        bool                   died =                                                          \
+            zeroerr::detail::runDeathTest([&]() { statement; }, regex, death_diagnostic);      \
+        assertion_data.passed  = died;                                                         \
+        assertion_data.message = death_diagnostic;                                             \
+        zeroerr::detail::context_helper<                                                       \
+            decltype(_ZEROERR_TEST_CONTEXT),                                                   \
+            std::is_same<decltype(_ZEROERR_TEST_CONTEXT),                                      \
+                         const bool>::value>::setContext(assertion_data, _ZEROERR_TEST_CONTEXT); \
+        ZEROERR_PRINT_ASSERT(!died, level, " Death test failed: {}", death_diagnostic);        \
+        assertion_data();                                                                      \
+        ZEROERR_FUNC_SCOPE_RET(died);                                                          \
+    }                                                                                          \
+    ZEROERR_FUNC_SCOPE_END
+
+#define CHECK_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_CHECK_LEVEL, statement, "")
+#define CHECK_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_CHECK_LEVEL, statement, regex)
+#define REQUIRE_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_ERROR, statement, "")
+#define REQUIRE_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_ERROR, statement, regex)
+#define ASSERT_DEATH(statement) ZEROERR_DEATH_TEST(ZEROERR_FATAL, statement, "")
+#define ASSERT_DEATH_MATCH(statement, regex) ZEROERR_DEATH_TEST(ZEROERR_FATAL, statement, regex)
+#endif
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 #pragma pop_macro("_LIBCPP_REMOVE_TRANSITIVE_INCLUDES")
 
-#if defined(ZEROERR_ENABLE_FUZZTEST)
+#if defined(ZEROERR_ENABLE_FUZZTEST) || (defined(ZEROERR_ENABLE_BENCHMARK) && defined(ZEROERR_IMPLEMENTATION))
 #pragma once
 
 
 
 #include <cstdint>
-#include <cstring>
+#include <utility>
 #include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
@@ -3922,12 +4285,8 @@ public:
      * @return double Uniformly distributed double value in range [0,1], excluding 1.
      */
     inline double uniform01() noexcept {
-        auto i = (UINT64_C(0x3ff) << 52U) | (operator()() >> 12U);
-        // can't use union in c++ here for type puning, it's undefined behavior.
-        // std::memcpy is optimized anyways.
-        double d;
-        std::memcpy(&d, &i, sizeof(double));
-        return d - 1.0;
+        // Scale the same 52 random mantissa bits exactly, without type punning.
+        return static_cast<double>(operator()() >> 12U) * (1.0 / (UINT64_C(1) << 52U));
     }
 
     /**
@@ -3967,6 +4326,8 @@ private:
 } // namespace zeroerr
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
+#endif
+#if defined(ZEROERR_ENABLE_FUZZTEST)
 #pragma once
 #include <tuple>
 
@@ -3975,7 +4336,6 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 #include <cstdint>
 #include <stdexcept>
-#include <cstring>
 
 #include <type_traits>
 #include <vector>
@@ -4077,19 +4437,7 @@ struct IRObject {
 
     template <typename T>
     typename std::enable_if<detail::StringLike<T>::owning, void>::type SetScalar(T val) {
-        IRObject next;
-        size_t size = val.size();
-        // Keep the terminator inside ss; adjacent padding is not part of the array.
-        if (size >= sizeof(next.ss)) {
-            next.s = alloc_str(size);
-            std::memcpy(next.s, val.data(), size);
-            next.type = Type::String;
-        } else {
-            std::memcpy(next.ss, val.data(), size);
-            next.ss[size] = 0;
-            next.type = Type::ShortString;
-        }
-        *this = std::move(next);
+        setString(val.data(), val.size());
     }
 
     void SetScalar(const IRObject& obj) { *this = obj; }
@@ -4249,6 +4597,7 @@ struct IRObject {
     static IRObject             FromBinary(std::vector<uint8_t> bin);
 
 private:
+    void setString(const char* data, std::size_t size);
     void moveFrom(IRObject& other) noexcept;
 };
 
@@ -4358,6 +4707,13 @@ public:
         return sample(rng);
     }
 
+    CorpusType ParseCorpus(IRObject v) const override {
+        CorpusType value = IRObject::ToCorpus<T>(v);
+        if (value < min) return min;
+        if (value > max) return max;
+        return value;
+    }
+
     void Mutate(Rng& rng, CorpusType& v, bool) const override {
         v = GetRandomCorpus(rng);
     }
@@ -4431,9 +4787,18 @@ public:
         if (this->elements.empty()) throw std::invalid_argument("ElementOf requires elements");
     }
 
-    CorpusType GetRandomCorpus(Rng& rng) const override { return rng.bounded(elements.size()); }
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        return rng.bounded(static_cast<uint32_t>(elements.size()));
+    }
 
-    ValueType GetValue(const CorpusType& v) const override { return elements[v]; }
+    CorpusType ParseCorpus(IRObject v) const override {
+        CorpusType index = IRObject::ToCorpus<CorpusType>(v);
+        return index % elements.size();
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        return elements[static_cast<size_t>(v % elements.size())];
+    }
 
     CorpusType FromValue(const ValueType& v) const override {
         for (size_t i = 0; i < elements.size(); i++) {
@@ -4445,9 +4810,9 @@ public:
     void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
         if (elements.size() <= 1) return;
         if (only_shrink) {
-            v = rng.bounded(v);
+            v = rng.bounded(static_cast<uint32_t>(v == 0 ? 1 : v));
         } else {
-            v = rng.bounded(elements.size());
+            v = rng.bounded(static_cast<uint32_t>(elements.size()));
         }
     }
 };
@@ -4661,7 +5026,9 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+
 #include <tuple>
+#include <utility>
 
 #if defined(ZEROERR_ENABLE_PFR) && (ZEROERR_CXX_STANDARD >= 14)
 #include "pfr.hpp"
@@ -4671,30 +5038,48 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
 namespace zeroerr {
 
+namespace detail {
+
+template <unsigned I, typename T>
+decltype(std::get<I>(std::declval<const T&>())) aggregate_get_impl(const T& value,
+                                                                   std::true_type) {
+    return std::get<I>(value);
+}
+
+#if defined(ZEROERR_ENABLE_PFR) && (ZEROERR_CXX_STANDARD >= 14)
+template <unsigned I, typename T>
+decltype(pfr::get<I>(std::declval<const T&>())) aggregate_get_impl(const T& value,
+                                                                  std::false_type) {
+    return pfr::get<I>(value);
+}
+#else
+template <unsigned I, typename T>
+const T& aggregate_get_impl(const T&, std::false_type) {
+    static_assert(sizeof(T) == 0,
+                  "Struct domains need ZEROERR_ENABLE_PFR and C++14 or later");
+    return *static_cast<const T*>(nullptr);
+}
+#endif
+
+template <unsigned I, typename T>
+decltype(aggregate_get_impl<I>(
+    std::declval<const T&>(),
+    std::integral_constant<bool, is_specialization<T, std::tuple>::value ||
+                                     is_specialization<T, std::pair>::value>{}))
+aggregate_get(const T& value) {
+    return aggregate_get_impl<I>(
+        value, std::integral_constant<bool, is_specialization<T, std::tuple>::value ||
+                                                is_specialization<T, std::pair>::value>{});
+}
+
+}  // namespace detail
 
 /**
  * @brief AggregateOf is a domain that combines multiple inner domains into a tuple or aggregate type
  *
  * @tparam T The aggregate type to generate (e.g. struct or tuple)
  * @tparam Inner The inner domain types that will generate each field
- *
- * This domain allows generating structured data by composing multiple inner domains.
- * Each inner domain generates one field of the aggregate type.
- *
- * Example:
- * ```cpp
- * struct Point {
- *   int x;
- *   int y;
- * };
- *
- * auto domain = AggregateOf<Point>(
- *   InRange(0, 100),  // Domain for x
- *   InRange(0, 100)   // Domain for y
- * );
- * ```
  */
-
 template <typename T, typename... Inner>
 class AggregateOf : public Domain<T, std::tuple<typename Inner::CorpusType...>> {
 public:
@@ -4714,7 +5099,8 @@ private:
 
     template <unsigned... I>
     inline CorpusType from_tuple(const ValueType& v, detail::seq<I...>) const {
-        return CorpusType{std::get<I>(inner_domains).FromValue(std::get<I>(v))...};
+        return CorpusType{
+            std::get<I>(inner_domains).FromValue(detail::aggregate_get<I>(v))...};
     }
 
     std::tuple<Inner...> inner_domains;
@@ -4745,21 +5131,20 @@ public:
     };
 
     void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (sizeof...(Inner) == 0) return;
         unsigned               index = rng.bounded(sizeof...(Inner));
         GetTupleDomainMapValue visitor{rng, only_shrink};
         detail::visit2_at(inner_domains, v, index, visitor);
     }
 };
 
-
-#ifdef ZEROERR_ENABLE_PFR
+template <typename T, typename... Inner>
+using AggregateOfImpl = AggregateOf<T, Inner...>;
 
 template <typename T, typename... Inner>
-AggregateOfImpl<T, Inner...> StructOf(Inner&&... inner) {
-    return AggregateOfImpl<T, Inner...>(std::move(inner)...);
+AggregateOf<T, Inner...> StructOf(Inner&&... inner) {
+    return AggregateOf<T, Inner...>(std::move(inner)...);
 }
-
-#endif
 
 template <typename... Inner>
 AggregateOf<std::tuple<typename Inner::ValueType...>, Inner...> TupleOf(Inner&&... inner) {
@@ -4776,6 +5161,7 @@ AggregateOf<std::pair<typename K::ValueType, typename V::ValueType>, K, V> PairO
 }  // namespace zeroerr
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
+
 #pragma once
 
 
@@ -4786,6 +5172,11 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 #include <limits>
+#include <memory>
+#include <utility>
+#if ZEROERR_CXX_STANDARD >= 17
+#include <optional>
+#endif
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -4915,7 +5306,21 @@ public:
 };
 
 template <typename T>
-using is_modifiable = typename std::enable_if<detail::is_modifiable<T>::value>::type;
+using is_associative =
+    typename std::enable_if<detail::is_associative_container<T>::value>::type;
+
+template <typename T>
+class Arbitrary<T, 1, is_associative<T>>
+    : public AssociativeContainerOf<T, Arbitrary<typename T::value_type>> {
+public:
+    Arbitrary()
+        : AssociativeContainerOf<T, Arbitrary<typename T::value_type>>(
+              Arbitrary<typename T::value_type>{}) {}
+};
+
+template <typename T>
+using is_modifiable = typename std::enable_if<
+    detail::is_modifiable<T>::value && !detail::is_associative_container<T>::value>::type;
 
 template <typename T>
 class Arbitrary<T, 1, is_modifiable<T>>
@@ -4929,15 +5334,198 @@ public:
 template <typename T, typename U>
 class Arbitrary<std::pair<T, U>, 1>
     : public AggregateOf<
-          std::pair<typename std::remove_const<T>::type, typename std::remove_const<U>::type>> {};
+          std::pair<typename std::remove_const<T>::type, typename std::remove_const<U>::type>,
+          Arbitrary<typename std::remove_const<T>::type>,
+          Arbitrary<typename std::remove_const<U>::type>> {
+public:
+    Arbitrary()
+        : AggregateOf<
+              std::pair<typename std::remove_const<T>::type, typename std::remove_const<U>::type>,
+              Arbitrary<typename std::remove_const<T>::type>,
+              Arbitrary<typename std::remove_const<U>::type>>(
+              Arbitrary<typename std::remove_const<T>::type>{},
+              Arbitrary<typename std::remove_const<U>::type>{}) {}
+};
 
 
 template <typename... T>
 class Arbitrary<std::tuple<T...>, 1>
-    : public AggregateOf<std::tuple<typename std::remove_const<T>::type...>> {};
+    : public AggregateOf<std::tuple<typename std::remove_const<T>::type...>,
+                         Arbitrary<typename std::remove_const<T>::type>...> {
+public:
+    Arbitrary()
+        : AggregateOf<std::tuple<typename std::remove_const<T>::type...>,
+                      Arbitrary<typename std::remove_const<T>::type>...>(
+              Arbitrary<typename std::remove_const<T>::type>{}...) {}
+};
 
 template <typename T>
 class Arbitrary<const T, 2> : public Arbitrary<T> {};
+
+template <typename T>
+using is_enum_type = typename std::enable_if<std::is_enum<T>::value>::type;
+
+template <typename T>
+class Arbitrary<T, 2, is_enum_type<T>> : public DomainConvertable<T> {
+public:
+    using ValueType  = T;
+    using CorpusType = T;
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        return static_cast<T>(static_cast<typename std::underlying_type<T>::type>(rng.bounded(8)));
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool) const override { v = GetRandomCorpus(rng); }
+};
+
+#if ZEROERR_CXX_STANDARD >= 17
+template <typename T>
+class Arbitrary<std::optional<T>, 1>
+    : public Domain<std::optional<T>, std::pair<bool, typename Arbitrary<T>::CorpusType>> {
+    Arbitrary<T> inner;
+
+public:
+    using ValueType  = std::optional<T>;
+    using CorpusType = std::pair<bool, typename Arbitrary<T>::CorpusType>;
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return std::nullopt;
+        return inner.GetValue(v.second);
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+#endif
+
+template <typename Ptr, typename Inner>
+class SmartPointerDomain
+    : public Domain<Ptr, std::pair<bool, typename Inner::CorpusType>> {
+    Inner inner;
+
+public:
+    using ValueType  = Ptr;
+    using CorpusType = std::pair<bool, typename Inner::CorpusType>;
+
+    explicit SmartPointerDomain(Inner inner) : inner(std::move(inner)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return Ptr();
+        return Ptr(new typename Inner::ValueType(inner.GetValue(v.second)));
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+
+template <typename T>
+class Arbitrary<std::unique_ptr<T>, 1>
+    : public SmartPointerDomain<std::unique_ptr<T>, Arbitrary<T>> {
+public:
+    Arbitrary() : SmartPointerDomain<std::unique_ptr<T>, Arbitrary<T>>(Arbitrary<T>{}) {}
+};
+
+template <typename T>
+class Arbitrary<std::shared_ptr<T>, 1>
+    : public SmartPointerDomain<std::shared_ptr<T>, Arbitrary<T>> {
+public:
+    Arbitrary() : SmartPointerDomain<std::shared_ptr<T>, Arbitrary<T>>(Arbitrary<T>{}) {}
+};
+
+#if ZEROERR_CXX_STANDARD >= 17
+template <typename Inner>
+class OptionalDomain
+    : public Domain<std::optional<typename Inner::ValueType>,
+                    std::pair<bool, typename Inner::CorpusType>> {
+    Inner inner;
+
+public:
+    using ValueType  = std::optional<typename Inner::ValueType>;
+    using CorpusType = std::pair<bool, typename Inner::CorpusType>;
+
+    explicit OptionalDomain(Inner inner) : inner(std::move(inner)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (rng.bounded(4) == 0) return CorpusType{false, inner.GetRandomCorpus(rng)};
+        return CorpusType{true, inner.GetRandomCorpus(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (!v.first) return std::nullopt;
+        return inner.GetValue(v.second);
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        if (!v) {
+            Rng rng(1);
+            return CorpusType{false, inner.GetRandomCorpus(rng)};
+        }
+        return CorpusType{true, inner.FromValue(*v)};
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v.first = false;
+            return;
+        }
+        if (rng.bounded(3) == 0) v.first = !v.first;
+        else
+            inner.Mutate(rng, v.second, only_shrink);
+    }
+};
+
+template <typename Inner>
+OptionalDomain<typename std::decay<Inner>::type> OptionalOf(Inner inner) {
+    return OptionalDomain<typename std::decay<Inner>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::move(inner)));
+}
+#endif
+
+template <typename Ptr, typename Inner>
+SmartPointerDomain<Ptr, typename std::decay<Inner>::type> SmartPointerOf(Inner inner) {
+    return SmartPointerDomain<Ptr, typename std::decay<Inner>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::move(inner)));
+}
 
 }  // namespace zeroerr
 
@@ -4956,10 +5544,15 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+#include <cstdio>
+#include <fstream>
+#include <stdexcept>
 #include <functional>
-
+#include <iterator>
+#include <string>
 #include <tuple>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
@@ -4980,6 +5573,11 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
 namespace zeroerr {
 
+std::vector<zeroerr::String> ListCorpusFiles(const zeroerr::String& dir);
+zeroerr::String&             LastFuzzFailureCorpusStorage();
+
+inline const zeroerr::String& LastFuzzFailureCorpus() { return LastFuzzFailureCorpusStorage(); }
+
 namespace detail {
 
 /**
@@ -4998,6 +5596,10 @@ FunctionDecomposition<typename std::decay<Args>::type...> FunctionDecompositionI
 
 template <typename... Args>
 FunctionDecomposition<typename std::decay<Args>::type...> FunctionDecompositionImpl(
+    void (&)(Args...));
+
+template <typename... Args>
+FunctionDecomposition<typename std::decay<Args>::type...> FunctionDecompositionImpl(
     std::function<void(Args...)>);
 
 
@@ -5006,10 +5608,27 @@ struct memfun_type {
     using type = void;
 };
 
-template <typename Ret, typename Class, typename... Args>
-struct memfun_type<Ret (Class::*)(Args...) const> {
-    using ret_type = FunctionDecomposition<typename std::decay<Args>::type...>;
-};
+#define ZEROERR_MEMFUN_DECOMP(cvref)                                                               \
+    template <typename Ret, typename Class, typename... Args>                                      \
+    struct memfun_type<Ret (Class::*)(Args...) cvref> {                                            \
+        using ret_type = FunctionDecomposition<typename std::decay<Args>::type...>;                \
+    }
+
+ZEROERR_MEMFUN_DECOMP();
+ZEROERR_MEMFUN_DECOMP(const);
+ZEROERR_MEMFUN_DECOMP(&);
+ZEROERR_MEMFUN_DECOMP(const&);
+ZEROERR_MEMFUN_DECOMP(&&);
+ZEROERR_MEMFUN_DECOMP(const&&);
+#if defined(__cpp_noexcept_function_type)
+ZEROERR_MEMFUN_DECOMP(noexcept);
+ZEROERR_MEMFUN_DECOMP(const noexcept);
+ZEROERR_MEMFUN_DECOMP(& noexcept);
+ZEROERR_MEMFUN_DECOMP(const& noexcept);
+ZEROERR_MEMFUN_DECOMP(&& noexcept);
+ZEROERR_MEMFUN_DECOMP(const&& noexcept);
+#endif
+#undef ZEROERR_MEMFUN_DECOMP
 
 template <typename F>
 typename memfun_type<decltype(&F::operator())>::ret_type FunctionDecompositionImpl(F);
@@ -5035,24 +5654,34 @@ template <typename TargetFunction, typename FuncType, typename Domain,
 struct FuzzTestWithDomain;
 
 struct IFuzzTest {
-    virtual void        Run(int count = 1000, int seed = 0)          = 0;
-    virtual void        RunOneTime(const uint8_t* data, size_t size) = 0;
+    virtual void            Run(int count = 1000, int seed = 0)          = 0;
+    virtual void            RunOneTime(const uint8_t* data, size_t size) = 0;
     virtual zeroerr::String MutateData(const uint8_t* data, size_t size, size_t max_size,
-                                   unsigned int seed)                = 0;
+                                       unsigned int seed)                = 0;
 
     int  count = 0, max_count = 0;
-    bool should_stop() { return count == max_count; }
+    bool should_stop() { return count >= max_count; }
 };
 
 
 
 // The details are described in the declaration of the class.
 template <typename TargetFunction, typename FuncType>
-struct FuzzTest : IFuzzTest {
+struct FuzzTest {
     using ValueType = typename FuncType::ValueType;
     FuzzTest(TargetFunction func, TestContext* context) : func(func), context(context) {}
     FuzzTest(const FuzzTest& other)
-        : func(other.func), context(other.context), seeds(other.seeds) {}
+        : func(other.func),
+          context(other.context),
+          seeds(other.seeds),
+          corpus_dir(other.corpus_dir),
+          failure_dir(other.failure_dir) {}
+    FuzzTest(FuzzTest&& other)
+        : func(std::move(other.func)),
+          context(other.context),
+          seeds(std::move(other.seeds)),
+          corpus_dir(std::move(other.corpus_dir)),
+          failure_dir(std::move(other.failure_dir)) {}
 
     template <typename... T>
     using FuzzTestWithDomainType =
@@ -5064,8 +5693,18 @@ struct FuzzTest : IFuzzTest {
      */
     template <typename... T>
     FuzzTestWithDomainType<T...> WithDomains(
-        AggregateOf<std::tuple<typename T::ValueType...>, T...> domain) {
+        AggregateOf<std::tuple<typename T::ValueType...>, T...> domain) & {
+        static_assert(sizeof...(T) == FuncType::numOfArgs,
+                      "WithDomains must provide one domain for each fuzz target argument");
         return FuzzTestWithDomainType<T...>(*this, domain);
+    }
+
+    template <typename... T>
+    FuzzTestWithDomainType<T...> WithDomains(
+        AggregateOf<std::tuple<typename T::ValueType...>, T...> domain) && {
+        static_assert(sizeof...(T) == FuncType::numOfArgs,
+                      "WithDomains must provide one domain for each fuzz target argument");
+        return FuzzTestWithDomainType<T...>(std::move(*this), domain);
     }
 
     /**
@@ -5074,8 +5713,19 @@ struct FuzzTest : IFuzzTest {
      * The previous function is matched in this call.
      */
     template <typename... T>
-    FuzzTestWithDomainType<T...> WithDomains(T&&... domains) {
-        return WithDomains(TupleOf(std::forward<T>(domains)...));
+    FuzzTestWithDomainType<typename std::decay<T>::type...> WithDomains(T&&... domains) & {
+        static_assert(sizeof...(T) == FuncType::numOfArgs,
+                      "WithDomains must provide one domain for each fuzz target argument");
+        return WithDomains(TupleOf(
+            static_cast<typename std::decay<T>::type>(std::forward<T>(domains))...));
+    }
+
+    template <typename... T>
+    FuzzTestWithDomainType<typename std::decay<T>::type...> WithDomains(T&&... domains) && {
+        static_assert(sizeof...(T) == FuncType::numOfArgs,
+                      "WithDomains must provide one domain for each fuzz target argument");
+        return std::move(*this).WithDomains(TupleOf(
+            static_cast<typename std::decay<T>::type>(std::forward<T>(domains))...));
     }
 
     FuzzTest& WithSeeds(std::vector<ValueType> _seeds) {
@@ -5083,18 +5733,44 @@ struct FuzzTest : IFuzzTest {
         return *this;
     }
 
-    // This should create default domains
-    virtual void        Run(int = 1000, int = 0) {}
-    virtual void        RunOneTime(const uint8_t*, size_t) {}
-    virtual zeroerr::String MutateData(const uint8_t*, size_t, size_t, unsigned int) { return ""; }
+    FuzzTest& WithCorpusDir(zeroerr::String dir) {
+        corpus_dir = std::move(dir);
+        return *this;
+    }
+
+    FuzzTest& WithFailureDir(zeroerr::String dir) {
+        failure_dir = std::move(dir);
+        return *this;
+    }
+
+    template <unsigned... I>
+    void RunWithDefaultDomains(int count, int seed, detail::seq<I...>) {
+        WithDomains(Arbitrary<typename std::tuple_element<I, ValueType>::type>()...)
+            .WithSeeds(this->seeds)
+            .WithCorpusDir(this->corpus_dir)
+            .WithFailureDir(this->failure_dir)
+            .Run(count, seed);
+    }
+
+    // Create Arbitrary domains from the target signature when none were provided.
+    // This stays non-virtual so constructing a fuzz target does not instantiate
+    // Arbitrary domains for types that will be replaced by WithDomains().
+    void Run(int count = 1000, int seed = 0) {
+        RunWithDefaultDomains(count, seed, detail::gen_seq<FuncType::numOfArgs>{});
+    }
+    void            RunOneTime(const uint8_t*, size_t) {}
+    zeroerr::String MutateData(const uint8_t*, size_t, size_t, unsigned int) { return ""; }
 
     TargetFunction         func;
     TestContext*           context;
     std::vector<ValueType> seeds;
+    zeroerr::String        corpus_dir;
+    zeroerr::String        failure_dir;
 };
 
 extern void RunFuzzTest(IFuzzTest& fuzz_test, int seed = 0, int runs = 1000, int max_len = 0,
-                        int timeout = 1200, int len_control = 100);
+                        int timeout = 1200, int len_control = 100,
+                        const char* corpus_dir = nullptr);
 
 
 /**
@@ -5105,71 +5781,250 @@ extern void RunFuzzTest(IFuzzTest& fuzz_test, int seed = 0, int runs = 1000, int
  * @tparam Base The base class to inherit from.
  */
 template <typename TargetFunction, typename FuncType, typename Domain, typename Base>
-struct FuzzTestWithDomain : public Base {
+struct FuzzTestWithDomain : public Base, public IFuzzTest {
     FuzzTestWithDomain(const Base& ft, const Domain& domain) : Base(ft), m_domain(domain) {}
+    FuzzTestWithDomain(Base&& ft, const Domain& domain)
+        : Base(std::move(ft)), m_domain(domain) {}
 
-    virtual void Run(int _count = 1000, int _seed = 0) override {
-        Base::count     = 1;
-        Base::max_count = _count;
-        m_rng           = new Rng(_seed);
-        RunFuzzTest(*this, _seed, _count, 500, 1200, 1);
-        delete m_rng;
-        m_rng = nullptr;
+    FuzzTestWithDomain& WithSeeds(std::vector<typename Base::ValueType> _seeds) {
+        Base::WithSeeds(std::move(_seeds));
+        return *this;
     }
 
-    typename Domain::CorpusType GetRandomCorpus() {
-        Rng& rng = *this->m_rng;
-        if (Base::seeds.size() > 0 && rng.bounded(2) == 0) {
-            return m_domain.FromValue(Base::seeds[rng() % Base::seeds.size()]);
+    FuzzTestWithDomain& WithCorpusDir(zeroerr::String dir) {
+        Base::WithCorpusDir(std::move(dir));
+        return *this;
+    }
+
+    FuzzTestWithDomain& WithFailureDir(zeroerr::String dir) {
+        Base::WithFailureDir(std::move(dir));
+        return *this;
+    }
+
+    typename Domain::CorpusType GetRandomCorpus(Rng& rng) {
+        if (!Base::seeds.empty() && rng.bounded(2) == 0) {
+            return m_domain.FromValue(
+                Base::seeds[rng.bounded(static_cast<uint32_t>(Base::seeds.size()))]);
         }
         return m_domain.GetRandomCorpus(rng);
     }
 
-    typename Domain::CorpusType TryParse(const zeroerr::String& input) {
+    typename Domain::CorpusType TryParse(const zeroerr::String& input, Rng& rng) {
         try {
             IRObject obj = IRObject::FromString(input);
-            if (obj.type == IRObject::Type::Undefined) return GetRandomCorpus();
+            if (obj.type == IRObject::Type::Undefined) return GetRandomCorpus(rng);
             return m_domain.ParseCorpus(obj);
         } catch (...) {
-            return GetRandomCorpus();
+            return GetRandomCorpus(rng);
         }
     }
 
+    typename Domain::CorpusType LoadCorpusInput(const zeroerr::String& input, Rng& rng) {
+        try {
+            IRObject obj = IRObject::FromString(input);
+            if (obj.type == IRObject::Type::Undefined) return GetRandomCorpus(rng);
+            try {
+                return m_domain.ParseCorpus(obj);
+            } catch (...) {
+                return CorpusFromValueIR(obj);
+            }
+        } catch (...) {
+            return GetRandomCorpus(rng);
+        }
+    }
+
+    template <typename T = typename Domain::ValueType>
+    typename std::enable_if<detail::is_specialization<T, std::tuple>::value &&
+                                std::tuple_size<T>::value == 1 &&
+                                (std::is_integral<typename std::tuple_element<0, T>::type>::value ||
+                                 std::is_floating_point<
+                                     typename std::tuple_element<0, T>::type>::value ||
+                                 std::is_enum<typename std::tuple_element<0, T>::type>::value),
+                            typename Domain::CorpusType>::type
+    CorpusFromValueIR(const IRObject& obj) {
+        using Element = typename std::tuple_element<0, T>::type;
+        return m_domain.FromValue(T{IRObject::ToCorpus<Element>(obj)});
+    }
+
+    template <typename T = typename Domain::ValueType>
+    typename std::enable_if<!detail::is_specialization<T, std::tuple>::value ||
+                                std::tuple_size<T>::value != 1 ||
+                                !(std::is_integral<typename std::tuple_element<0, T>::type>::value ||
+                                  std::is_floating_point<
+                                      typename std::tuple_element<0, T>::type>::value ||
+                                  std::is_enum<typename std::tuple_element<0, T>::type>::value),
+                            typename Domain::CorpusType>::type
+    CorpusFromValueIR(const IRObject&) {
+        throw std::runtime_error("Corpus file is not a domain corpus");
+    }
+
     template <typename T, unsigned... I>
-    void apply(T args, detail::seq<I...>) {
-        this->func(std::get<I>(args)...);
+    void apply(T& args, detail::seq<I...>) {
+        this->func(std::move(std::get<I>(args))...);
+    }
+
+    void WriteFailureCorpus(const zeroerr::String& corpus, const char* name) {
+        if (Base::failure_dir.empty()) return;
+        zeroerr::String path = Base::failure_dir;
+        if (path.back() != '/' && path.back() != '\\') path += "/";
+        path += name;
+        std::ofstream out(path.c_str(), std::ios::binary);
+        if (out) out << corpus.c_str();
+    }
+
+    bool CorpusStillFails(const typename Domain::CorpusType& corpus) {
+        shrinking = true;
+        try {
+            typename Domain::ValueType value = m_domain.GetValue(corpus);
+            apply(value, detail::gen_seq<std::tuple_size<typename Domain::ValueType>::value>{});
+            shrinking = false;
+            return false;
+        } catch (...) {
+            shrinking = false;
+            return true;
+        }
+    }
+
+    typename Domain::CorpusType ShrinkCorpus(typename Domain::CorpusType corpus, unsigned seed) {
+        Rng rng(seed);
+        for (int attempt = 0; attempt < 64; ++attempt) {
+            typename Domain::CorpusType candidate = corpus;
+            m_domain.Mutate(rng, candidate, true);
+            if (CorpusStillFails(candidate)) corpus = std::move(candidate);
+        }
+        return corpus;
+    }
+
+    void HandleFailure(const typename Domain::CorpusType& corpus) {
+        zeroerr::String serialized = IRObject::ToString(m_domain.SerializeCorpus(corpus));
+        LastFuzzFailureCorpusStorage() = serialized;
+        std::fprintf(stderr, "Fuzz failure corpus: %s\n", serialized.c_str());
+        WriteFailureCorpus(serialized, "failure.ir");
+        typename Domain::CorpusType shrunk = ShrinkCorpus(corpus, 1);
+        zeroerr::String shrunk_text = IRObject::ToString(m_domain.SerializeCorpus(shrunk));
+        LastFuzzFailureCorpusStorage() = shrunk_text;
+        std::fprintf(stderr, "Shrunk fuzz corpus: %s\n", shrunk_text.c_str());
+        WriteFailureCorpus(shrunk_text, "failure-shrunk.ir");
+    }
+
+    void ExecuteCorpus(const typename Domain::CorpusType& corpus) {
+        try {
+            typename Domain::ValueType value = m_domain.GetValue(corpus);
+            apply(value, detail::gen_seq<std::tuple_size<typename Domain::ValueType>::value>{});
+            this->count++;
+        } catch (...) {
+            if (!shrinking) HandleFailure(corpus);
+            throw;
+        }
+    }
+
+    void ReplayCorpusDir() {
+        if (Base::corpus_dir.empty()) return;
+        std::vector<zeroerr::String> files = ListCorpusFiles(Base::corpus_dir);
+        Rng                          rng(1);
+        for (size_t i = 0; i < files.size(); ++i) {
+            std::ifstream in(files[i].c_str(), std::ios::binary);
+            if (!in) continue;
+            std::string contents((std::istreambuf_iterator<char>(in)),
+                                 std::istreambuf_iterator<char>());
+            ExecuteCorpus(LoadCorpusInput(contents, rng));
+        }
+    }
+
+    virtual void Run(int _count = 1000, int _seed = 0) override {
+        this->count           = 0;
+        const int seed_count  = static_cast<int>(Base::seeds.size());
+        this->max_count       = _count > seed_count ? _count : seed_count;
+        Rng rng(static_cast<uint64_t>(_seed));
+
+        ReplayCorpusDir();
+        for (size_t i = 0; i < Base::seeds.size(); ++i) {
+            ExecuteCorpus(m_domain.FromValue(Base::seeds[i]));
+        }
+
+        if (this->count > this->max_count) this->max_count = this->count;
+        const int remaining = this->max_count - this->count;
+#ifdef ZEROERR_ENABLE_FUZZING
+        if (remaining > 0)
+            RunFuzzTest(*this, _seed, remaining, 500, 1200, 1,
+                        Base::corpus_dir.empty() ? nullptr : Base::corpus_dir.c_str());
+#else
+        typename Domain::CorpusType corpus;
+        bool                        have_corpus = false;
+        while (this->count < this->max_count) {
+            if (have_corpus && rng.bounded(2) == 1) {
+                m_domain.Mutate(rng, corpus, false);
+            } else {
+                corpus      = GetRandomCorpus(rng);
+                have_corpus = true;
+            }
+            ExecuteCorpus(corpus);
+        }
+#endif
+        (void)remaining;
     }
 
     virtual void RunOneTime(const uint8_t* data, size_t size) override {
-        Base::count++;
-        zeroerr::String                 input  = zeroerr::String((const char*)data, size);
-        typename Domain::CorpusType corpus = TryParse(input);
-        typename Domain::ValueType  value  = m_domain.GetValue(corpus);
-        apply(value, detail::gen_seq<std::tuple_size<typename Domain::ValueType>::value>{});
+        Rng                         rng(static_cast<uint64_t>(size) + 1);
+        zeroerr::String             input  = zeroerr::String((const char*)data, size);
+        typename Domain::CorpusType corpus = TryParse(input, rng);
+        ExecuteCorpus(corpus);
     }
 
-    virtual zeroerr::String MutateData(const uint8_t* data, size_t size, size_t /*max_size*/,
-                                   unsigned int seed) override {
+    virtual zeroerr::String MutateData(const uint8_t* data, size_t size, size_t max_size,
+                                       unsigned int seed) override {
         Rng                         rng(seed);
-        zeroerr::String                 input  = zeroerr::String((const char*)data, size);
-        typename Domain::CorpusType corpus = TryParse(input);
+        zeroerr::String             input  = zeroerr::String((const char*)data, size);
+        typename Domain::CorpusType corpus = TryParse(input, rng);
         m_domain.Mutate(rng, corpus, false);
-        IRObject mutated_obj = m_domain.SerializeCorpus(corpus);
-        return IRObject::ToString(mutated_obj);
+        IRObject        mutated_obj = m_domain.SerializeCorpus(corpus);
+        zeroerr::String mutated     = IRObject::ToString(mutated_obj);
+        if (max_size > 0 && mutated.size() > max_size) {
+            if (size <= max_size) return input;
+            return zeroerr::String(input.data(), max_size);
+        }
+        return mutated;
     }
 
     Domain m_domain;
-    Rng*   m_rng;
+    bool   shrinking = false;
 };
 
 
 template <typename T>
-FuzzTest<T> FuzzFunction(T func, TestContext* context) {
-    return FuzzTest<T>(func, context);
+FuzzTest<typename std::decay<T>::type> FuzzFunction(T&& func, TestContext* context) {
+    return FuzzTest<typename std::decay<T>::type>(std::forward<T>(func), context);
 }
 
 template <typename T>
-std::vector<T> ReadCorpusFromDir(zeroerr::String dir);
+std::vector<T> ReadCorpusFromDir(zeroerr::String dir) {
+    std::vector<T>               result;
+    std::vector<zeroerr::String> files = ListCorpusFiles(dir);
+    for (size_t i = 0; i < files.size(); ++i) {
+        std::ifstream in(files[i].c_str(), std::ios::binary);
+        if (!in) continue;
+        std::string contents((std::istreambuf_iterator<char>(in)),
+                             std::istreambuf_iterator<char>());
+        IRObject    obj = IRObject::FromString(contents);
+        result.push_back(IRObject::ToCorpus<T>(obj));
+    }
+    return result;
+}
+
+template <typename T>
+void WriteCorpusToDir(zeroerr::String dir, const std::vector<T>& values) {
+    for (size_t i = 0; i < values.size(); ++i) {
+        zeroerr::String path = dir;
+        if (!path.empty() && path.back() != '/' && path.back() != '\\') path += "/";
+        path += "corpus-";
+        path += std::to_string(i).c_str();
+        path += ".ir";
+        std::ofstream out(path.c_str(), std::ios::binary);
+        if (!out) continue;
+        IRObject obj = IRObject::FromCorpus(values[i]);
+        out << IRObject::ToString(obj).c_str();
+    }
+}
 
 
 }  // namespace zeroerr
@@ -6199,6 +7054,12 @@ zeroerr::String assertionText(const zeroerr::String& condition, const zeroerr::S
 
 
 #include <cstdio>
+#ifdef __linux__
+#include <cerrno>
+#include <cstring>
+#elif defined(__APPLE__)
+#include <sys/sysctl.h>
+#endif
 
 #ifdef ZEROERR_OS_UNIX
 #include <sys/ioctl.h>
@@ -6211,6 +7072,67 @@ zeroerr::String assertionText(const zeroerr::String& condition, const zeroerr::S
 #endif
 
 namespace zeroerr {
+namespace detail {
+#ifdef __linux__
+namespace {
+class ErrnoGuard {
+public:
+    ErrnoGuard() : m_oldErrno(errno) {}
+    ~ErrnoGuard() { errno = m_oldErrno; }
+
+private:
+    int m_oldErrno;
+};
+}  // namespace
+
+// See the comments in Catch2 for the reasoning behind this implementation:
+// https://github.com/catchorg/Catch2/blob/v2.13.1/include/internal/catch_debugger.cpp#L79-L102
+bool platformDebuggerActive() {
+    ErrnoGuard guard;
+    std::FILE* in = std::fopen("/proc/self/status", "r");
+    if (!in) return false;
+    char line[256];
+    while (std::fgets(line, sizeof(line), in)) {
+        static const unsigned PREFIX_LEN = 11;
+        if (std::strncmp(line, "TracerPid:\t", PREFIX_LEN) == 0) {
+            bool active = line[PREFIX_LEN] != '0';
+            std::fclose(in);
+            return active;
+        }
+    }
+    std::fclose(in);
+    return false;
+}
+#elif defined(__APPLE__)
+
+// The following function is taken directly from the following technical note:
+// https://developer.apple.com/library/archive/qa/qa1361/_index.html
+// Returns true if the current process is being debugged (either
+// running under the debugger or has a debugger attached post facto).
+bool platformDebuggerActive() {
+    int        mib[4];
+    kinfo_proc info;
+    size_t     size;
+    // Initialize the flags so that, if sysctl fails for some bizarre
+    // reason, we get a predictable result.
+    info.kp_proc.p_flag = 0;
+    // Initialize mib, which tells sysctl the info we want, in this case
+    // we're looking for information about a specific process ID.
+    mib[0] = CTL_KERN;
+    mib[1] = KERN_PROC;
+    mib[2] = KERN_PROC_PID;
+    mib[3] = getpid();
+    // Call sysctl.
+    size = sizeof(info);
+    if (sysctl(mib, (sizeof(mib) / sizeof(*mib)), &info, &size, 0, 0) != 0) {
+        std::fputs("\nCall to sysctl failed - unable to determine if debugger is active **\n", stderr);
+        return false;
+    }
+    // We're being debugged if the P_TRACED flag is set.
+    return ((info.kp_proc.p_flag & P_TRACED) != 0);
+}
+#endif
+}  // namespace detail
 
 #ifdef ZEROERR_OS_UNIX
 bool isTerminalOutput(OutputStream stream) {
@@ -6257,10 +7179,22 @@ TerminalSize getTerminalWidth() {
 
 
 #include <cstdio>
+#include <cstring>
+#include <cstdint>
 #include <cstddef>
 #include <ctime>
 #include <iomanip>
 #include <unordered_set>
+#include <map>
+#include <vector>
+#include <algorithm>
+#ifndef ZEROERR_NO_THREAD_SAFE
+#include <atomic>
+#include <condition_variable>
+#include <exception>
+#include <mutex>
+#include <thread>
+#endif
 
 #ifdef _WIN32
 #include <windows.h>
@@ -6275,7 +7209,72 @@ namespace zeroerr {
 
 int _ZEROERR_G_VERBOSE = 0;
 
-thread_local std::vector<IContextScope*> _ZEROERR_G_CONTEXT_SCOPE_VECTOR;
+namespace detail {
+static thread_local std::vector<IContextScope*> contextScopes;
+void pushContextScope(IContextScope* scope) { contextScopes.push_back(scope); }
+void popContextScope() { contextScopes.pop_back(); }
+void printContextScopes() {
+    for (auto* scope : contextScopes) scope->str(getStderrPrinter().os);
+}
+}  // namespace detail
+
+// Field sets are usually small and read many times after construction.
+template <class V>
+struct LogFields<V>::Storage {
+    std::vector<value_type> fields;
+    typename std::vector<value_type>::iterator lower(const String& key) {
+        return std::lower_bound(fields.begin(), fields.end(), key,
+            [](const value_type& field, const String& name) { return field.first < name; });
+    }
+};
+
+template <class V>
+LogFields<V>::LogFields(const LogFields& other)
+    : storage_(other.storage_ ? new Storage(*other.storage_) : nullptr) {}
+
+template <class V>
+LogFields<V>::~LogFields() { delete storage_; }
+
+template <class V>
+std::size_t LogFields<V>::size() const noexcept {
+    return storage_ ? storage_->fields.size() : 0;
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::begin() const noexcept {
+    return storage_ ? storage_->fields.data() : nullptr;
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::end() const noexcept {
+    return empty() ? begin() : begin() + size();
+}
+
+template <class V>
+typename LogFields<V>::const_iterator LogFields<V>::find(const String& key) const {
+    if (!storage_) return end();
+    auto pos = storage_->lower(key);
+    return pos != storage_->fields.end() && pos->first == key ? &*pos : end();
+}
+
+template <class V>
+const V& LogFields<V>::at(const String& key) const {
+    auto pos = find(key);
+    if (pos == end()) throw std::out_of_range("Unknown log field");
+    return pos->second;
+}
+
+template <class V>
+V& LogFields<V>::operator[](const String& key) {
+    if (!storage_) storage_ = new Storage;
+    auto pos = storage_->lower(key);
+    if (pos == storage_->fields.end() || pos->first != key)
+        pos = storage_->fields.emplace(pos, key, V{});
+    return pos->second;
+}
+
+template class LogFields<int>;
+template class LogFields<String>;
 
 static zeroerr::String       DefaultLogCallback(const LogMessage& msg, bool colorful);
 static LogCustomCallback log_custom_callback = DefaultLogCallback;
@@ -6292,23 +7291,60 @@ LogInfo::LogInfo(const char* filename, const char* function, const char* message
       size(size),
       severity(severity),
       names() {
+    const char* literal = message;
+    bool simple = true;
     for (const char* p = message; *p; p++)
         if (*p == '{') {
             const char* q = p + 1;
-            while (*q && *q != '}') q++;
+            while (*q && *q != '}') {
+                if (*q == '{') simple = false;
+                ++q;
+            }
             if (*q == '}') {
                 zeroerr::String N(p + 1, (size_t)(q - p - 1));
                 names[N] = static_cast<int>(names.size());
-                p        = q;
-            }
-        }
+                literals.push_back({literal, static_cast<std::size_t>(p - literal)});
+                literal = q + 1;
+                p = q;
+            } else simple = false;
+        } else if (*p == '}') simple = false;
+    if (simple)
+        literals.push_back({literal, std::strlen(literal)});
+    else
+        literals.clear();
+}
+
+void detail::appendLogIntegers(String& out, const LogInfo& info, const LogInteger* values) {
+    for (std::size_t i = 0; i + 1 < info.literals.size(); ++i) {
+        const auto& span = info.literals[i];
+        out.append(span.data, span.size);
+        char digits[32];
+        char* end = digits + sizeof(digits);
+        char* pos = end;
+        auto value = values[i].magnitude;
+        do {
+            *--pos = static_cast<char>('0' + value % 10);
+            value /= 10;
+        } while (value);
+        if (values[i].negative) *--pos = '-';
+        out.append(pos, static_cast<std::size_t>(end - pos));
+    }
+    out.append(info.literals.back().data, info.literals.back().size);
 }
 
 
 constexpr size_t LogStreamMaxSize = 64 * 1024 - 16;
 
+#ifdef ZEROERR_NO_THREAD_SAFE
+template <class T> using LogAtomic = T;
+#else
+template <class T> using LogAtomic = std::atomic<T>;
+#endif
+
 struct DataBlock {
-    ZEROERR_ATOMIC(size_t) size;
+    // Only the owner mutates a block. Publication and recycling are protected
+    // by the stream or lane lock and the queue handoff, not by this counter.
+    size_t size;
     DataBlock* next = nullptr;
     alignas(std::max_align_t) char data[LogStreamMaxSize];
 
@@ -6317,7 +7353,7 @@ struct DataBlock {
     ~DataBlock() { clear(); }
     void clear() {
         size_t offset = 0;
-        while (offset < ZEROERR_LOAD(size)) {
+        while (offset < size) {
             auto* message = reinterpret_cast<LogMessage*>(data + offset);
             offset += message->info->size;
             message->~LogMessage();
@@ -6329,66 +7365,244 @@ struct DataBlock {
     LogMessage* end() { return (LogMessage*)&data[size]; }
 };
 
-LogStream::LogStream() {
-    first = m_last = new DataBlock();
+// Keep the tail atomic for readers. Producers
+// hold the stream mutex across allocation, placement construction and commit.
+struct LogStream::State {
 #ifndef ZEROERR_NO_THREAD_SAFE
-    mutex = new detail::Mutex();
+    detail::Mutex mutex;
+    detail::Mutex output;
 #endif
+    DataBlock* first = new DataBlock();
+    LogAtomic<DataBlock*> last{first};
+};
+
+#ifndef ZEROERR_NO_THREAD_SAFE
+detail::Mutex& LogStream::stream_mutex() { return state->mutex; }
+#endif
+
+#ifndef ZEROERR_NO_THREAD_SAFE
+// A bounded set of producer buffers. Threads keep only a lane index, never
+// a pointer into a stream that may have been destroyed. Each lane can have
+// one block in flight while producers fill its other block.
+struct LogStream::AsyncWriter {
+    static constexpr unsigned laneCount = 8;
+    struct Lane {
+        std::mutex producer;
+        std::condition_variable recycled;
+        DataBlock blocks[2];
+        DataBlock* active = &blocks[0];
+        DataBlock* spare = &blocks[1];
+        DataBlock* pending = nullptr;
+    };
+
+    Lane lanes[laneCount];
+    Lane* queue[laneCount];
+    unsigned head = 0, queued = 0, outstanding = 0;
+    std::mutex control;
+    std::condition_variable ready, drained;
+    bool stopping = false;
+    std::exception_ptr failure;
+    LogStream& owner;
+    std::thread worker;
+
+    explicit AsyncWriter(LogStream& stream) : owner(stream), worker([this] { run(); }) {}
+
+    ~AsyncWriter() {
+        {
+            std::lock_guard<std::mutex> guard(control);
+            stopping = true;
+        }
+        ready.notify_one();
+        worker.join();
+    }
+
+    // Caller holds lane.producer. Backpressure bounds memory even for slow sinks.
+    void submit(Lane& lane) {
+        if (!lane.active->size) return;
+        std::unique_lock<std::mutex> lock(control);
+        lane.recycled.wait(lock, [&] { return lane.spare != nullptr; });
+        lane.pending = lane.active;
+        lane.active = lane.spare;
+        lane.spare = nullptr;
+        queue[(head + queued) % laneCount] = &lane;
+        ++queued;
+        ++outstanding;
+        // A nonempty queue already has a wakeup or an active consumer.
+        if (queued == 1) ready.notify_one();
+    }
+
+    void drain() {
+        std::unique_lock<std::mutex> guards[laneCount];
+        for (unsigned i = 0; i < laneCount; ++i) {
+            guards[i] = std::unique_lock<std::mutex>(lanes[i].producer);
+            submit(lanes[i]);
+        }
+        std::unique_lock<std::mutex> lock(control);
+        drained.wait(lock, [&] { return outstanding == 0; });
+        if (failure) {
+            auto error = failure;
+            failure = nullptr;
+            std::rethrow_exception(error);
+        }
+    }
+
+    void run() {
+        std::unique_lock<std::mutex> lock(control);
+        for (;;) {
+            ready.wait(lock, [&] { return stopping || queued; });
+            if (!queued) return;
+            Lane& lane = *queue[head];
+            head = (head + 1) % laneCount;
+            --queued;
+            lock.unlock();
+            std::exception_ptr error;
+            try {
+                ZEROERR_LOCK(owner.state->output);
+                owner.logger->flush(lane.pending);
+            } catch (...) {
+                error = std::current_exception();
+            }
+            lane.pending->clear();
+            lock.lock();
+            if (error && !failure) failure = error;
+            lane.spare = lane.pending;
+            lane.pending = nullptr;
+            // At most one producer holds lane.producer while waiting.
+            lane.recycled.notify_one();
+            if (--outstanding == 0) drained.notify_one();
+        }
+    }
+};
+
+void LogStream::writeAsync(LogMessage& message, unsigned size, MoveMessage move) {
+    if (size > LogStreamMaxSize) throw std::runtime_error("LogStream::push: size > LogStreamMaxSize");
+    static std::atomic<unsigned> next{0};
+    static thread_local const unsigned index = next.fetch_add(1, std::memory_order_relaxed) % AsyncWriter::laneCount;
+    auto& lane = async->lanes[index];
+    std::lock_guard<std::mutex> guard(lane.producer);
+    if (lane.active->size + size > LogStreamMaxSize) async->submit(lane);
+    auto* block = lane.active;
+    move(block->data + block->size, message);
+    block->size += size;
+}
+
+void LogStream::configureAsync(LogMode mode, FlushMode flushing) {
+    const bool enable = mode == ASYNC && flushing == FLUSH_WHEN_FULL;
+    if (enable == (async != nullptr)) return;
+    flush();
+    if (enable) {
+        async = new AsyncWriter(*this);
+    } else {
+        delete async;
+        async = nullptr;
+    }
+}
+#endif
+
+void LogStream::setLogMode(LogMode mode) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    configureAsync(mode, flush_mode);
+#endif
+    log_mode = mode;
+}
+
+void LogStream::setFlushMode(FlushMode mode) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    configureAsync(log_mode, mode);
+#endif
+    flush_mode = mode;
+}
+
+LogStream::LogStream() : state(new State) {
     setStderrLogger();
 }
 
 LogStream::~LogStream() {
-    while (first) {
-        DataBlock* next = first->next;
-        logger->flush(first);
-        delete first;
-        first = next;
-    }
-    if (logger) delete logger;
 #ifndef ZEROERR_NO_THREAD_SAFE
-    delete mutex;
+    if (async) {
+        try { async->drain(); } catch (...) { /* Explicit flush reports callback errors. */ }
+        delete async;
+    }
+    delete spare;
 #endif
+    while (state->first) {
+        DataBlock* next = state->first->next;
+        logger->flush(state->first);
+        delete state->first;
+        state->first = next;
+    }
+    delete logger;
+    delete state;
 }
 
 void* LogStream::alloc_block(unsigned size) {
     if (size > LogStreamMaxSize) {
         throw std::runtime_error("LogStream::push: size > LogStreamMaxSize");
     }
-    auto* last = ZEROERR_LOAD(m_last);
-    if (last->size + size > LogStreamMaxSize) {
+    DataBlock* last = state->last;
+    while (last->size + size > LogStreamMaxSize) {
         if (flush_mode == FLUSH_WHEN_FULL) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+            if (state->first == last) {
+                // Acquire in publication order. Release output before reacquiring
+                // the producer lock, since the next rotation may already be waiting.
+                std::unique_lock<detail::Mutex> writer(state->output);
+                state->first = state->last = spare ? spare : new DataBlock();
+                spare = last;
+                state->mutex.unlock();
+                try {
+                    logger->flush(last);
+                } catch (...) {
+                    last->clear();
+                    writer.unlock();
+                    state->mutex.lock();
+                    throw;
+                }
+                last->clear();
+                writer.unlock();
+                state->mutex.lock();
+                last = state->last.load();
+                continue;
+            }
+#endif
             logger->flush(last);
             last->clear();
         } else {
             last->next = new DataBlock();
-            last       = last->next;
-            m_last     = last;
+            last = last->next;
+            state->last = last;
         }
     }
     void* p = last->data + last->size;
     return p;
 }
 
-void LogStream::commit_block(DataBlock* block, unsigned size) {
+void LogStream::commit_block(unsigned size) {
+    DataBlock* block = state->last;
     block->size += size;
 }
 
 LogIterator LogStream::current(zeroerr::String message, zeroerr::String function_name, int line) {
     LogIterator iter(*this, message, function_name, line);
-    DataBlock*  last = ZEROERR_LOAD(m_last);
+    DataBlock* last = state->last;
     iter.p           = last;
-    iter.q           = reinterpret_cast<LogMessage*>(&(last->data[ZEROERR_LOAD(last->size)]));
+    iter.q           = reinterpret_cast<LogMessage*>(&(last->data[last->size]));
     return iter;
 }
 
 void LogStream::flush() {
-    ZEROERR_LOCK(*mutex);
+    ZEROERR_LOCK(stream_mutex());
     flush_unlocked();
 }
 
 void LogStream::flush_unlocked() {
-    DataBlock* last = ZEROERR_LOAD(m_last);
-    for (DataBlock* p = first; p != last;) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+    std::unique_lock<detail::Mutex> writer(state->output, std::defer_lock);
+    if (flush_mode == FLUSH_WHEN_FULL) writer.lock();
+#endif
+    DataBlock* last = state->last;
+    for (DataBlock* p = state->first; p != last;) {
         DataBlock* next = p->next;
         logger->flush(p);
         delete p;
@@ -6396,7 +7610,7 @@ void LogStream::flush_unlocked() {
     }
     logger->flush(last);
     last->clear();
-    first      = last;
+    state->first = last;
 }
 
 static LogMessage* moveBytes(LogMessage* p, unsigned size) {
@@ -6406,7 +7620,7 @@ static LogMessage* moveBytes(LogMessage* p, unsigned size) {
 }
 
 void* LogStream::getRawLog(zeroerr::String func, unsigned line, zeroerr::String name) {
-    for (DataBlock* p = first; p; p = p->next)
+    for (DataBlock* p = state->first; p; p = p->next)
         for (auto q = p->begin(); q < p->end(); q = moveBytes(q, q->info->size))
             if (line == q->info->line && func == q->info->function) return q->getRawLog(name);
     return nullptr;
@@ -6417,7 +7631,7 @@ static bool startWith(const zeroerr::String& str, const zeroerr::String& prefix)
 }
 
 void* LogStream::getRawLog(zeroerr::String func, zeroerr::String msg, zeroerr::String name) {
-    for (DataBlock* p = first; p; p = p->next)
+    for (DataBlock* p = state->first; p; p = p->next)
         for (auto q = p->begin(); q < p->end(); q = moveBytes(q, q->info->size))
             if (startWith(q->info->message, msg) && func == q->info->function)
                 return q->getRawLog(name);
@@ -6426,8 +7640,8 @@ void* LogStream::getRawLog(zeroerr::String func, zeroerr::String msg, zeroerr::S
 
 LogIterator::LogIterator(LogStream& stream, zeroerr::String message, zeroerr::String function_name,
                          int line)
-    : p(stream.first),
-      q(stream.first->begin()),
+    : p(stream.state->first),
+      q(stream.state->first->begin()),
       function_name_filter(function_name),
       message_filter(message),
       line_filter(line) {
@@ -6435,7 +7649,7 @@ LogIterator::LogIterator(LogStream& stream, zeroerr::String message, zeroerr::St
 }
 
 void LogIterator::check_at_safe_pos() {
-    if (static_cast<size_t>((char*)q - p->data) >= ZEROERR_LOAD(p->size)) {
+    if (static_cast<size_t>((char*)q - p->data) >= p->size) {
         p = p->next;
         q = reinterpret_cast<LogMessage*>(p->data);
     }
@@ -6490,17 +7704,36 @@ static std::tm logLocalTime(std::time_t time) {
     return result;
 }
 
+static void writeLogPrefix(std::ostream& ss, const LogMessage& msg, bool colorful);
+
 class FileLogger : public Logger {
 public:
-    FileLogger(zeroerr::String name) { file = openLogFile(name); }
+    explicit FileLogger(const String& name, bool bodyOnly = false)
+        : file(openLogFile(name)), messageOnly(bodyOnly) {}
     ~FileLogger() {
         if (file) fclose(file);
     }
     void flush(DataBlock* msg) override {
         if (file) {
-            zeroerr::String batch;
+            batch.clear();
             for (auto p = msg->begin(); p < msg->end(); p = moveBytes(p, p->info->size)) {
-                batch += log_custom_callback(*p, false);
+                if (!messageOnly && log_custom_callback != DefaultLogCallback) {
+                    batch += log_custom_callback(*p, false);
+                    continue;
+                }
+                if (!messageOnly) {
+                    const auto second = p->time.nanoseconds / 1000000000;
+                    if (prefixSite != p->info || prefixSecond != second) {
+                        std::ostringstream ss;
+                        writeLogPrefix(ss, *p, false);
+                        prefix = ss.str();
+                        prefixSite = p->info;
+                        prefixSecond = second;
+                    }
+                    batch += prefix;
+                }
+                p->appendTo(batch);
+                batch += '\n';
             }
             fwrite(batch.c_str(), batch.size(), 1, file);
             fflush(file);
@@ -6509,6 +7742,11 @@ public:
 
 protected:
     FILE* file;
+    const bool messageOnly;
+    String batch;
+    String prefix;
+    const LogInfo* prefixSite = nullptr;
+    std::int64_t prefixSecond = 0;
 };
 
 
@@ -6653,6 +7891,9 @@ LogStream& LogStream::getDefault() {
 }
 
 void LogStream::setFileLogger(zeroerr::String name, DirMode mode1, DirMode mode2, DirMode mode3) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+#endif
     if (logger) delete logger;
 
     if (mode1 == 0 || mode2 == 0 || mode3 == 0)
@@ -6664,12 +7905,27 @@ void LogStream::setFileLogger(zeroerr::String name, DirMode mode1, DirMode mode2
     }
 }
 
+void LogStream::setMessageOnlyFileLogger(const String& name) {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+#endif
+    auto* replacement = new FileLogger(name, true);
+    delete logger;
+    logger = replacement;
+}
+
 void LogStream::setStdoutLogger() {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+#endif
     if (logger) delete logger;
     logger = new OStreamLogger(std::cout);
 }
 
 void LogStream::setStderrLogger() {
+#ifndef ZEROERR_NO_THREAD_SAFE
+    if (async) async->drain();
+#endif
     if (logger) delete logger;
     logger = new OStreamLogger(std::cerr);
 }
@@ -6713,8 +7969,7 @@ void resumeLog() {
 }
 
 #define zeroerr_color(x) (colorful ? x : "")
-static zeroerr::String DefaultLogCallback(const LogMessage& msg, bool colorful) {
-    std::stringstream ss;
+static void writeLogPrefix(std::ostream& ss, const LogMessage& msg, bool colorful) {
     std::time_t       t  = static_cast<std::time_t>(msg.time.nanoseconds / 1000000000);
     std::tm           tm = logLocalTime(t);
 
@@ -6736,8 +7991,12 @@ static zeroerr::String DefaultLogCallback(const LogMessage& msg, bool colorful) 
     if (q != zeroerr::String::npos) fileName = fileName.substr(q + 1);
 
     ss << " " << fileName << ":" << msg.info->line;
-    ss << zeroerr_color(Dim) << ']' << zeroerr_color(Reset) << "  " << msg.str();
-    ss << std::endl;
+    ss << zeroerr_color(Dim) << ']' << zeroerr_color(Reset) << "  ";
+}
+static zeroerr::String DefaultLogCallback(const LogMessage& msg, bool colorful) {
+    std::ostringstream ss;
+    writeLogPrefix(ss, msg, colorful);
+    ss << msg.str() << std::endl;
     return ss.str();
 }
 #undef zeroerr_color
@@ -6751,6 +8010,8 @@ LogMessage::LogMessage() {
 }
 }
 
+#include <functional>
+#include <map>
 #include <fstream>
 #include <chrono>
 #include <iostream>
@@ -6773,6 +8034,23 @@ LogMessage::LogMessage() {
 #include <set>
 #include <string>
 #include <vector>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <errno.h>
+#include <signal.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 #ifdef ZEROERR_ENABLE_COVERAGE
 #include <cstdint>
@@ -6811,6 +8089,8 @@ int __llvm_profile_write_buffer(char* buffer);
 #endif
 
 namespace zeroerr {
+
+[[noreturn]] void detail::emptyTestCallback() { throw std::bad_function_call(); }
 
 #ifdef ZEROERR_ENABLE_COVERAGE
 namespace {
@@ -7022,10 +8302,10 @@ static inline zeroerr::String getFileName(zeroerr::String file) {
 }
 
 SubCase::SubCase(zeroerr::String name, zeroerr::String file, unsigned line, TestContext* context,
-                 std::vector<Decorator*> decorators)
-    : TestCase(name, file, line, decorators), context(context) {}
+                 TestList<Decorator*> decorators)
+    : TestCase(name, file, line, std::move(decorators)), context(context) {}
 
-void SubCase::operator<<(std::function<void(TestContext*)> op) {
+void SubCase::operator<<(TestCallback<TestContext*> op) {
     func = op;
     std::stringbuf new_buf;
     context->reporter.subCaseStart(*this, new_buf);
@@ -7216,6 +8496,14 @@ UnitTest& UnitTest::parseArgs(int argc, const char** argv) {
             add_regex(filters->file, arg.substr(5), "--file=");
             return true;
         }
+        if (arg == "zeroerr-timeout-worker") {
+            this->timeout_worker = true;
+            return true;
+        }
+        if (arg.find("zeroerr-death-index=") == 0) {
+            this->death_index = std::atoi(arg.substr(20).c_str());
+            return true;
+        }
         std::cerr << "Unknown option: --" << arg << std::endl;
         this->invalid_args = true;
         return false;
@@ -7282,6 +8570,180 @@ static bool runOnFinish(const TestCase& tc, TestContext& ctx) {
     return contain_changes;
 }
 
+static float testTimeoutSeconds(const TestCase& tc) {
+    float limit = 0.f;
+    for (auto* decorator : tc.decorators) {
+        if (decorator && decorator->limitSeconds() > limit) limit = decorator->limitSeconds();
+    }
+    return limit;
+}
+
+static std::string regexEscapeExact(const std::string& text) {
+    std::string escaped = "^";
+    for (char c : text) {
+        if (std::strchr(".^$*+?()[]{}|\\", c)) escaped.push_back('\\');
+        escaped.push_back(c);
+    }
+    escaped.push_back('$');
+    return escaped;
+}
+
+struct IsolatedResult {
+    int         exit_code = 1;
+    bool        timed_out = false;
+    std::string output;
+};
+
+#ifdef _WIN32
+static std::string quoteWindowsArg(const std::string& arg) {
+    std::string quoted = "\"";
+    size_t      slashes = 0;
+    for (char c : arg) {
+        if (c == '\\') {
+            ++slashes;
+            continue;
+        }
+        quoted.append(c == '"' ? slashes * 2 + 1 : slashes, '\\');
+        quoted += c;
+        slashes = 0;
+    }
+    quoted.append(slashes * 2, '\\');
+    return quoted + '"';
+}
+#endif
+
+static IsolatedResult spawnSelf(const std::vector<std::string>& args, float timeout_seconds,
+                                bool capture_stderr) {
+    IsolatedResult result;
+    if (args.empty()) return result;
+#ifdef _WIN32
+    SECURITY_ATTRIBUTES inherit{};
+    inherit.nLength        = sizeof(inherit);
+    inherit.bInheritHandle = TRUE;
+    HANDLE read_pipe = nullptr, write_pipe = nullptr;
+    if (capture_stderr) {
+        if (!CreatePipe(&read_pipe, &write_pipe, &inherit, 0)) return result;
+        SetHandleInformation(read_pipe, HANDLE_FLAG_INHERIT, 0);
+    }
+    std::string command;
+    for (size_t i = 0; i < args.size(); ++i) {
+        if (i) command.push_back(' ');
+        command += quoteWindowsArg(args[i]);
+    }
+    STARTUPINFOA        startup{};
+    PROCESS_INFORMATION process{};
+    startup.cb         = sizeof(startup);
+    startup.dwFlags    = STARTF_USESTDHANDLES;
+    startup.hStdInput  = GetStdHandle(STD_INPUT_HANDLE);
+    startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+    startup.hStdError  = capture_stderr ? write_pipe : GetStdHandle(STD_ERROR_HANDLE);
+    std::vector<char> mutable_command(command.begin(), command.end());
+    mutable_command.push_back('\0');
+    if (!CreateProcessA(nullptr, mutable_command.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr,
+                        &startup, &process)) {
+        if (read_pipe) CloseHandle(read_pipe);
+        if (write_pipe) CloseHandle(write_pipe);
+        return result;
+    }
+    if (write_pipe) CloseHandle(write_pipe);
+    const DWORD wait_ms =
+        timeout_seconds > 0.f ? static_cast<DWORD>(timeout_seconds * 1000.f) : INFINITE;
+    const DWORD started = GetTickCount();
+    while (true) {
+        if (capture_stderr && read_pipe) {
+            DWORD available = 0;
+            while (PeekNamedPipe(read_pipe, nullptr, 0, nullptr, &available, nullptr) && available > 0) {
+                char  buffer[512];
+                DWORD got = 0;
+                const DWORD chunk = available < sizeof(buffer) ? available : sizeof(buffer);
+                if (!ReadFile(read_pipe, buffer, chunk, &got, nullptr) || got == 0) break;
+                result.output.append(buffer, buffer + got);
+            }
+        }
+        const DWORD slice = 20;
+        const DWORD waited = WaitForSingleObject(process.hProcess, slice);
+        if (waited == WAIT_OBJECT_0) break;
+        if (timeout_seconds > 0.f && GetTickCount() - started > wait_ms) {
+            result.timed_out = true;
+            TerminateProcess(process.hProcess, 1);
+            WaitForSingleObject(process.hProcess, INFINITE);
+            break;
+        }
+    }
+    DWORD code = 1;
+    GetExitCodeProcess(process.hProcess, &code);
+    result.exit_code = static_cast<int>(code);
+    if (capture_stderr && read_pipe) {
+        char  buffer[512];
+        DWORD got = 0;
+        while (ReadFile(read_pipe, buffer, sizeof(buffer), &got, nullptr) && got > 0)
+            result.output.append(buffer, buffer + got);
+        CloseHandle(read_pipe);
+    }
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    return result;
+#else
+    int pipefd[2] = {-1, -1};
+    if (capture_stderr && pipe(pipefd) != 0) return result;
+    const pid_t pid = fork();
+    if (pid == 0) {
+        if (capture_stderr) {
+            close(pipefd[0]);
+            dup2(pipefd[1], STDERR_FILENO);
+            close(pipefd[1]);
+        }
+        std::vector<char*> argv;
+        for (const auto& arg : args) argv.push_back(const_cast<char*>(arg.c_str()));
+        argv.push_back(nullptr);
+        execvp(argv[0], argv.data());
+        _exit(127);
+    }
+    if (pid < 0) {
+        if (capture_stderr) {
+            close(pipefd[0]);
+            close(pipefd[1]);
+        }
+        return result;
+    }
+    if (capture_stderr) close(pipefd[1]);
+    const auto started = std::chrono::steady_clock::now();
+    int        status  = 0;
+    while (true) {
+        const pid_t waited = waitpid(pid, &status, WNOHANG);
+        if (waited == pid) break;
+        if (waited < 0 && errno != EINTR) break;
+        if (timeout_seconds > 0.f) {
+            const double elapsed =
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+            if (elapsed > timeout_seconds) {
+                kill(pid, SIGKILL);
+                waitpid(pid, &status, 0);
+                result.timed_out = true;
+                break;
+            }
+        }
+        if (capture_stderr) {
+            char buffer[512];
+            const ssize_t got = read(pipefd[0], buffer, sizeof(buffer));
+            if (got > 0) result.output.append(buffer, buffer + got);
+        } else {
+            usleep(10000);
+        }
+    }
+    if (capture_stderr) {
+        char buffer[512];
+        ssize_t got = 0;
+        while ((got = read(pipefd[0], buffer, sizeof(buffer))) > 0)
+            result.output.append(buffer, buffer + got);
+        close(pipefd[0]);
+    }
+    if (WIFEXITED(status)) result.exit_code = WEXITSTATUS(status);
+    else if (WIFSIGNALED(status)) result.exit_code = 128 + WTERMSIG(status);
+    return result;
+#endif
+}
+
 int UnitTest::run() {
     if (show_help) {
         printUsage();
@@ -7290,6 +8752,8 @@ int UnitTest::run() {
     if (invalid_args) {
         return 1;
     }
+
+    detail::setDeathTestState(binary.c_str(), death_index);
 
     unsigned types = TestType::test_case;
     if (run_bench) types |= TestType::bench;
@@ -7350,32 +8814,71 @@ int UnitTest::run() {
             continue;
         }
         reporter->testCaseStart(tc, new_buf);
+        detail::setActiveTestName(tc.name.c_str());
+        bool isolate_timeout = false;
         if (!list_test_cases) {
-            std::streambuf* orig_buf = std::cerr.rdbuf();
-            std::cerr.rdbuf(&new_buf);
-            std::cerr << std::endl;
+            const float timeout_limit = testTimeoutSeconds(tc);
+            isolate_timeout =
+                timeout_limit > 0.f && !timeout_worker && death_index < 0
 #ifdef ZEROERR_ENABLE_COVERAGE
-            coverage->begin();
+                && coverage_output.empty() && !run_coverage
 #endif
+                ;
             auto start = std::chrono::high_resolution_clock::now();
-            try {
-                tc.func(&context);  // run the test case
-            } catch (const AssertionData&) {
-                // Context-free helper assertions must not disappear at the catch.
-                if (context.failed_as == 0) context.failed_as = 1;
-            } catch (const FuzzFinishedException&) {
-            } catch (const std::exception& e) {
-                std::cerr << e.what() << std::endl;
-                if (context.failed_as == 0) {
+            if (isolate_timeout) {
+                // The child also enforces the test timeout. The parent waits a
+                // little longer so process startup is not counted as test time.
+                IsolatedResult isolated = spawnSelf(
+                    {binary.c_str(), std::string("--testcase=") + regexEscapeExact(tc.name.c_str()),
+                     "--zeroerr-timeout-worker", "--quiet", "--no-color"},
+                    timeout_limit + 2.0f, true);
+                auto end = std::chrono::high_resolution_clock::now();
+                context.duration.seconds = std::chrono::duration<double>(end - start).count();
+                if (!isolated.output.empty()) new_buf.sputn(isolated.output.data(),
+                                                            static_cast<std::streamsize>(isolated.output.size()));
+                if (isolated.timed_out) {
+                    std::ostream err(&new_buf);
+                    err << "Timeout: exceeded " << timeout_limit << "s\n";
                     context.failed_as = 1;
+                } else if (isolated.exit_code != 0) {
+                    context.failed_as = 1;
+                } else {
+                    context.passed_as = 1;
                 }
+            } else {
+                std::streambuf* orig_buf = std::cerr.rdbuf();
+                std::cerr.rdbuf(&new_buf);
+                std::cerr << std::endl;
+#ifdef ZEROERR_ENABLE_COVERAGE
+                coverage->begin();
+#endif
+                try {
+                    tc.func(&context);  // run the test case
+                } catch (const AssertionData&) {
+                    // Context-free helper assertions must not disappear at the catch.
+                    if (context.failed_as == 0) context.failed_as = 1;
+                } catch (const FuzzFinishedException&) {
+                } catch (const std::exception& e) {
+                    std::cerr << e.what() << std::endl;
+                    if (context.failed_as == 0) {
+                        context.failed_as = 1;
+                    }
+                }
+                auto end         = std::chrono::high_resolution_clock::now();
+                context.duration.seconds = std::chrono::duration<double>(end - start).count();
+                std::cerr.rdbuf(orig_buf);
             }
-            auto end         = std::chrono::high_resolution_clock::now();
-            context.duration.seconds = std::chrono::duration<double>(end - start).count();
-            std::cerr.rdbuf(orig_buf);
         }
-        // Decorators may rewrite pass/fail before results are accumulated.
-        runOnFinish(tc, context);
+        // Isolated workers already enforce the test timeout. Parent wall time
+        // includes process startup and must not fail a child that passed.
+        const float finished_timeout = testTimeoutSeconds(tc);
+        if (!isolate_timeout && finished_timeout > 0.f &&
+            context.duration.seconds > finished_timeout && context.failed_as == 0) {
+            context.failed_as = 1;
+        }
+        // Timeout workers report the raw result. The parent applies should_fail
+        // and may_fail so those decorators are not inverted twice.
+        if (!timeout_worker) runOnFinish(tc, context);
         int type = sum.add(context);
 #ifdef ZEROERR_ENABLE_COVERAGE
         if (!list_test_cases) {
@@ -7402,11 +8905,7 @@ int UnitTest::run() {
     }
     if (coverage_failed) return 2;
 #endif
-#ifdef ZEROERR_CHECK_AS_ERROR
-    return (sum.failed > 0 || sum.failed_as > 0 || sum.warning_as > 0) ? 1 : 0;
-#else
     return (sum.failed > 0 || sum.failed_as > 0) ? 1 : 0;
-#endif
 }
 
 // sorted by file names and line numbers
@@ -7944,12 +9443,15 @@ public:
     TimeoutDecorator(float timeout) : timeout(timeout) {}
 
     bool onFinish(const TestCase&, TestContext& ctx) override {
-        if (ctx.duration > std::chrono::duration<double>(timeout)) {
-            std::cerr << FgRed <<  "Timeout: " << Reset << ctx.duration.count() << "s > " << timeout << "s" << std::endl;
+        if (timeout > 0.f && ctx.duration.seconds > timeout) {
+            std::cerr << FgRed << "Timeout: " << Reset << ctx.duration.count() << "s > " << timeout
+                      << "s" << std::endl;
             return true;
         }
         return false;
     }
+
+    float limitSeconds() const override { return timeout; }
 };
 
 Decorator* timeout(float timeout) {
@@ -8011,6 +9513,138 @@ Decorator* should_fail(bool isShouldFail) {
 
 }  // namespace zeroerr
 
+namespace zeroerr {
+namespace detail {
+namespace {
+std::string g_death_binary;
+std::string g_active_test;
+int         g_death_index = -1;
+int         g_death_seen  = 0;
+
+bool deathMatched(const std::string& output, const char* regex, std::string& diagnostic) {
+    if (regex == nullptr || regex[0] == '\0') return true;
+    try {
+        if (std::regex_search(output, std::regex(regex))) return true;
+        diagnostic = std::string("stderr did not match regex: ") + regex;
+        return false;
+    } catch (const std::regex_error& e) {
+        diagnostic = std::string("invalid death-test regex: ") + e.what();
+        return false;
+    }
+}
+
+bool childDied(int exit_code, bool signaled) {
+#ifdef _WIN32
+    (void)signaled;
+    // 42 means the statement returned without dying.
+    return exit_code != 0 && exit_code != 42;
+#else
+    return signaled || exit_code != 0;
+#endif
+}
+}  // namespace
+
+void setDeathTestState(const char* binary, int death_index) {
+    g_death_binary = binary ? binary : "";
+    g_death_index  = death_index;
+    g_death_seen   = 0;
+}
+
+void setActiveTestName(const char* name) {
+    g_active_test = name ? name : "";
+    // Death-test indexes are counted inside one test case. The Windows child
+    // reruns only that case, so the parent must restart the count as well.
+    g_death_seen  = 0;
+}
+
+bool runDeathTest(const TestCallback<>& statement, const char* message_regex,
+                  zeroerr::String& diagnostic) {
+#ifdef _WIN32
+    if (g_death_index >= 0) {
+        const int current = g_death_seen++;
+        if (current != g_death_index) return true;
+        _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+        try {
+            statement();
+        } catch (...) {
+        }
+        std::_Exit(42);
+    }
+    if (g_death_binary.empty() || g_active_test.empty()) {
+        diagnostic = "death test requires a running test binary";
+        return false;
+    }
+    const int index = g_death_seen++;
+    IsolatedResult isolated = spawnSelf(
+        {g_death_binary, std::string("--testcase=") + regexEscapeExact(g_active_test),
+         std::string("--zeroerr-death-index=") + std::to_string(index), "--zeroerr-timeout-worker",
+         "--quiet", "--no-color"},
+        10.f, true);
+    std::string message;
+    if (isolated.timed_out) {
+        diagnostic = "death test timed out";
+        return false;
+    }
+    const bool died = childDied(isolated.exit_code, false);
+    if (!died) {
+        diagnostic = isolated.exit_code == 42 ? "statement returned without dying"
+                                              : "statement exited successfully";
+        return false;
+    }
+    if (!deathMatched(isolated.output, message_regex, message)) {
+        diagnostic = message.c_str();
+        return false;
+    }
+    return true;
+#else
+    int pipefd[2];
+    if (pipe(pipefd) != 0) {
+        diagnostic = "could not create death-test pipe";
+        return false;
+    }
+    std::fflush(nullptr);
+    const pid_t pid = fork();
+    if (pid == 0) {
+        close(pipefd[0]);
+        dup2(pipefd[1], STDERR_FILENO);
+        close(pipefd[1]);
+        try {
+            statement();
+        } catch (...) {
+        }
+        _exit(0);
+    }
+    close(pipefd[1]);
+    if (pid < 0) {
+        close(pipefd[0]);
+        diagnostic = "could not fork death test";
+        return false;
+    }
+    std::string output;
+    char        buffer[512];
+    ssize_t     got = 0;
+    while ((got = read(pipefd[0], buffer, sizeof(buffer))) > 0) output.append(buffer, buffer + got);
+    close(pipefd[0]);
+    int   status = 0;
+    pid_t waited;
+    do { waited = waitpid(pid, &status, 0); } while (waited < 0 && errno == EINTR);
+    const bool signaled = WIFSIGNALED(status);
+    const int  code     = WIFEXITED(status) ? WEXITSTATUS(status) : 1;
+    std::string message;
+    if (!childDied(code, signaled)) {
+        diagnostic = "statement returned without dying";
+        return false;
+    }
+    if (!deathMatched(output, message_regex, message)) {
+        diagnostic = message.c_str();
+        return false;
+    }
+    return true;
+#endif
+}
+}  // namespace detail
+}  // namespace zeroerr
+
 
 #ifndef ZEROERR_NO_MAIN
 int main(int argc, const char** argv) {
@@ -8018,7 +9652,7 @@ int main(int argc, const char** argv) {
 }
 #endif
 
-#ifdef ZEROERR_ENABLE_FUZZTEST
+#if defined(ZEROERR_ENABLE_FUZZTEST) || defined(ZEROERR_ENABLE_BENCHMARK)
 
 
 #include <random>
@@ -8082,12 +9716,23 @@ uint64_t Rng::rotl(uint64_t x, unsigned k) noexcept { return (x << k) | (x >> (6
 
 }  // namespace zeroerr
 
-#include <string>
+#endif
+#ifdef ZEROERR_ENABLE_FUZZTEST
 
 
 
 
 #include <cstring>
+#include <string>
+#include <vector>
+
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <dirent.h>
+#include <sys/stat.h>
+#endif
+
 #ifdef ZEROERR_ENABLE_FUZZING
 extern "C" int LLVMFuzzerRunDriver(int* argc, char*** argv,
                                    int (*user_callback)(const uint8_t* data, size_t size));
@@ -8097,10 +9742,52 @@ extern "C" size_t LLVMFuzzerCustomMutator(uint8_t* data, size_t size, size_t max
 #endif
 
 namespace zeroerr {
+#ifdef ZEROERR_ENABLE_FUZZING
 static IFuzzTest* current_fuzz_test = nullptr;
+#endif
+
+std::vector<zeroerr::String> ListCorpusFiles(const zeroerr::String& dir) {
+    std::vector<zeroerr::String> files;
+#if defined(_WIN32)
+    zeroerr::String pattern = dir;
+    if (!pattern.empty() && pattern.back() != '\\' && pattern.back() != '/') pattern += "\\*";
+    else
+        pattern += "*";
+    WIN32_FIND_DATAA data;
+    HANDLE           handle = FindFirstFileA(pattern.c_str(), &data);
+    if (handle == INVALID_HANDLE_VALUE) return files;
+    do {
+        if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        zeroerr::String path = dir;
+        if (!path.empty() && path.back() != '\\' && path.back() != '/') path += "\\";
+        path += data.cFileName;
+        files.push_back(path);
+    } while (FindNextFileA(handle, &data));
+    FindClose(handle);
+#else
+    DIR* directory = opendir(dir.c_str());
+    if (!directory) return files;
+    while (dirent* entry = readdir(directory)) {
+        if (entry->d_name[0] == '.' &&
+            (entry->d_name[1] == 0 || (entry->d_name[1] == '.' && entry->d_name[2] == 0)))
+            continue;
+        zeroerr::String path = dir;
+        if (!path.empty() && path.back() != '/') path += "/";
+        path += entry->d_name;
+        struct stat info;
+        if (stat(path.c_str(), &info) != 0 || !S_ISREG(info.st_mode)) continue;
+        files.push_back(path);
+    }
+    closedir(directory);
+#endif
+    return files;
+}
+
 }  // namespace zeroerr
 
+#ifdef ZEROERR_ENABLE_FUZZING
 size_t LLVMFuzzerCustomMutator(uint8_t* data, size_t size, size_t max_size, unsigned int seed) {
+    if (zeroerr::current_fuzz_test == nullptr) return size;
     const zeroerr::String mutated_data =
         zeroerr::current_fuzz_test->MutateData(data, size, max_size, seed);
     if (mutated_data.size() > max_size) {
@@ -8111,53 +9798,90 @@ size_t LLVMFuzzerCustomMutator(uint8_t* data, size_t size, size_t max_size, unsi
     memcpy(data, mutated_data.data(), mutated_data.size());
     return mutated_data.size();
 }
+#endif
 
 namespace zeroerr {
 
+zeroerr::String& LastFuzzFailureCorpusStorage() {
+    static zeroerr::String corpus;
+    return corpus;
+}
+
 void RunFuzzTest(IFuzzTest& fuzz_test, int seed, int runs, int max_len, int timeout,
-                 int len_control) {
+                 int len_control, const char* corpus_dir) {
 #ifdef ZEROERR_ENABLE_FUZZING
-    current_fuzz_test  = &fuzz_test;
-    int         argc   = 6;
-    zeroerr::String argv[] = {
+    current_fuzz_test = &fuzz_test;
+    int             argc = corpus_dir && corpus_dir[0] ? 7 : 6;
+    zeroerr::String argv_storage[7] = {
         "fuzztest",
         "-max_len=" + std::to_string(max_len),
         "-timeout=" + std::to_string(timeout),
         "-runs=" + std::to_string(runs),
         "-seed=" + std::to_string(seed),
         "-len_control=" + std::to_string(len_control),
+        corpus_dir ? corpus_dir : "",
     };
-    char** argv_c = new char*[argc];
+    std::vector<char*> argv_c(static_cast<size_t>(argc));
     for (int i = 0; i < argc; i++) {
-        argv_c[i] = (char*)argv[i].c_str();
+        argv_c[static_cast<size_t>(i)] = const_cast<char*>(argv_storage[i].c_str());
     }
+    char** argv_ptr = argv_c.data();
     LOG("Running fuzz test");
 
-    LLVMFuzzerRunDriver(&argc, &argv_c, [](const uint8_t* data, size_t size) -> int {
-        LOG("Running RunOneTime");
-        if (current_fuzz_test->should_stop()) {
-            throw FuzzFinishedException();
-        }
-        current_fuzz_test->RunOneTime(data, size);
-        return 0;
-    });
+    try {
+        LLVMFuzzerRunDriver(&argc, &argv_ptr,
+                            [](const uint8_t* data, size_t size) -> int {
+                                LOG("Running RunOneTime");
+                                if (current_fuzz_test->should_stop()) {
+                                    throw FuzzFinishedException();
+                                }
+                                current_fuzz_test->RunOneTime(data, size);
+                                return 0;
+                            });
+    } catch (const FuzzFinishedException&) {
+    }
 
     current_fuzz_test = nullptr;
 #else
-    (void) fuzz_test;
-    (void) seed;
-    (void) runs;
-    (void) max_len;
-    (void) timeout;
-    (void) len_control;
+    (void)seed;
+    (void)max_len;
+    (void)timeout;
+    (void)len_control;
+    (void)corpus_dir;
+    // Built-in driver used when libFuzzer is not linked. The domain runner in
+    // FuzzTestWithDomain::Run already covers this path; keep a deterministic
+    // fallback for direct RunFuzzTest callers.
+    Rng rng(static_cast<uint64_t>(seed));
+    while (runs-- > 0 && !fuzz_test.should_stop()) {
+        uint8_t data[8];
+        for (int i = 0; i < 8; ++i) data[i] = static_cast<uint8_t>(rng());
+        fuzz_test.RunOneTime(data, sizeof(data));
+    }
 #endif
 }
 
 }  // namespace zeroerr
 
 
+
+#include <cstring>
 #include <sstream>
 namespace zeroerr {
+
+void IRObject::setString(const char* data, std::size_t size) {
+    IRObject next;
+    // Keep the terminator inside ss; adjacent padding is not part of the array.
+    if (size >= sizeof(next.ss)) {
+        next.s = alloc_str(size);
+        std::memcpy(next.s, data, size);
+        next.type = Type::String;
+    } else {
+        std::memcpy(next.ss, data, size);
+        next.ss[size] = 0;
+        next.type = Type::ShortString;
+    }
+    *this = std::move(next);
+}
 
 void IRObject::Reset() noexcept {
     if (type == Type::String) delete[] s;
@@ -8364,14 +10088,107 @@ IRObject IRObject::FromString(zeroerr::String str) {
     return from_string(ss, token);
 }
 
-std::vector<uint8_t> IRObject::ToBinary(IRObject /*obj*/) {
+static void append_u32(std::vector<uint8_t>& bin, uint32_t value) {
+    bin.push_back(static_cast<uint8_t>(value));
+    bin.push_back(static_cast<uint8_t>(value >> 8));
+    bin.push_back(static_cast<uint8_t>(value >> 16));
+    bin.push_back(static_cast<uint8_t>(value >> 24));
+}
+
+static uint32_t read_u32(const std::vector<uint8_t>& bin, size_t& offset) {
+    if (offset + 4 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+    uint32_t value = static_cast<uint32_t>(bin[offset]) |
+                     (static_cast<uint32_t>(bin[offset + 1]) << 8) |
+                     (static_cast<uint32_t>(bin[offset + 2]) << 16) |
+                     (static_cast<uint32_t>(bin[offset + 3]) << 24);
+    offset += 4;
+    return value;
+}
+
+static void write_binary(const IRObject& obj, std::vector<uint8_t>& bin) {
+    bin.push_back(obj.type);
+    switch (obj.type) {
+        case IRObject::Type::Int: {
+            uint64_t bits = static_cast<uint64_t>(obj.i);
+            for (int i = 0; i < 8; ++i) bin.push_back(static_cast<uint8_t>(bits >> (8 * i)));
+            break;
+        }
+        case IRObject::Type::Float: {
+            uint64_t bits = 0;
+            std::memcpy(&bits, &obj.f, sizeof(bits));
+            for (int i = 0; i < 8; ++i) bin.push_back(static_cast<uint8_t>(bits >> (8 * i)));
+            break;
+        }
+        case IRObject::Type::String: {
+            uint32_t size = static_cast<uint32_t>(std::strlen(obj.s));
+            append_u32(bin, size);
+            bin.insert(bin.end(), obj.s, obj.s + size);
+            break;
+        }
+        case IRObject::Type::ShortString: {
+            uint32_t size = static_cast<uint32_t>(std::strlen(obj.ss));
+            append_u32(bin, size);
+            bin.insert(bin.end(), obj.ss, obj.ss + size);
+            break;
+        }
+        case IRObject::Type::Object: {
+            auto children = obj.GetChildren();
+            append_u32(bin, static_cast<uint32_t>(children.size));
+            for (int64_t i = 0; i < children.size; ++i) write_binary(children.children[i], bin);
+            break;
+        }
+        default: break;
+    }
+}
+
+static IRObject read_binary(const std::vector<uint8_t>& bin, size_t& offset) {
+    if (offset >= bin.size()) throw std::invalid_argument("Truncated binary IR");
+    IRObject obj;
+    obj.type = bin[offset++];
+    switch (obj.type) {
+        case IRObject::Type::Int: {
+            if (offset + 8 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            uint64_t bits = 0;
+            for (int i = 0; i < 8; ++i) bits |= static_cast<uint64_t>(bin[offset++]) << (8 * i);
+            obj.i = static_cast<int64_t>(bits);
+            break;
+        }
+        case IRObject::Type::Float: {
+            if (offset + 8 > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            uint64_t bits = 0;
+            for (int i = 0; i < 8; ++i) bits |= static_cast<uint64_t>(bin[offset++]) << (8 * i);
+            std::memcpy(&obj.f, &bits, sizeof(bits));
+            break;
+        }
+        case IRObject::Type::String:
+        case IRObject::Type::ShortString: {
+            uint32_t size = read_u32(bin, offset);
+            if (offset + size > bin.size()) throw std::invalid_argument("Truncated binary IR");
+            obj.SetScalar(zeroerr::String(reinterpret_cast<const char*>(&bin[offset]), size));
+            offset += size;
+            break;
+        }
+        case IRObject::Type::Object: {
+            uint32_t  size     = read_u32(bin, offset);
+            IRObject* children = IRObject::alloc(size);
+            obj.SetChildren(children);
+            for (uint32_t i = 0; i < size; ++i) children[i] = read_binary(bin, offset);
+            break;
+        }
+        default: obj.type = IRObject::Type::Undefined; break;
+    }
+    return obj;
+}
+
+std::vector<uint8_t> IRObject::ToBinary(IRObject obj) {
     std::vector<uint8_t> bin;
+    write_binary(obj, bin);
     return bin;
 }
 
-IRObject IRObject::FromBinary(std::vector<uint8_t> /*bin*/) {
-    IRObject obj;
-    return obj;
+IRObject IRObject::FromBinary(std::vector<uint8_t> bin) {
+    size_t offset = 0;
+    return read_binary(bin, offset);
 }
 
 

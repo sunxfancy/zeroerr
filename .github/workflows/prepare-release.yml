@@ -1,0 +1,77 @@
+name: Prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version increment
+        type: choice
+        options: [patch, minor, major, custom]
+        required: true
+      version:
+        description: Custom version only (for example 0.6.0-rc.1 or 0.6.0)
+        type: string
+  push:
+    branches: [master]
+    paths: [RELEASE_VERSION]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release-pr
+    concurrency: prepare-release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: dev
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare version, header and changelog
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          CUSTOM: ${{ inputs.version }}
+        run: python3 scripts/prepare_release.py "$BUMP" --custom="$CUSTOM" --github-output "$GITHUB_OUTPUT"
+      - name: Open version PR against dev
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          : "${GH_TOKEN:?Configure RELEASE_PR_TOKEN first}"
+          branch="release/$TAG"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add include/zeroerr/internal/config.h zeroerr.hpp CHANGELOG.md RELEASE_VERSION
+          git commit -m "Prepare $TAG"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base dev --head "$branch" --title "Prepare $TAG" \
+            --body "Review the changelog and version, then promote dev to master after CI passes."
+
+  tag:
+    environment: release-tag
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify promoted version
+        id: version
+        run: python3 scripts/prepare_release.py promotion --github-output "$GITHUB_OUTPUT"
+      - name: Create tag and trigger Release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TAG_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          : "${GH_TOKEN:?Configure RELEASE_TAG_TOKEN or push the verified tag manually}"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"

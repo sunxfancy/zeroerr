@@ -36,9 +36,18 @@ public:
         if (this->elements.empty()) throw std::invalid_argument("ElementOf requires elements");
     }
 
-    CorpusType GetRandomCorpus(Rng& rng) const override { return rng.bounded(elements.size()); }
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        return rng.bounded(static_cast<uint32_t>(elements.size()));
+    }
 
-    ValueType GetValue(const CorpusType& v) const override { return elements[v]; }
+    CorpusType ParseCorpus(IRObject v) const override {
+        CorpusType index = IRObject::ToCorpus<CorpusType>(v);
+        return index % elements.size();
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        return elements[static_cast<size_t>(v % elements.size())];
+    }
 
     CorpusType FromValue(const ValueType& v) const override {
         for (size_t i = 0; i < elements.size(); i++) {
@@ -50,9 +59,9 @@ public:
     void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
         if (elements.size() <= 1) return;
         if (only_shrink) {
-            v = rng.bounded(v);
+            v = rng.bounded(static_cast<uint32_t>(v == 0 ? 1 : v));
         } else {
-            v = rng.bounded(elements.size());
+            v = rng.bounded(static_cast<uint32_t>(elements.size()));
         }
     }
 };

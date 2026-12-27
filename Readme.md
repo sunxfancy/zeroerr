@@ -11,7 +11,7 @@ Hope you get 0 errors and 0 warnings everyday!
 
 ZeroErr is a smart assertion library, a lightweight unit testing framework and a structure logging framework. It integrates those features and provided an unite and clear interface for separated usage or combined usage. 
 
-[English Documentation](https://sunxfancy.github.io/zeroerr/en/html/) | [项目文档](https://sunxfancy.github.io/zeroerr/zh/html/)
+[English Documentation](https://sunxfancy.github.io/zeroerr/en/html/) | [项目文档](https://sunxfancy.github.io/zeroerr/zh/html/) | [Logging benchmarks](./benchmark/log/README.md)
 
 Note: The project is currently in the experimental stage, and the API may change significantly. It is not recommended to use it in a production environment.
 
@@ -183,9 +183,9 @@ FUZZ_TEST_CASE("fuzz_test") {
 
 Inspired by [fuzztest](https://github.com/google/fuzztest), Domain is a concept to specify the input data range (or patterns) for the target function. Here, we use `InRange` to specify the range of `k` is 0 to 10, and `Arbitrary` to specify the data of `num` can be any random string. Then, we use `WithSeeds` to specify the initial seeds for the fuzzing. 
 
-The macro `FUZZ_TEST_CASE` will generate a test case which can connect with `libFuzzer` to run the fuzzing. Finally, we use `Run(10)` to call `libFuzzer` to run the target for 10 times.
+The macro `FUZZ_TEST_CASE` registers a fuzz test. `Run(10)` executes the target 10 times with the built-in domain driver. Link libFuzzer when you want coverage-guided mutations.
 
-To build the test case with fuzzing, you need to use `clang++` to compile the code and with `-fsanitize=fuzzer-no-link` and link the `-lclang_rt.fuzzer_no_main-x86_64` which is a version of libFuzzer without main function. You can find this runtime library by calling `clang++ -print-runtime-dir`. Here is the complete command to build the test case with fuzzing support:
+To build with libFuzzer, use `clang++` with `-fsanitize=fuzzer-no-link` and link `-lclang_rt.fuzzer_no_main-x86_64`, a version of libFuzzer without a main function. You can find this runtime library by calling `clang++ -print-runtime-dir`. Here is the complete command:
 
 ```bash
 clang++ -std=c++11 -fsanitize=fuzzer-no-link -L=`clang++ -print-runtime-dir` -lclang_rt.fuzzer_no_main-x86_64  -o test_fuzz test_fuzz.cpp 
@@ -268,12 +268,11 @@ Thanks to the `tiv` tool:
 https://github.com/stefanhaustein/TerminalImageViewer
 See [header dependencies and optional modules](docs/dependencies.md) for the lightweight consumer contract, runtime dependencies and migration notes.
 
-### Strict check failures
+### Check failures
 
-`CHECK` and its comparison variants keep their warning-only behavior by default.
-Define `ZEROERR_CHECK_AS_ERROR` for the zeroerr library and its consumers to make
-these checks count as errors and make assertion warnings fail the runner. With
-CMake, `target_compile_definitions(zeroerr PUBLIC ZEROERR_CHECK_AS_ERROR)` applies
-the policy consistently. Failed `REQUIRE`/`ASSERT` calls from context-free helpers
+`CHECK` and its comparison variants count as test errors by default and fail the
+runner. Define `ZEROERR_CHECK_AS_WARN` for the zeroerr library and its consumers
+to restore warning-only checks. `ZEROERR_CHECK_AS_ERROR` remains accepted and is
+the default policy. Failed `REQUIRE`/`ASSERT` calls from context-free helpers
 also fail the enclosing test or subcase. Comparisons evaluate each operand once,
 including when formatting diagnostics for temporary operands.

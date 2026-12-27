@@ -1,8 +1,9 @@
 #pragma once
 
 #define ZEROERR_VERSION_MAJOR 0
-#define ZEROERR_VERSION_MINOR 5
+#define ZEROERR_VERSION_MINOR 6
 #define ZEROERR_VERSION_PATCH 0
+#define ZEROERR_VERSION_SUFFIX ""
 #define ZEROERR_VERSION \
     (ZEROERR_VERSION_MAJOR * 10000 + ZEROERR_VERSION_MINOR * 100 + ZEROERR_VERSION_PATCH)
 
@@ -10,7 +11,7 @@
 
 #define ZEROERR_VERSION_STR_BUILDER(a, b, c) ZEROERR_STR(a) "." ZEROERR_STR(b) "." ZEROERR_STR(c)
 #define ZEROERR_VERSION_STR \
-    ZEROERR_VERSION_STR_BUILDER(ZEROERR_VERSION_MAJOR, ZEROERR_VERSION_MINOR, ZEROERR_VERSION_PATCH)
+    ZEROERR_VERSION_STR_BUILDER(ZEROERR_VERSION_MAJOR, ZEROERR_VERSION_MINOR, ZEROERR_VERSION_PATCH) ZEROERR_VERSION_SUFFIX
 
 // If you just wish to use the color without dynamic
 // enable or disable it, you can uncomment the following line
@@ -35,6 +36,12 @@
 
 // If you wish ot disable BDD style macros
 // #define ZEROERR_DISABLE_BDD
+
+// CHECK failures count as test errors by default. Define ZEROERR_CHECK_AS_WARN
+// before including zeroerr to restore the historical warning-only CHECK mode.
+#if !defined(ZEROERR_CHECK_AS_WARN) && !defined(ZEROERR_CHECK_AS_ERROR)
+#define ZEROERR_CHECK_AS_ERROR
+#endif
 
 // Detect C++ standard with a cross-platform way
 

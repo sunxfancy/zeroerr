@@ -14,9 +14,15 @@
 #include "zeroerr/internal/text.h"
 #include "zeroerr/buffer.h"
 #include "zeroerr/internal/typetraits.h"
-#include <functional>
-
+#include <iosfwd>
+#if defined(__has_builtin)
+#if __has_builtin(__builtin_addressof)
+#define ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+#endif
+#endif
+#ifndef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
 #include <memory>
+#endif
 #include <initializer_list>
 #include <typeinfo>
 
@@ -177,8 +183,10 @@ public:
                << reinterpret_cast<const void*>(value) << ">" << lb;
     }
 
-    template <class R, class... Args>
-    void print(const std::function<R(Args...)>& value, unsigned level, const char* lb, rank<3>) {
+    // Recognize std::function at instantiation time without loading <functional>.
+    template <template <class> class F, class R, class... Args>
+    auto print(const F<R(Args...)>& value, unsigned level, const char* lb, rank<3>)
+        -> decltype(value.target_type().name(), static_cast<bool>(value), void()) {
         if (!value)
             os << tab(level) << "nullptr" << lb;
         else
@@ -362,7 +370,13 @@ void printDiagnosticValue(Printer& printer, const void* value) {
 
 template <typename T>
 DiagnosticValue makeDiagnosticValue(T& value) {
-    return {const_cast<const void*>(static_cast<const volatile void*>(std::addressof(value))),
+#ifdef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+    auto* address = __builtin_addressof(value);
+#undef ZEROERR_DETAIL_BUILTIN_ADDRESSOF
+#else
+    auto* address = std::addressof(value);
+#endif
+    return {const_cast<const void*>(static_cast<const volatile void*>(address)),
             &printDiagnosticValue<T>};
 }
 
