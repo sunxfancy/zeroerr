@@ -1,0 +1,15 @@
+<map id="类继承关系图" name="类继承关系图">
+<area shape="rect" id="Node000000" href="$classzeroerr_1_1Domain.html" title=" " alt="" coords="5,193,186,221"/>
+<area shape="rect" id="Node000001" href="$classzeroerr_1_1DomainConvertable.html" title=" " alt="" coords="234,193,477,221"/>
+<area shape="poly" id="edge97_Node000000_Node000001" title=" " alt="" coords="201,204,236,206,231,208,202,209"/>
+<area shape="rect" id="Node000002" href="$classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__enum__type_3_01T_01_4_01_4.html" title=" " alt="" coords="528,5,688,67"/>
+<area shape="poly" id="edge98_Node000001_Node000002" title=" " alt="" coords="384,180,447,131,524,77,542,69,546,66,526,81,450,135,387,185"/>
+<area shape="rect" id="Node000003" href="$classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__float__point_3_01T_01_4_01_4.html" title=" " alt="" coords="530,91,686,152"/>
+<area shape="poly" id="edge99_Node000001_Node000003" title=" " alt="" coords="412,185,533,147,528,149,414,190"/>
+<area shape="rect" id="Node000004" href="$classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__signed__int_3_01T_01_4_01_4.html" title=" " alt="" coords="532,176,685,238"/>
+<area shape="poly" id="edge100_Node000001_Node000004" title=" " alt="" coords="492,204,534,206,528,207,493,209"/>
+<area shape="rect" id="Node000005" href="$classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__unsigned__int_3_01T_01_4_01_4.html" title=" " alt="" coords="536,261,681,323"/>
+<area shape="poly" id="edge101_Node000001_Node000005" title=" " alt="" coords="414,224,538,267,533,268,413,229"/>
+<area shape="rect" id="Node000006" href="$classzeroerr_1_1InRange.html" title="InRange is a domain that generates random values within a specified range" alt="" coords="525,348,691,375"/>
+<area shape="poly" id="edge102_Node000001_Node000006" title=" " alt="" coords="384,229,447,281,486,308,526,332,556,347,551,347,524,337,483,313,444,285,382,234"/>
+</map>

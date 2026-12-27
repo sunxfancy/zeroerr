@@ -1,0 +1,9 @@
+<map id="zeroerr::FuzzTestWithDomain&lt; TargetFunction, FuncType, Domain, Base &gt;" name="zeroerr::FuzzTestWithDomain&lt; TargetFunction, FuncType, Domain, Base &gt;">
+<area shape="rect" id="Node000001" title="FuzzTestWithDomain implements the Base class with the domain passed into." alt="" coords="44,123,255,185"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="55,50,124,122,119,124,53,55"/>
+<area shape="rect" id="Node000003" href="$structzeroerr_1_1IFuzzTest.html" title=" " alt="" coords="82,14,216,42"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="151,55,152,124,147,122,147,59"/>
+<area shape="rect" id="Node000004" href="$classzeroerr_1_1Domain.html" title="Domain class for generating random values of a specific type." alt="" coords="241,5,452,50"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="302,58,199,125,196,120,297,59"/>
+</map>

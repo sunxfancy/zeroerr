@@ -1,0 +1,11 @@
+<map id="zeroerr::UnitTest" name="zeroerr::UnitTest">
+<area shape="rect" id="Node000001" title="UnitTest is a class that holds the test configuration. There are several options that can be set to c..." alt="" coords="150,402,278,430"/>
+<area shape="rect" id="Node000002" href="$classzeroerr_1_1String.html" title=" " alt="" coords="5,182,119,209"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="59,222,59,259,62,300,72,341,94,377,119,396,152,409,147,409,117,400,90,380,68,343,57,301,54,259,58,227"/>
+<area shape="rect" id="Node000003" href="$classzeroerr_1_1detail_1_1List.html" title=" " alt="" coords="142,173,286,218"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="216,232,217,403,211,401,212,235"/>
+<area shape="rect" id="Node000004" href="$structzeroerr_1_1Filters.html" title=" " alt="" coords="332,182,448,209"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="396,222,399,259,396,301,385,343,376,363,363,380,349,389,329,397,279,408,278,403,327,392,347,385,359,376,371,360,380,341,391,300,393,259,393,227"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="297,5,483,33"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="392,47,393,182,387,180,388,51"/>
+</map>

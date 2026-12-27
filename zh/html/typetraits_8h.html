@@ -1,0 +1,647 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.15.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<!-- BEGIN opengraph metadata -->
+<meta property="og:title" content="Doxygen Awesome" />
+<meta property="og:image" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta property="og:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<meta property="og:url" content="https://jothepro.github.io/doxygen-awesome-css/" />
+<!-- END opengraph metadata -->
+<!-- BEGIN twitter metadata -->
+<meta name="twitter:image:src" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta name="twitter:title" content="Doxygen Awesome" />
+<meta name="twitter:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<!-- END twitter metadata -->
+<title>ZeroErr: include/zeroerr/internal/typetraits.h 文件参考</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" type="image/svg+xml" href="logo.drawio.svg"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript" src="doxygen-awesome-tabs.js"></script>
+<script type="text/javascript" src="toggle-alternative-theme.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+    DoxygenAwesomeDarkModeToggle.init()
+    DoxygenAwesomeParagraphLink.init()
+    DoxygenAwesomeInteractiveToc.init()
+    DoxygenAwesomeTabs.init()
+</script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom-alternative.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<!-- https://tholman.com/github-corners/ -->
+<a href="https://github.com/sunxfancy/zeroerr" class="github-corner" title="View source on GitHub" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 250 250" width="40" height="40" style="position: absolute; top: 0; border: 0; right: 0; z-index: 99;" aria-hidden="true">
+    <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ZeroErr
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+<div class="languageSwitch"><button onclick="switch_language()">中/En</button></div>
+</div>
+<!-- end header part -->
+<!-- 制作者 Doxygen 1.15.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','搜索',true);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(function(){initNavTree('typetraits_8h.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">载入中...</div>
+<div class="SRStatus" id="Searching">搜索中...</div>
+<div class="SRStatus" id="NoMatches">未找到</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">typetraits.h 文件参考</div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><code>#include &quot;<a class="el" href="config_8h_source.html">zeroerr/internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="string_8h_source.html">zeroerr/string.h</a>&quot;</code><br />
+<code>#include &lt;type_traits&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
+</div><div class="textblock"><div class="dynheader">
+typetraits.h 的引用(Include)关系图:</div>
+<div class="dyncontent">
+<div class="center"><img src="typetraits_8h__incl.png" border="0" usemap="#ainclude_2zeroerr_2internal_2typetraits_8h" loading="lazy" alt=""/></div>
+<map name="ainclude_2zeroerr_2internal_2typetraits_8h" id="ainclude_2zeroerr_2internal_2typetraits_8h">
+<area shape="rect" title=" " alt="" coords="230,5,402,50"/>
+<area shape="rect" href="config_8h.html" title=" " alt="" coords="5,98,182,126"/>
+<area shape="poly" title=" " alt="" coords="255,53,144,95,142,90,259,49"/>
+<area shape="rect" href="string_8h.html" title=" " alt="" coords="256,98,376,126"/>
+<area shape="poly" title=" " alt="" coords="318,48,318,84,314,81,315,53"/>
+<area shape="rect" title=" " alt="" coords="164,174,234,201"/>
+<area shape="poly" title=" " alt="" coords="292,49,268,74,246,100,227,131,211,162,208,158,222,128,242,96,264,71,288,52"/>
+<area shape="rect" title=" " alt="" coords="368,174,459,201"/>
+<area shape="poly" title=" " alt="" coords="346,48,370,70,390,97,404,128,412,160,407,157,399,129,386,99,366,74,344,53"/>
+<area shape="rect" title=" " alt="" coords="484,174,543,201"/>
+<area shape="poly" title=" " alt="" coords="349,48,415,96,491,163,486,163,412,100,348,53"/>
+<area shape="poly" title=" " alt="" coords="298,126,233,168,231,163,293,127"/>
+<area shape="rect" title=" " alt="" coords="257,174,343,201"/>
+<area shape="poly" title=" " alt="" coords="315,125,308,160,304,157,311,128"/>
+<area shape="poly" title=" " alt="" coords="334,124,387,165,382,164,333,129"/>
+<area shape="poly" title=" " alt="" coords="352,124,472,170,467,170,351,129"/>
+</map>
+</div>
+</div><div class="textblock"><div class="dynheader">
+此图展示该文件被哪些文件直接或间接地引用了:</div>
+<div class="dyncontent">
+<div class="center"><img src="typetraits_8h__dep__incl.png" border="0" usemap="#ainclude_2zeroerr_2internal_2typetraits_8hdep" loading="lazy" alt=""/></div>
+<map name="ainclude_2zeroerr_2internal_2typetraits_8hdep" id="ainclude_2zeroerr_2internal_2typetraits_8hdep">
+<area shape="rect" title=" " alt="" coords="248,5,421,50"/>
+<area shape="rect" href="aggregate__of_8h.html" title=" " alt="" coords="309,359,488,404"/>
+<area shape="poly" title=" " alt="" coords="318,62,300,116,285,179,281,212,282,246,287,279,299,310,321,336,351,358,345,359,317,340,295,312,282,280,276,247,276,212,279,178,295,114,316,67"/>
+<area shape="rect" href="arbitrary_8h.html" title=" " alt="" coords="132,452,310,496"/>
+<area shape="poly" title=" " alt="" coords="294,63,272,88,248,120,231,156,224,195,224,290,224,452,219,451,218,290,219,194,226,154,244,117,268,85,297,58"/>
+<area shape="rect" href="container__of_8h.html" title=" " alt="" coords="5,359,184,404"/>
+<area shape="poly" title=" " alt="" coords="257,59,230,77,204,100,180,131,160,166,129,240,110,308,100,359,95,358,105,307,124,238,155,164,176,128,201,96,227,73,260,55"/>
+<area shape="rect" href="serialization_8h.html" title=" " alt="" coords="312,174,485,218"/>
+<area shape="poly" title=" " alt="" coords="349,62,393,173,387,173,348,67"/>
+<area shape="rect" href="log_8h.html" title=" " alt="" coords="1456,368,1610,395"/>
+<area shape="poly" title=" " alt="" coords="435,27,694,33,856,41,1024,53,1189,72,1339,97,1406,112,1465,129,1515,149,1555,171,1594,201,1622,232,1631,250,1635,269,1633,290,1625,312,1613,331,1597,346,1563,369,1560,364,1593,342,1609,327,1620,310,1628,288,1630,269,1626,252,1618,235,1590,205,1552,176,1513,154,1463,135,1404,117,1338,102,1188,77,1024,59,855,46,694,38,437,32"/>
+<area shape="rect" href="print_8h.html" title=" " alt="" coords="1106,98,1270,126"/>
+<area shape="poly" title=" " alt="" coords="436,36,1107,101,1104,105,436,41"/>
+<area shape="poly" title=" " alt="" coords="340,413,265,454,262,449,345,410"/>
+<area shape="rect" href="fuzztest_8h.html" title=" " alt="" coords="381,544,568,572"/>
+<area shape="poly" title=" " alt="" coords="380,416,369,457,369,477,376,495,387,510,401,523,436,544,431,544,398,527,383,514,371,498,364,478,364,456,377,420"/>
+<area shape="poly" title=" " alt="" coords="303,499,436,543,431,544,303,504"/>
+<area shape="rect" href="fuzztest_8cpp.html" title=" " alt="" coords="1421,620,1544,648"/>
+<area shape="poly" title=" " alt="" coords="583,565,1421,625,1420,631,583,570"/>
+<area shape="poly" title=" " alt="" coords="137,410,193,450,188,452,137,415"/>
+<area shape="poly" title=" " alt="" coords="93,417,101,459,109,478,122,494,139,506,164,516,230,532,307,543,384,552,378,553,306,549,229,538,162,521,137,511,118,498,105,481,96,461,92,422"/>
+<area shape="rect" href="domain_8h.html" title=" " alt="" coords="309,266,488,311"/>
+<area shape="poly" title=" " alt="" coords="400,231,401,267,396,265,397,236"/>
+<area shape="rect" href="serialization_8cpp.html" title=" " alt="" coords="512,275,664,302"/>
+<area shape="poly" title=" " alt="" coords="458,223,563,274,558,275,458,228"/>
+<area shape="poly" title=" " alt="" coords="400,324,401,360,396,358,397,329"/>
+<area shape="poly" title=" " alt="" coords="345,321,299,361,261,408,234,453,230,450,257,405,295,357,349,318"/>
+<area shape="poly" title=" " alt="" coords="310,318,169,361,166,356,313,314"/>
+<area shape="rect" href="element__of_8h.html" title=" " alt="" coords="385,452,564,496"/>
+<area shape="poly" title=" " alt="" coords="462,317,485,335,502,358,509,382,507,408,490,453,485,450,502,407,504,383,497,360,481,339,462,322"/>
+<area shape="rect" href="in__range_8h.html" title=" " alt="" coords="588,452,766,496"/>
+<area shape="poly" title=" " alt="" coords="453,316,523,357,593,405,652,451,647,451,590,410,520,361,452,321"/>
+<area shape="poly" title=" " alt="" coords="476,510,477,545,472,542,473,514"/>
+<area shape="poly" title=" " alt="" coords="612,502,508,546,506,541,607,503"/>
+<area shape="poly" title=" " alt="" coords="1606,398,1645,419,1662,433,1676,450,1683,474,1676,497,1661,521,1643,542,1602,577,1558,603,1518,622,1517,617,1555,599,1599,572,1640,538,1657,517,1671,495,1678,474,1671,453,1658,437,1642,423,1605,404"/>
+<area shape="rect" href="zeroerr_8h.html" title=" " alt="" coords="1008,544,1138,572"/>
+<area shape="poly" title=" " alt="" coords="1505,403,1430,453,1384,478,1337,499,1234,531,1139,550,1138,545,1232,525,1335,494,1382,473,1427,448,1500,405"/>
+<area shape="rect" href="log_8cpp.html" title=" " alt="" coords="1570,460,1662,488"/>
+<area shape="poly" title=" " alt="" coords="1556,404,1607,461,1601,459,1554,409"/>
+<area shape="rect" href="table_8cpp.html" title=" " alt="" coords="1189,460,1293,488"/>
+<area shape="poly" title=" " alt="" coords="1479,400,1284,462,1283,457,1474,401"/>
+<area shape="rect" href="unittest_8cpp.html" title=" " alt="" coords="1323,544,1444,572"/>
+<area shape="poly" title=" " alt="" coords="1515,406,1396,546,1393,542,1510,408"/>
+<area shape="poly" title=" " alt="" coords="1285,116,1391,134,1447,149,1500,171,1536,190,1563,207,1584,230,1604,265,1610,289,1604,312,1581,345,1553,370,1551,365,1577,342,1599,310,1604,289,1599,267,1580,234,1559,211,1533,194,1497,176,1445,154,1390,139,1285,121"/>
+<area shape="poly" title=" " alt="" coords="1088,117,1000,124,904,135,820,151,787,163,764,176,746,195,737,215,729,267,721,307,717,339,722,369,741,402,767,432,799,459,833,481,870,499,943,527,1011,547,1005,546,942,532,867,504,830,485,795,463,764,436,736,405,717,371,712,339,716,306,724,266,732,213,741,192,761,172,785,158,818,146,903,129,999,119,1093,115"/>
+<area shape="rect" href="assert_8h.html" title=" " alt="" coords="1250,368,1424,395"/>
+<area shape="poly" title=" " alt="" coords="1283,127,1353,146,1380,158,1398,172,1404,189,1403,212,1389,268,1366,326,1345,369,1342,365,1361,323,1383,266,1398,211,1399,190,1394,175,1378,162,1351,151,1283,132"/>
+<area shape="rect" href="dbg_8h.html" title=" " alt="" coords="789,182,947,210"/>
+<area shape="poly" title=" " alt="" coords="1119,131,920,184,918,179,1124,129"/>
+<area shape="rect" href="decomposition_8h.html" title=" " alt="" coords="1112,266,1285,311"/>
+<area shape="poly" title=" " alt="" coords="1285,119,1335,138,1357,153,1375,172,1384,196,1375,220,1357,240,1335,256,1286,277,1284,272,1333,251,1354,236,1371,217,1379,196,1371,175,1354,157,1333,143,1285,125"/>
+<area shape="rect" href="table_8h.html" title=" " alt="" coords="739,275,906,302"/>
+<area shape="poly" title=" " alt="" coords="1088,114,1001,120,908,130,828,148,799,160,779,175,773,187,771,199,778,226,794,252,812,275,807,274,790,255,773,228,765,199,768,185,775,172,796,156,827,143,908,125,1001,115,1093,113"/>
+<area shape="rect" href="format_8h.html" title=" " alt="" coords="1411,275,1589,302"/>
+<area shape="poly" title=" " alt="" coords="1285,121,1394,140,1439,154,1470,172,1487,196,1497,225,1502,276,1498,273,1492,226,1483,199,1466,176,1437,159,1392,145,1286,126"/>
+<area shape="rect" href="std__adapter_8h.html" title=" " alt="" coords="971,174,1114,218"/>
+<area shape="poly" title=" " alt="" coords="1154,132,1082,175,1080,171,1149,135"/>
+<area shape="rect" href="print_8cpp.html" title=" " alt="" coords="1137,182,1238,210"/>
+<area shape="poly" title=" " alt="" coords="1189,139,1190,183,1186,180,1186,144"/>
+<area shape="rect" href="text_8cpp.html" title=" " alt="" coords="1263,182,1360,210"/>
+<area shape="poly" title=" " alt="" coords="1221,132,1295,182,1289,181,1220,137"/>
+<area shape="poly" title=" " alt="" coords="1361,404,1411,465,1437,503,1460,543,1475,584,1482,621,1478,618,1470,585,1455,545,1432,506,1406,468,1358,409"/>
+<area shape="poly" title=" " alt="" coords="1339,409,1331,456,1322,478,1307,498,1269,526,1225,544,1180,554,1138,559,1138,554,1179,549,1224,539,1266,521,1303,494,1317,476,1326,454,1335,413"/>
+<area shape="poly" title=" " alt="" coords="1315,405,1256,462,1254,457,1310,407"/>
+<area shape="poly" title=" " alt="" coords="1346,408,1383,545,1378,543,1343,412"/>
+<area shape="rect" href="unittest_8h.html" title=" " alt="" coords="981,460,1165,488"/>
+<area shape="poly" title=" " alt="" coords="1287,400,1112,462,1111,457,1282,401"/>
+<area shape="poly" title=" " alt="" coords="963,491,569,547,568,541,968,489"/>
+<area shape="poly" title=" " alt="" coords="1075,502,1075,546,1071,542,1071,506"/>
+<area shape="poly" title=" " alt="" coords="1138,490,1337,544,1331,544,1137,495"/>
+<area shape="poly" title=" " alt="" coords="936,211,960,216,1055,229,1130,233,1205,241,1298,264,1390,306,1510,367,1505,367,1388,311,1296,269,1204,247,1130,239,1055,234,959,221,937,216"/>
+<area shape="poly" title=" " alt="" coords="890,219,921,265,933,299,939,330,940,385,940,411,944,437,953,465,971,495,1001,523,1038,544,1032,543,998,527,967,498,949,467,939,439,935,412,934,385,933,331,928,301,916,268,889,224"/>
+<area shape="poly" title=" " alt="" coords="931,212,1122,265,1116,266,931,217"/>
+<area shape="poly" title=" " alt="" coords="857,222,831,276,827,273,853,225"/>
+<area shape="poly" title=" " alt="" coords="1245,317,1320,367,1314,367,1244,322"/>
+<area shape="poly" title=" " alt="" coords="867,307,1214,459,1209,460,866,312"/>
+<area shape="rect" href="benchmark_8cpp.html" title=" " alt="" coords="750,368,895,395"/>
+<area shape="poly" title=" " alt="" coords="824,316,825,369,820,366,821,320"/>
+<area shape="poly" title=" " alt="" coords="1511,315,1531,368,1526,366,1509,320"/>
+<area shape="poly" title=" " alt="" coords="1465,310,1362,369,1360,364,1460,311"/>
+</map>
+</div>
+</div>
+<p><a href="typetraits_8h_source.html">浏览该文件的源代码.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+类</h2></td></tr>
+<tr class="memitem:zeroerr_3A_3Arank_3C_20N_20_3E" id="r_zeroerr_3A_3Arank_3C_20N_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1rank.html">zeroerr::rank&lt; N &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">rank is a helper class for <a class="el" href="structzeroerr_1_1Printer.html" title="A functor class Printer for printing a value of any type.">Printer</a> to define the priority of overloaded functions.  <a href="structzeroerr_1_1rank.html#details">更多...</a><br /></td></tr>
+<tr class="memitem:zeroerr_3A_3Arank_3C_200_20_3E" id="r_zeroerr_3A_3Arank_3C_200_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1rank_3_010_01_4.html">zeroerr::rank&lt; 0 &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Aalways_5Ffalse_3C_20T_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Aalways_5Ffalse_3C_20T_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1always__false.html">zeroerr::detail::always_false&lt; T &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Aalways_5Ftrue_3C_20T_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Aalways_5Ftrue_3C_20T_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1always__true.html">zeroerr::detail::always_true&lt; T &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Aseq_3C_2E_2E_2E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Aseq_3C_2E_2E_2E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1seq.html">zeroerr::detail::seq&lt;... &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Agen_5Fseq_3C_20N_2C_20Is_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Agen_5Fseq_3C_20N_2C_20Is_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1gen__seq.html">zeroerr::detail::gen_seq&lt; N, Is &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Agen_5Fseq_3C_200_2C_20Is_2E_2E_2E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Agen_5Fseq_3C_200_2C_20Is_2E_2E_2E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1gen__seq_3_010_00_01Is_8_8_8_01_4.html">zeroerr::detail::gen_seq&lt; 0, Is... &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fspecialization_3C_20Test_2C_20Ref_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fspecialization_3C_20Test_2C_20Ref_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__specialization.html">zeroerr::detail::is_specialization&lt; Test, Ref &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fspecialization_3C_20Ref_3C_20Args_2E_2E_2E_20_3E_2C_20Ref_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fspecialization_3C_20Ref_3C_20Args_2E_2E_2E_20_3E_2C_20Ref_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__specialization_3_01Ref_3_01Args_8_8_8_01_4_00_01Ref_01_4.html">zeroerr::detail::is_specialization&lt; Ref&lt; Args... &gt;, Ref &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fstreamable_3C_20S_2C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fstreamable_3C_20S_2C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__streamable.html">zeroerr::detail::is_streamable&lt; S, T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fstreamable_3C_20S_2C_20T_2C_20has_5Fstream_5Foperator_3C_20S_2C_20T_20_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fstreamable_3C_20S_2C_20T_2C_20has_5Fstream_5Foperator_3C_20S_2C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__streamable_3_01S_00_01T_00_01has__stream__operator_3_01S_00_01T_01_4_01_4.html">zeroerr::detail::is_streamable&lt; S, T, has_stream_operator&lt; S, T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fcontainer_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fcontainer_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__container.html">zeroerr::detail::is_container&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fcontainer_3C_20T_2C_20has_5Fbegin_5Fend_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fcontainer_3C_20T_2C_20has_5Fbegin_5Fend_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__container_3_01T_00_01has__begin__end_3_01T_01_4_01_4.html">zeroerr::detail::is_container&lt; T, has_begin_end&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fassociative_5Fcontainer_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fassociative_5Fcontainer_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__associative__container.html">zeroerr::detail::is_associative_container&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fassociative_5Fcontainer_3C_20T_2C_20has_5Fbegin_5Fend_5Ffind_5Finsert_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fassociative_5Fcontainer_3C_20T_2C_20has_5Fbegin_5Fend_5Ffind_5Finsert_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__associative__container_3_01T_00_01has__begin__end__find__insert_3_01T_01_4_01_4.html">zeroerr::detail::is_associative_container&lt; T, has_begin_end_find_insert&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fstring_5Flike_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fstring_5Flike_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__string__like.html">zeroerr::detail::is_string_like&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fstring_5Flike_3C_20T_2C_20void_5Ft_3C_20typename_20T_3A_3Atraits_5Ftype_3A_3Achar_5Ftype_2C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Edata_28_29_29_2C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Esize_28_29_29_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fstring_5Flike_3C_20T_2C_20void_5Ft_3C_20typename_20T_3A_3Atraits_5Ftype_3A_3Achar_5Ftype_2C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Edata_28_29_29_2C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Esize_28_29_29_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__string__like_3_01T_00_01void__t_3_01typename_01T_1_1traits__type_3318062da277d6dd2a884e22dc4f88ec.html">zeroerr::detail::is_string_like&lt; T, void_t&lt; typename T::traits_type::char_type, decltype(std::declval&lt; const T &amp; &gt;().data()), decltype(std::declval&lt; const T &amp; &gt;().size())&gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fstring_5Flike_3C_20zeroerr_3A_3AString_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fstring_5Flike_3C_20zeroerr_3A_3AString_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__string__like_3_01zeroerr_1_1String_01_4.html">zeroerr::detail::is_string_like&lt; zeroerr::String &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fstring_3C_20T_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fstring_3C_20T_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__string.html">zeroerr::detail::is_string&lt; T &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fcomplex_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fcomplex_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__complex.html">zeroerr::detail::is_complex&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fcomplex_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Ereal_28_29_29_2C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Eimag_28_29_29_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fcomplex_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Ereal_28_29_29_2C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Eimag_28_29_29_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__complex_3_01T_00_01void__t_3_01decltype_07std_1_1declval_3_01consec0d99a379a84f6898b4463f8d0bdb69.html">zeroerr::detail::is_complex&lt; T, void_t&lt; decltype(std::declval&lt; const T &amp; &gt;().real()), decltype(std::declval&lt; const T &amp; &gt;().imag())&gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fpointer_5Flike_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fpointer_5Flike_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__pointer__like.html">zeroerr::detail::is_pointer_like&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fpointer_5Flike_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Eget_28_29_29_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fpointer_5Flike_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Eget_28_29_29_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__pointer__like_3_01T_00_01void__t_3_01decltype_07std_1_1declval_3_19ca8985ea2ad6eee6cd88d70d654564.html">zeroerr::detail::is_pointer_like&lt; T, void_t&lt; decltype(std::declval&lt; const T &amp; &gt;().get())&gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fweak_5Fpointer_5Flike_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fweak_5Fpointer_5Flike_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__weak__pointer__like.html">zeroerr::detail::is_weak_pointer_like&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fweak_5Fpointer_5Flike_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Elock_28_29_29_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fweak_5Fpointer_5Flike_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_2Elock_28_29_29_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__weak__pointer__like_3_01T_00_01void__t_3_01decltype_07std_1_1decl86df6c9d54212d8b6bea8a021c132a76.html">zeroerr::detail::is_weak_pointer_like&lt; T, void_t&lt; decltype(std::declval&lt; const T &amp; &gt;().lock())&gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ahas_5Ftuple_5Fget_3C_20T_2C_20Sequence_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ahas_5Ftuple_5Fget_3C_20T_2C_20Sequence_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1has__tuple__get.html">zeroerr::detail::has_tuple_get&lt; T, Sequence, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ahas_5Ftuple_5Fget_3C_20T_2C_20seq_3C_20I_2E_2E_2E_20_3E_2C_20decltype_28tuple_5Fgets_5Fexist_3C_20T_20_3E_28seq_3C_20I_2E_2E_2E_20_3E_28_29_29_29_3E" id="r_zeroerr_3A_3Adetail_3A_3Ahas_5Ftuple_5Fget_3C_20T_2C_20seq_3C_20I_2E_2E_2E_20_3E_2C_20decltype_28tuple_5Fgets_5Fexist_3C_20T_20_3E_28seq_3C_20I_2E_2E_2E_20_3E_28_29_29_29_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1has__tuple__get_3_01T_00_01seq_3_01I_8_8_8_01_4_00_01decltype_07tuple1badf422f16a25979ef660f6599d4610.html">zeroerr::detail::has_tuple_get&lt; T, seq&lt; I... &gt;, decltype(tuple_gets_exist&lt; T &gt;(seq&lt; I... &gt;()))&gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Ftuple_5Flike_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Ftuple_5Flike_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__tuple__like.html">zeroerr::detail::is_tuple_like&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Ftuple_5Flike_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Atuple_5Fsize_3C_20T_20_3E_3A_3Avalue_29_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Ftuple_5Flike_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Atuple_5Fsize_3C_20T_20_3E_3A_3Avalue_29_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__tuple__like_3_01T_00_01void__t_3_01decltype_07std_1_1tuple__size_3_01T_01_4_1_1value_08_4_01_4.html">zeroerr::detail::is_tuple_like&lt; T, void_t&lt; decltype(std::tuple_size&lt; T &gt;::value)&gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fcomplete_5Ftype_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fcomplete_5Ftype_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__complete__type.html">zeroerr::detail::is_complete_type&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fcomplete_5Ftype_3C_20T_2C_20decltype_28void_28sizeof_28T_29_29_29_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fcomplete_5Ftype_3C_20T_2C_20decltype_28void_28sizeof_28T_29_29_29_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__complete__type_3_01T_00_01decltype_07void_07sizeof_07T_08_08_08_4.html">zeroerr::detail::is_complete_type&lt; T, decltype(void(sizeof(T)))&gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Findexable_5Fnon_5Fpointer_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Findexable_5Fnon_5Fpointer_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__indexable__non__pointer.html">zeroerr::detail::is_indexable_non_pointer&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Findexable_5Fnon_5Fpointer_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_5B0_5D_29_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Findexable_5Fnon_5Fpointer_3C_20T_2C_20void_5Ft_3C_20decltype_28std_3A_3Adeclval_3C_20const_20T_20_26_20_3E_28_29_5B0_5D_29_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__indexable__non__pointer_3_01T_00_01void__t_3_01decltype_07std_1_199a2d7f954769ba9532ad54bc0886ca9.html">zeroerr::detail::is_indexable_non_pointer&lt; T, void_t&lt; decltype(std::declval&lt; const T &amp; &gt;()[0])&gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Farray_5Fdispatch_3C_20T_2C_20bool_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Farray_5Fdispatch_3C_20T_2C_20bool_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__array__dispatch.html">zeroerr::detail::is_array_dispatch&lt; T, bool &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Farray_5Fdispatch_3C_20T_2C_20true_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Farray_5Fdispatch_3C_20T_2C_20true_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__array__dispatch_3_01T_00_01true_01_4.html">zeroerr::detail::is_array_dispatch&lt; T, true &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Farray_3C_20T_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Farray_3C_20T_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__array.html">zeroerr::detail::is_array&lt; T &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fmodifiable_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fmodifiable_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__modifiable.html">zeroerr::detail::is_modifiable&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ais_5Fmodifiable_3C_20T_2C_20void_5Ft_3C_20decltype_28T_28_29_2Ebegin_28_29_2C_20T_28_29_2Eend_28_29_2C_20T_28_29_2Esize_28_29_2C_20T_28_29_2Einsert_28T_28_29_2Eend_28_29_2C_20std_3A_3Adeclval_3C_20typename_20T_3A_3Avalue_5Ftype_20_3E_28_29_29_2C_20T_28_29_2Eerase_28T_28_29_2Ebegin_28_29_29_2C_28void_29_200_29_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ais_5Fmodifiable_3C_20T_2C_20void_5Ft_3C_20decltype_28T_28_29_2Ebegin_28_29_2C_20T_28_29_2Eend_28_29_2C_20T_28_29_2Esize_28_29_2C_20T_28_29_2Einsert_28T_28_29_2Eend_28_29_2C_20std_3A_3Adeclval_3C_20typename_20T_3A_3Avalue_5Ftype_20_3E_28_29_29_2C_20T_28_29_2Eerase_28T_28_29_2Ebegin_28_29_29_2C_28void_29_200_29_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1is__modifiable_3_01T_00_01void__t_3_01decltype_07T_07_08_8begin_07_084a9132b1bbf63d0d93e4b818fa195fe0.html">zeroerr::detail::is_modifiable&lt; T, void_t&lt; decltype(T().begin(), T().end(), T().size(), T().insert(T().end(), std::declval&lt; typename T::value_type &gt;()), T().erase(T().begin()),(void) 0)&gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Aele_5Ftype_5Fis_5Fpair_3C_20T_2C_20typename_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Aele_5Ftype_5Fis_5Fpair_3C_20T_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1ele__type__is__pair.html">zeroerr::detail::ele_type_is_pair&lt; T, typename &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Aele_5Ftype_5Fis_5Fpair_3C_20T_2C_20has_5Fpair_5Ftype_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Aele_5Ftype_5Fis_5Fpair_3C_20T_2C_20has_5Fpair_5Ftype_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1ele__type__is__pair_3_01T_00_01has__pair__type_3_01T_01_4_01_4.html">zeroerr::detail::ele_type_is_pair&lt; T, has_pair_type&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20T_2C_20V_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20T_2C_20V_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1to__store__type.html">zeroerr::detail::to_store_type&lt; T, V &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20const_20char_20_2A_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20const_20char_20_2A_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1to__store__type_3_01const_01char_01_5_01_4.html">zeroerr::detail::to_store_type&lt; const char * &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20const_20char_28_26_29_5B_5D_3E" id="r_zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20const_20char_28_26_29_5B_5D_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1to__store__type_3_01const_01char_07_6_08_0f_0e_4.html">zeroerr::detail::to_store_type&lt; const char(&amp;)[]&gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20T_20_26_2C_20is_5Fnot_5Farray_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20T_20_26_2C_20is_5Fnot_5Farray_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1to__store__type_3_01T_01_6_00_01is__not__array_3_01T_01_4_01_4.html">zeroerr::detail::to_store_type&lt; T &amp;, is_not_array&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20T_20_26_26_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Ato_5Fstore_5Ftype_3C_20T_20_26_26_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1to__store__type_3_01T_01_6_6_01_4.html">zeroerr::detail::to_store_type&lt; T &amp;&amp; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Avisit_5Fimpl_3C_20I_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Avisit_5Fimpl_3C_20I_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1visit__impl.html">zeroerr::detail::visit_impl&lt; I &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Avisit_5Fimpl_3C_200_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Avisit_5Fimpl_3C_200_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1visit__impl_3_010_01_4.html">zeroerr::detail::visit_impl&lt; 0 &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Avisit2_5Fimpl_3C_20I_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Avisit2_5Fimpl_3C_20I_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1visit2__impl.html">zeroerr::detail::visit2_impl&lt; I &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Avisit2_5Fimpl_3C_200_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Avisit2_5Fimpl_3C_200_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1visit2__impl_3_010_01_4.html">zeroerr::detail::visit2_impl&lt; 0 &gt;</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+命名空间</h2></td></tr>
+<tr class="memitem:zeroerr" id="r_zeroerr"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html">zeroerr</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail" id="r_zeroerr_3A_3Adetail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html">zeroerr::detail</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Atuple_5Fadl" id="r_zeroerr_3A_3Adetail_3A_3Atuple_5Fadl"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail_1_1tuple__adl.html">zeroerr::detail::tuple_adl</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+宏定义</h2></td></tr>
+<tr class="memitem:a85bc130fb2471b3852051b017960406f" id="r_a85bc130fb2471b3852051b017960406f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85bc130fb2471b3852051b017960406f">_LIBCPP_REMOVE_TRANSITIVE_INCLUDES</a></td></tr>
+<tr class="memitem:adca2082eda0b29e67dd3588186120d55" id="r_adca2082eda0b29e67dd3588186120d55"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adca2082eda0b29e67dd3588186120d55">ZEROERR_ENABLE_IF</a>(x)</td></tr>
+<tr class="memitem:a74931f8a27a626d536841cf3397f88b0" id="r_a74931f8a27a626d536841cf3397f88b0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74931f8a27a626d536841cf3397f88b0">ZEROERR_IS_INT</a>&#160;&#160;&#160;std::is_integral&lt;T&gt;::value</td></tr>
+<tr class="memitem:a529842b3aaa7966cafae8b6c64554a64" id="r_a529842b3aaa7966cafae8b6c64554a64"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a529842b3aaa7966cafae8b6c64554a64">ZEROERR_IS_FLOAT</a>&#160;&#160;&#160;std::is_floating_point&lt;T&gt;::value</td></tr>
+<tr class="memitem:a1c3246b06e4850d6cb20e89a9692a7c2" id="r_a1c3246b06e4850d6cb20e89a9692a7c2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c3246b06e4850d6cb20e89a9692a7c2">ZEROERR_IS_ENUM</a>&#160;&#160;&#160;std::is_enum&lt;T&gt;::value</td></tr>
+<tr class="memitem:a3f3860d50e195f0e4b6581ebadef21c1" id="r_a3f3860d50e195f0e4b6581ebadef21c1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f3860d50e195f0e4b6581ebadef21c1">ZEROERR_IS_CONTAINER</a>&#160;&#160;&#160;detail::is_container&lt;T&gt;::value</td></tr>
+<tr class="memitem:a8df4005aee6f7b0be253509bbd339111" id="r_a8df4005aee6f7b0be253509bbd339111"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8df4005aee6f7b0be253509bbd339111">ZEROERR_IS_STRING</a>&#160;&#160;&#160;detail::is_string&lt;T&gt;::value</td></tr>
+<tr class="memitem:a7bf1f3b985dede8bb51a79bda5dcb8fe" id="r_a7bf1f3b985dede8bb51a79bda5dcb8fe"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bf1f3b985dede8bb51a79bda5dcb8fe">ZEROERR_IS_POINTER</a>&#160;&#160;&#160;(std::is_pointer&lt;T&gt;::value || std::is_same&lt;T, std::nullptr_t&gt;::value)</td></tr>
+<tr class="memitem:a831591a2143838ccdb0095616cd5dbe7" id="r_a831591a2143838ccdb0095616cd5dbe7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a831591a2143838ccdb0095616cd5dbe7">ZEROERR_IS_CHAR</a>&#160;&#160;&#160;std::is_same&lt;T, char&gt;::value</td></tr>
+<tr class="memitem:a89e89592c433083bca540ba29979c70f" id="r_a89e89592c433083bca540ba29979c70f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89e89592c433083bca540ba29979c70f">ZEROERR_IS_WCHAR</a>&#160;&#160;&#160;std::is_same&lt;T, wchar_t&gt;::value</td></tr>
+<tr class="memitem:a7d8d6678574ae3dcf38859ac498f4736" id="r_a7d8d6678574ae3dcf38859ac498f4736"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d8d6678574ae3dcf38859ac498f4736">ZEROERR_IS_CLASS</a>&#160;&#160;&#160;std::is_class&lt;T&gt;::value</td></tr>
+<tr class="memitem:a818a1689215604187b3b96892ecd848e" id="r_a818a1689215604187b3b96892ecd848e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a818a1689215604187b3b96892ecd848e">ZEROERR_IS_STREAMABLE</a>&#160;&#160;&#160;detail::is_streamable&lt;<a class="el" href="classzeroerr_1_1StringBuffer.html">zeroerr::StringBuffer</a>, T&gt;::value</td></tr>
+<tr class="memitem:af473cad300ad31c72b1bf69e694d0b2b" id="r_af473cad300ad31c72b1bf69e694d0b2b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af473cad300ad31c72b1bf69e694d0b2b">ZEROERR_IS_ARRAY</a>&#160;&#160;&#160;detail::is_array&lt;T&gt;::value</td></tr>
+<tr class="memitem:acdb472951f9a2eb2e70a5a0206f76f2d" id="r_acdb472951f9a2eb2e70a5a0206f76f2d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdb472951f9a2eb2e70a5a0206f76f2d">ZEROERR_IS_COMPLEX</a>&#160;&#160;&#160;detail::is_complex&lt;T&gt;::value</td></tr>
+<tr class="memitem:acf9a8a8d3150a1b64372f5c02aac6d3b" id="r_acf9a8a8d3150a1b64372f5c02aac6d3b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf9a8a8d3150a1b64372f5c02aac6d3b">ZEROERR_IS_BOOL</a>&#160;&#160;&#160;std::is_same&lt;T, bool&gt;::value</td></tr>
+<tr class="memitem:ac8bbdb14b3aa25e5c404e0c23a46fbe3" id="r_ac8bbdb14b3aa25e5c404e0c23a46fbe3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8bbdb14b3aa25e5c404e0c23a46fbe3">ZEROERR_IS_AUTOPTR</a>&#160;&#160;&#160;detail::is_pointer_like&lt;T&gt;::value</td></tr>
+<tr class="memitem:a193cb5720732948b95a4346e59f3dd2c" id="r_a193cb5720732948b95a4346e59f3dd2c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a193cb5720732948b95a4346e59f3dd2c">ZEROERR_IS_MAP</a>&#160;&#160;&#160;detail::ele_type_is_pair&lt;T&gt;::value</td></tr>
+<tr class="memitem:a43647f99c224e02009c4cf486da0b112" id="r_a43647f99c224e02009c4cf486da0b112"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43647f99c224e02009c4cf486da0b112">ZEROERR_IS_POD</a>&#160;&#160;&#160;std::is_standard_layout&lt;T&gt;::value</td></tr>
+<tr class="memitem:aad2a009555148e09324ce0c9fcdfb0b8" id="r_aad2a009555148e09324ce0c9fcdfb0b8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad2a009555148e09324ce0c9fcdfb0b8">ZEROERR_IS_EXT</a>&#160;&#160;&#160;detail::has_extension&lt;T&gt;::value</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+类型定义</h2></td></tr>
+<tr class="memitem:a3b4d4235faed81267b6256c1841b9e0c" id="r_a3b4d4235faed81267b6256c1841b9e0c"><td class="memTemplParams" colspan="2">template&lt;typename... Ts&gt; </td></tr>
+<tr class="memitem:a3b4d4235faed81267b6256c1841b9e0c template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a3b4d4235faed81267b6256c1841b9e0c">zeroerr::detail::void_t</a> = void</td></tr>
+<tr class="memitem:a78184aac2a63a9b05352790ff4b30fee" id="r_a78184aac2a63a9b05352790ff4b30fee"><td class="memTemplParams" colspan="2">template&lt;typename S, typename T&gt; </td></tr>
+<tr class="memitem:a78184aac2a63a9b05352790ff4b30fee template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a78184aac2a63a9b05352790ff4b30fee">zeroerr::detail::has_stream_operator</a> = <a class="el" href="namespacezeroerr_1_1detail.html#a3b4d4235faed81267b6256c1841b9e0c">void_t</a>&lt;decltype(std::declval&lt;S&amp;&gt;() &lt;&lt; std::declval&lt;const T&amp;&gt;())&gt;</td></tr>
+<tr class="memitem:aa5f317dbff7666b1d6ca6a60eb6efe91" id="r_aa5f317dbff7666b1d6ca6a60eb6efe91"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:aa5f317dbff7666b1d6ca6a60eb6efe91 template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#aa5f317dbff7666b1d6ca6a60eb6efe91">zeroerr::detail::has_begin_end</a></td></tr>
+<tr class="memitem:a8e16e7bfc6e64bc7c82a701c687bc90b" id="r_a8e16e7bfc6e64bc7c82a701c687bc90b"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a8e16e7bfc6e64bc7c82a701c687bc90b template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a8e16e7bfc6e64bc7c82a701c687bc90b">zeroerr::detail::has_begin_end_find_insert</a></td></tr>
+<tr class="memitem:a5279880cf667884640318212fb59df3b" id="r_a5279880cf667884640318212fb59df3b"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a5279880cf667884640318212fb59df3b template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a5279880cf667884640318212fb59df3b">zeroerr::detail::has_pair_type</a></td></tr>
+<tr class="memitem:aa78250d820c98c618c8ebedf9ffda6f5" id="r_aa78250d820c98c618c8ebedf9ffda6f5"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:aa78250d820c98c618c8ebedf9ffda6f5 template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#aa78250d820c98c618c8ebedf9ffda6f5">zeroerr::detail::is_not_array</a> = typename std::enable_if&lt;!std::is_array&lt;T&gt;::value&gt;::type</td></tr>
+<tr class="memitem:af8740c9d73a40014beef877259c6381c" id="r_af8740c9d73a40014beef877259c6381c"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:af8740c9d73a40014beef877259c6381c template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#af8740c9d73a40014beef877259c6381c">zeroerr::detail::to_store_type_t</a> = typename <a class="el" href="structzeroerr_1_1detail_1_1to__store__type.html">to_store_type</a>&lt;T&gt;::type</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+函数</h2></td></tr>
+<tr class="memitem:a4ab543d437cd3047b2d10e242dd273f1" id="r_a4ab543d437cd3047b2d10e242dd273f1"><td class="memTemplParams" colspan="2">template&lt;std::size_t I, typename T&gt; </td></tr>
+<tr class="memitem:a4ab543d437cd3047b2d10e242dd273f1 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail_1_1tuple__adl.html#a4ab543d437cd3047b2d10e242dd273f1">zeroerr::detail::tuple_adl::tuple_get</a> (T &amp;&amp;value) -&gt; decltype(<a class="el" href="namespacezeroerr_1_1detail.html#a85f9a9f217da2d0233732103f7a4f770">get</a>&lt; I &gt;(std::forward&lt; T &gt;(value)))</td></tr>
+<tr class="memitem:ae43dc9be38e651bf05924ea375c31b3c" id="r_ae43dc9be38e651bf05924ea375c31b3c"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned... I&gt; </td></tr>
+<tr class="memitem:ae43dc9be38e651bf05924ea375c31b3c template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#ae43dc9be38e651bf05924ea375c31b3c">zeroerr::detail::tuple_gets_exist</a> (<a class="el" href="structzeroerr_1_1detail_1_1seq.html">seq</a>&lt; I... &gt;) -&gt; <a class="el" href="namespacezeroerr_1_1detail.html#a3b4d4235faed81267b6256c1841b9e0c">void_t</a>&lt; decltype(<a class="el" href="namespacezeroerr_1_1detail.html#a4ab543d437cd3047b2d10e242dd273f1">tuple_get</a>&lt; I &gt;(std::declval&lt; const T &amp; &gt;()))... &gt;</td></tr>
+<tr class="memitem:abf7c6ffe77251c16db82687b19e34158" id="r_abf7c6ffe77251c16db82687b19e34158"><td class="memTemplParams" colspan="2">template&lt;typename F, typename T&gt; </td></tr>
+<tr class="memitem:abf7c6ffe77251c16db82687b19e34158 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#abf7c6ffe77251c16db82687b19e34158">zeroerr::detail::visit_at</a> (T &amp;tup, size_t idx, F &amp;&amp;fun)</td></tr>
+<tr class="memitem:a72d3caaa11ae3dc26955a9981f52c60a" id="r_a72d3caaa11ae3dc26955a9981f52c60a"><td class="memTemplParams" colspan="2">template&lt;typename F, typename T1, typename T2&gt; </td></tr>
+<tr class="memitem:a72d3caaa11ae3dc26955a9981f52c60a template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a72d3caaa11ae3dc26955a9981f52c60a">zeroerr::detail::visit2_at</a> (T1 &amp;tup1, T2 &amp;tup2, size_t idx, F &amp;&amp;fun)</td></tr>
+<tr class="memitem:a4ab543d437cd3047b2d10e242dd273f1" id="r_a4ab543d437cd3047b2d10e242dd273f1"><td class="memTemplParams" colspan="2">template&lt;std::size_t I, typename T&gt; </td></tr>
+<tr class="memitem:a4ab543d437cd3047b2d10e242dd273f1 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a4ab543d437cd3047b2d10e242dd273f1">zeroerr::detail::tuple_get</a> (T &amp;&amp;value) -&gt; decltype(<a class="el" href="namespacezeroerr_1_1detail.html#a85f9a9f217da2d0233732103f7a4f770">get</a>&lt; I &gt;(std::forward&lt; T &gt;(value)))</td></tr>
+</table>
+<a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">宏定义说明</h2>
+<a id="a85bc130fb2471b3852051b017960406f" name="a85bc130fb2471b3852051b017960406f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a85bc130fb2471b3852051b017960406f">&#9670;&#160;</a></span>_LIBCPP_REMOVE_TRANSITIVE_INCLUDES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define _LIBCPP_REMOVE_TRANSITIVE_INCLUDES</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adca2082eda0b29e67dd3588186120d55" name="adca2082eda0b29e67dd3588186120d55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adca2082eda0b29e67dd3588186120d55">&#9670;&#160;</a></span>ZEROERR_ENABLE_IF</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_ENABLE_IF</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>值:</b><div class="fragment"><div class="line">    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;    \</div>
+<div class="line">    <span class="keyword">typename</span> std::enable_if&lt;x, void&gt;::type</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="af473cad300ad31c72b1bf69e694d0b2b" name="af473cad300ad31c72b1bf69e694d0b2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af473cad300ad31c72b1bf69e694d0b2b">&#9670;&#160;</a></span>ZEROERR_IS_ARRAY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_ARRAY&#160;&#160;&#160;detail::is_array&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac8bbdb14b3aa25e5c404e0c23a46fbe3" name="ac8bbdb14b3aa25e5c404e0c23a46fbe3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8bbdb14b3aa25e5c404e0c23a46fbe3">&#9670;&#160;</a></span>ZEROERR_IS_AUTOPTR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_AUTOPTR&#160;&#160;&#160;detail::is_pointer_like&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acf9a8a8d3150a1b64372f5c02aac6d3b" name="acf9a8a8d3150a1b64372f5c02aac6d3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf9a8a8d3150a1b64372f5c02aac6d3b">&#9670;&#160;</a></span>ZEROERR_IS_BOOL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_BOOL&#160;&#160;&#160;std::is_same&lt;T, bool&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a831591a2143838ccdb0095616cd5dbe7" name="a831591a2143838ccdb0095616cd5dbe7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a831591a2143838ccdb0095616cd5dbe7">&#9670;&#160;</a></span>ZEROERR_IS_CHAR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_CHAR&#160;&#160;&#160;std::is_same&lt;T, char&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7d8d6678574ae3dcf38859ac498f4736" name="a7d8d6678574ae3dcf38859ac498f4736"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d8d6678574ae3dcf38859ac498f4736">&#9670;&#160;</a></span>ZEROERR_IS_CLASS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_CLASS&#160;&#160;&#160;std::is_class&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acdb472951f9a2eb2e70a5a0206f76f2d" name="acdb472951f9a2eb2e70a5a0206f76f2d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acdb472951f9a2eb2e70a5a0206f76f2d">&#9670;&#160;</a></span>ZEROERR_IS_COMPLEX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_COMPLEX&#160;&#160;&#160;detail::is_complex&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3f3860d50e195f0e4b6581ebadef21c1" name="a3f3860d50e195f0e4b6581ebadef21c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f3860d50e195f0e4b6581ebadef21c1">&#9670;&#160;</a></span>ZEROERR_IS_CONTAINER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_CONTAINER&#160;&#160;&#160;detail::is_container&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1c3246b06e4850d6cb20e89a9692a7c2" name="a1c3246b06e4850d6cb20e89a9692a7c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c3246b06e4850d6cb20e89a9692a7c2">&#9670;&#160;</a></span>ZEROERR_IS_ENUM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_ENUM&#160;&#160;&#160;std::is_enum&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aad2a009555148e09324ce0c9fcdfb0b8" name="aad2a009555148e09324ce0c9fcdfb0b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad2a009555148e09324ce0c9fcdfb0b8">&#9670;&#160;</a></span>ZEROERR_IS_EXT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_EXT&#160;&#160;&#160;detail::has_extension&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a529842b3aaa7966cafae8b6c64554a64" name="a529842b3aaa7966cafae8b6c64554a64"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a529842b3aaa7966cafae8b6c64554a64">&#9670;&#160;</a></span>ZEROERR_IS_FLOAT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_FLOAT&#160;&#160;&#160;std::is_floating_point&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a74931f8a27a626d536841cf3397f88b0" name="a74931f8a27a626d536841cf3397f88b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a74931f8a27a626d536841cf3397f88b0">&#9670;&#160;</a></span>ZEROERR_IS_INT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_INT&#160;&#160;&#160;std::is_integral&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a193cb5720732948b95a4346e59f3dd2c" name="a193cb5720732948b95a4346e59f3dd2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a193cb5720732948b95a4346e59f3dd2c">&#9670;&#160;</a></span>ZEROERR_IS_MAP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_MAP&#160;&#160;&#160;detail::ele_type_is_pair&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a43647f99c224e02009c4cf486da0b112" name="a43647f99c224e02009c4cf486da0b112"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43647f99c224e02009c4cf486da0b112">&#9670;&#160;</a></span>ZEROERR_IS_POD</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_POD&#160;&#160;&#160;std::is_standard_layout&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7bf1f3b985dede8bb51a79bda5dcb8fe" name="a7bf1f3b985dede8bb51a79bda5dcb8fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7bf1f3b985dede8bb51a79bda5dcb8fe">&#9670;&#160;</a></span>ZEROERR_IS_POINTER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_POINTER&#160;&#160;&#160;(std::is_pointer&lt;T&gt;::value || std::is_same&lt;T, std::nullptr_t&gt;::value)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a818a1689215604187b3b96892ecd848e" name="a818a1689215604187b3b96892ecd848e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a818a1689215604187b3b96892ecd848e">&#9670;&#160;</a></span>ZEROERR_IS_STREAMABLE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_STREAMABLE&#160;&#160;&#160;detail::is_streamable&lt;<a class="el" href="classzeroerr_1_1StringBuffer.html">zeroerr::StringBuffer</a>, T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8df4005aee6f7b0be253509bbd339111" name="a8df4005aee6f7b0be253509bbd339111"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8df4005aee6f7b0be253509bbd339111">&#9670;&#160;</a></span>ZEROERR_IS_STRING</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_STRING&#160;&#160;&#160;detail::is_string&lt;T&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a89e89592c433083bca540ba29979c70f" name="a89e89592c433083bca540ba29979c70f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89e89592c433083bca540ba29979c70f">&#9670;&#160;</a></span>ZEROERR_IS_WCHAR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_IS_WCHAR&#160;&#160;&#160;std::is_same&lt;T, wchar_t&gt;::value</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a href="dir_292fa00f64564de7e9a3f77fe9ca80aa.html">zeroerr</a></li><li class="navelem"><a href="dir_fe7eac5579a524367d6d162a6d748259.html">internal</a></li><li class="navelem"><a href="typetraits_8h.html">typetraits.h</a></li>
+    <li class="footer">制作者 <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
+  </ul>
+</div>
+</body>
+</html>

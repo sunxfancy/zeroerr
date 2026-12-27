@@ -1,0 +1,15 @@
+<map id="zeroerr::LogMessageImpl&lt; T &gt;" name="zeroerr::LogMessageImpl&lt; T &gt;">
+<area shape="rect" id="Node000001" title="LogMessageImpl is the implementation of the LogMessage." alt="" coords="884,123,1108,151"/>
+<area shape="rect" id="Node000002" href="$structzeroerr_1_1LogMessage.html" title="LogMessage is a class to store the log message." alt="" coords="594,76,750,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="766,101,898,122,892,123,766,106"/>
+<area shape="rect" id="Node000003" href="$structzeroerr_1_1LogInfo.html" title="LogInfo is a struct to store the meta data of the log message." alt="" coords="322,48,445,76"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="461,67,596,82,591,83,461,72"/>
+<area shape="rect" id="Node000004" href="$classzeroerr_1_1LogFields.html" title=" " alt="" coords="38,5,175,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="190,35,324,53,319,56,191,41"/>
+<area shape="rect" id="Node000005" href="$classzeroerr_1_1detail_1_1List.html" title=" " alt="" coords="5,75,208,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="222,84,284,77,324,73,319,74,285,82,224,89"/>
+<area shape="rect" id="Node000006" href="$structzeroerr_1_1Timestamp.html" title=" " alt="" coords="309,104,458,132"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="473,108,520,103,596,98,591,99,520,109,474,113"/>
+<area shape="rect" id="Node000007" href="$structzeroerr_1_1detail_1_1LogArguments.html" title=" " alt="" coords="544,129,800,190"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="816,147,881,145,887,145,816,152"/>
+</map>

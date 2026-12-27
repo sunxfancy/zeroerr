@@ -1,0 +1,283 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.15.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<!-- BEGIN opengraph metadata -->
+<meta property="og:title" content="Doxygen Awesome" />
+<meta property="og:image" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta property="og:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<meta property="og:url" content="https://jothepro.github.io/doxygen-awesome-css/" />
+<!-- END opengraph metadata -->
+<!-- BEGIN twitter metadata -->
+<meta name="twitter:image:src" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta name="twitter:title" content="Doxygen Awesome" />
+<meta name="twitter:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<!-- END twitter metadata -->
+<title>ZeroErr: include/zeroerr/domains/arbitrary.h File Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" type="image/svg+xml" href="logo.drawio.svg"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript" src="doxygen-awesome-tabs.js"></script>
+<script type="text/javascript" src="toggle-alternative-theme.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+    DoxygenAwesomeDarkModeToggle.init()
+    DoxygenAwesomeParagraphLink.init()
+    DoxygenAwesomeInteractiveToc.init()
+    DoxygenAwesomeTabs.init()
+</script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom-alternative.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<!-- https://tholman.com/github-corners/ -->
+<a href="https://github.com/sunxfancy/zeroerr" class="github-corner" title="View source on GitHub" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 250 250" width="40" height="40" style="position: absolute; top: 0; border: 0; right: 0; z-index: 99;" aria-hidden="true">
+    <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ZeroErr
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+<div class="languageSwitch"><button onclick="switch_language()">中/En</button></div>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.15.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','Search',true);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(function(){initNavTree('arbitrary_8h.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">arbitrary.h File Reference</div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><code>#include &quot;<a class="el" href="config_8h_source.html">zeroerr/internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="typetraits_8h_source.html">zeroerr/internal/typetraits.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="aggregate__of_8h_source.html">zeroerr/domains/aggregate_of.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="container__of_8h_source.html">zeroerr/domains/container_of.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="domain_8h_source.html">zeroerr/domains/domain.h</a>&quot;</code><br />
+<code>#include &lt;limits&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
+</div><div class="textblock"><div class="dynheader">
+Include dependency graph for arbitrary.h:</div>
+<div class="dyncontent">
+<div class="center"><img src="arbitrary_8h__incl.png" border="0" usemap="#ainclude_2zeroerr_2domains_2arbitrary_8h" loading="lazy" alt=""/></div>
+<map name="ainclude_2zeroerr_2domains_2arbitrary_8h" id="ainclude_2zeroerr_2domains_2arbitrary_8h">
+<area shape="rect" title=" " alt="" coords="764,5,942,50"/>
+<area shape="rect" href="config_8h.html" title=" " alt="" coords="858,401,1035,428"/>
+<area shape="poly" title=" " alt="" coords="943,37,1011,53,1045,66,1077,82,1105,101,1127,125,1141,153,1147,186,1147,265,1143,290,1133,312,1118,332,1100,350,1055,378,1009,398,1008,393,1053,373,1096,346,1114,329,1129,310,1138,288,1141,264,1141,186,1136,155,1122,128,1101,105,1074,86,1043,71,1010,59,943,42"/>
+<area shape="rect" href="typetraits_8h.html" title=" " alt="" coords="93,325,294,353"/>
+<area shape="poly" title=" " alt="" coords="761,34,620,45,457,59,317,77,269,88,243,100,224,122,210,148,200,177,194,206,190,263,192,311,187,309,184,263,188,205,195,175,205,146,220,119,240,96,267,83,316,72,456,53,619,40,766,32"/>
+<area shape="rect" title=" " alt="" coords="133,476,192,504"/>
+<area shape="poly" title=" " alt="" coords="761,31,652,38,514,50,363,70,214,101,177,108,140,111,73,117,47,123,26,136,13,156,8,186,8,340,11,362,19,382,47,418,83,447,122,469,116,471,80,451,43,422,14,385,6,364,3,340,3,186,8,154,22,132,45,118,72,111,140,106,176,102,213,95,362,64,513,44,652,33,766,29"/>
+<area shape="rect" href="aggregate__of_8h.html" title=" " alt="" coords="254,98,482,126"/>
+<area shape="poly" title=" " alt="" coords="762,46,462,97,460,92,766,42"/>
+<area shape="rect" href="domain_8h.html" title=" " alt="" coords="682,174,875,201"/>
+<area shape="poly" title=" " alt="" coords="837,48,806,99,795,130,786,160,782,157,790,128,802,97,833,52"/>
+<area shape="rect" href="container__of_8h.html" title=" " alt="" coords="816,98,1040,126"/>
+<area shape="poly" title=" " alt="" coords="874,48,908,86,903,86,872,53"/>
+<area shape="rect" title=" " alt="" coords="1048,174,1106,201"/>
+<area shape="poly" title=" " alt="" coords="943,39,1002,60,1030,76,1054,96,1071,126,1078,160,1074,157,1066,128,1050,100,1027,80,1000,64,943,44"/>
+<area shape="rect" title=" " alt="" coords="1182,98,1258,126"/>
+<area shape="poly" title=" " alt="" coords="943,46,1169,98,1164,99,943,52"/>
+<area shape="poly" title=" " alt="" coords="293,348,312,350,844,401,842,406,312,355,294,353"/>
+<area shape="rect" href="string_8h.html" title=" " alt="" coords="301,401,422,428"/>
+<area shape="poly" title=" " alt="" coords="224,351,320,393,315,395,223,356"/>
+<area shape="rect" title=" " alt="" coords="220,476,289,504"/>
+<area shape="poly" title=" " alt="" coords="200,351,246,462,241,462,197,355"/>
+<area shape="rect" title=" " alt="" coords="426,476,518,504"/>
+<area shape="poly" title=" " alt="" coords="277,351,369,371,408,384,435,399,457,428,469,462,464,460,452,431,432,403,406,389,368,376,277,356"/>
+<area shape="poly" title=" " alt="" coords="193,352,171,462,166,460,188,354"/>
+<area shape="poly" title=" " alt="" coords="345,428,287,470,285,465,340,430"/>
+<area shape="rect" title=" " alt="" coords="316,476,402,504"/>
+<area shape="poly" title=" " alt="" coords="363,427,362,462,358,459,359,431"/>
+<area shape="poly" title=" " alt="" coords="382,426,443,468,437,467,380,431"/>
+<area shape="poly" title=" " alt="" coords="328,429,207,475,206,470,323,429"/>
+<area shape="poly" title=" " alt="" coords="363,124,348,170,333,230,330,263,332,295,341,325,358,351,380,363,423,373,551,390,704,401,846,410,840,410,703,406,551,395,422,378,379,368,354,355,336,327,327,296,324,263,327,229,342,168,360,128"/>
+<area shape="poly" title=" " alt="" coords="342,128,316,149,286,175,260,209,238,246,206,312,202,309,233,244,256,206,282,172,312,145,346,124"/>
+<area shape="poly" title=" " alt="" coords="252,124,186,139,153,151,123,165,97,183,77,205,63,231,59,262,59,340,66,378,85,412,109,441,136,466,130,467,106,445,80,415,61,379,53,340,53,262,58,230,72,202,93,179,120,161,151,146,184,134,256,120"/>
+<area shape="poly" title=" " alt="" coords="442,124,692,169,687,172,442,129"/>
+<area shape="rect" title=" " alt="" coords="368,325,422,353"/>
+<area shape="poly" title=" " alt="" coords="371,124,394,310,389,309,368,128"/>
+<area shape="poly" title=" " alt="" coords="809,199,846,218,886,246,923,281,938,301,951,324,957,356,955,388,951,384,952,356,945,326,934,304,919,284,882,250,843,223,809,204"/>
+<area shape="rect" href="rng_8h.html" title=" " alt="" coords="700,249,858,277"/>
+<area shape="poly" title=" " alt="" coords="780,200,781,235,776,232,777,204"/>
+<area shape="rect" href="serialization_8h.html" title=" " alt="" coords="451,249,669,277"/>
+<area shape="poly" title=" " alt="" coords="737,203,614,247,612,242,742,201"/>
+<area shape="poly" title=" " alt="" coords="840,275,885,293,905,307,923,323,940,353,947,387,943,384,935,355,919,327,902,311,882,298,840,280"/>
+<area shape="poly" title=" " alt="" coords="782,276,782,316,776,337,763,355,746,367,724,376,669,388,604,392,533,392,394,390,335,394,290,403,261,416,234,433,189,468,186,464,231,429,259,412,288,398,334,388,394,385,533,387,604,387,668,382,722,371,743,362,759,351,771,334,777,315,779,280"/>
+<area shape="rect" title=" " alt="" coords="598,325,663,353"/>
+<area shape="poly" title=" " alt="" coords="755,277,671,320,669,315,750,278"/>
+<area shape="rect" title=" " alt="" coords="688,325,750,353"/>
+<area shape="poly" title=" " alt="" coords="770,276,741,315,738,311,766,279"/>
+<area shape="poly" title=" " alt="" coords="561,275,568,314,576,334,588,351,606,362,630,372,694,387,769,398,845,408,840,408,769,403,693,392,629,377,603,367,585,355,571,337,563,316,558,280"/>
+<area shape="poly" title=" " alt="" coords="492,279,275,324,274,319,496,276"/>
+<area shape="poly" title=" " alt="" coords="545,277,392,394,389,389,540,278"/>
+<area shape="poly" title=" " alt="" coords="557,276,485,464,480,460,553,278"/>
+<area shape="poly" title=" " alt="" coords="573,275,610,314,605,313,572,280"/>
+<area shape="poly" title=" " alt="" coords="589,275,679,318,674,318,588,280"/>
+<area shape="poly" title=" " alt="" coords="533,276,437,322,435,317,528,279"/>
+<area shape="rect" title=" " alt="" coords="824,325,909,353"/>
+<area shape="poly" title=" " alt="" coords="615,275,812,323,806,324,615,280"/>
+<area shape="poly" title=" " alt="" coords="935,124,950,164,965,220,975,286,976,320,972,353,961,388,957,384,967,352,970,319,970,286,960,221,945,165,932,129"/>
+<area shape="poly" title=" " alt="" coords="863,127,671,176,549,213,429,253,242,321,240,317,427,248,547,208,670,171,868,125"/>
+<area shape="poly" title=" " alt="" coords="904,125,820,169,818,164,899,127"/>
+<area shape="poly" title=" " alt="" coords="927,124,876,312,872,308,922,128"/>
+<area shape="poly" title=" " alt="" coords="955,124,1040,167,1035,167,954,129"/>
+</map>
+</div>
+</div><div class="textblock"><div class="dynheader">
+This graph shows which files directly or indirectly include this file:</div>
+<div class="dyncontent">
+<div class="center"><img src="arbitrary_8h__dep__incl.png" border="0" usemap="#ainclude_2zeroerr_2domains_2arbitrary_8hdep" loading="lazy" alt=""/></div>
+<map name="ainclude_2zeroerr_2domains_2arbitrary_8hdep" id="ainclude_2zeroerr_2domains_2arbitrary_8hdep">
+<area shape="rect" title=" " alt="" coords="9,5,188,50"/>
+<area shape="rect" href="fuzztest_8h.html" title=" " alt="" coords="5,98,192,126"/>
+<area shape="poly" title=" " alt="" coords="100,63,101,98,96,97,97,68"/>
+<area shape="rect" href="fuzztest_8cpp.html" title=" " alt="" coords="37,174,160,201"/>
+<area shape="poly" title=" " alt="" coords="100,140,101,174,96,172,97,143"/>
+</map>
+</div>
+</div>
+<p><a href="arbitrary_8h_source.html">Go to the source code of this file.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_20N_2C_20typename_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_20N_2C_20typename_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary.html">zeroerr::Arbitrary&lt; T, N, typename &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classzeroerr_1_1Arbitrary.html" title="Arbitrary is a domain that generates random values of a given type.">Arbitrary</a> is a domain that generates random values of a given type.  <a href="classzeroerr_1_1Arbitrary.html#details">More...</a><br /></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_200_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_200_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1Arbitrary_3_01T_00_010_01_4.html">zeroerr::Arbitrary&lt; T, 0 &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20bool_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20bool_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01bool_01_4.html">zeroerr::Arbitrary&lt; bool &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Funsigned_5Fint_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Funsigned_5Fint_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__unsigned__int_3_01T_01_4_01_4.html">zeroerr::Arbitrary&lt; T, 2, is_unsigned_int&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Fsigned_5Fint_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Fsigned_5Fint_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__signed__int_3_01T_01_4_01_4.html">zeroerr::Arbitrary&lt; T, 2, is_signed_int&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Ffloat_5Fpoint_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Ffloat_5Fpoint_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__float__point_3_01T_01_4_01_4.html">zeroerr::Arbitrary&lt; T, 2, is_float_point&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Fstring_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Fstring_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__string_3_01T_01_4_01_4.html">zeroerr::Arbitrary&lt; T, 2, is_string&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_201_2C_20is_5Fassociative_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_201_2C_20is_5Fassociative_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01T_00_011_00_01is__associative_3_01T_01_4_01_4.html">zeroerr::Arbitrary&lt; T, 1, is_associative&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_201_2C_20is_5Fmodifiable_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_201_2C_20is_5Fmodifiable_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01T_00_011_00_01is__modifiable_3_01T_01_4_01_4.html">zeroerr::Arbitrary&lt; T, 1, is_modifiable&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20std_3A_3Apair_3C_20T_2C_20U_20_3E_2C_201_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20std_3A_3Apair_3C_20T_2C_20U_20_3E_2C_201_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01std_1_1pair_3_01T_00_01U_01_4_00_011_01_4.html">zeroerr::Arbitrary&lt; std::pair&lt; T, U &gt;, 1 &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20std_3A_3Atuple_3C_20T_2E_2E_2E_20_3E_2C_201_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20std_3A_3Atuple_3C_20T_2E_2E_2E_20_3E_2C_201_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01std_1_1tuple_3_01T_8_8_8_01_4_00_011_01_4.html">zeroerr::Arbitrary&lt; std::tuple&lt; T... &gt;, 1 &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20const_20T_2C_202_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20const_20T_2C_202_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01const_01T_00_012_01_4.html">zeroerr::Arbitrary&lt; const T, 2 &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Fenum_5Ftype_3C_20T_20_3E_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20T_2C_202_2C_20is_5Fenum_5Ftype_3C_20T_20_3E_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01T_00_012_00_01is__enum__type_3_01T_01_4_01_4.html">zeroerr::Arbitrary&lt; T, 2, is_enum_type&lt; T &gt; &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3ASmartPointerDomain_3C_20Ptr_2C_20Inner_20_3E" id="r_zeroerr_3A_3ASmartPointerDomain_3C_20Ptr_2C_20Inner_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1SmartPointerDomain.html">zeroerr::SmartPointerDomain&lt; Ptr, Inner &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20std_3A_3Aunique_5Fptr_3C_20T_20_3E_2C_201_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20std_3A_3Aunique_5Fptr_3C_20T_20_3E_2C_201_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01std_1_1unique__ptr_3_01T_01_4_00_011_01_4.html">zeroerr::Arbitrary&lt; std::unique_ptr&lt; T &gt;, 1 &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AArbitrary_3C_20std_3A_3Ashared_5Fptr_3C_20T_20_3E_2C_201_20_3E" id="r_zeroerr_3A_3AArbitrary_3C_20std_3A_3Ashared_5Fptr_3C_20T_20_3E_2C_201_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classzeroerr_1_1Arbitrary_3_01std_1_1shared__ptr_3_01T_01_4_00_011_01_4.html">zeroerr::Arbitrary&lt; std::shared_ptr&lt; T &gt;, 1 &gt;</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:zeroerr" id="r_zeroerr"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html">zeroerr</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a4f728ed9adfc3d892d97c33252c57bd1" id="r_a4f728ed9adfc3d892d97c33252c57bd1"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a4f728ed9adfc3d892d97c33252c57bd1 template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a4f728ed9adfc3d892d97c33252c57bd1">zeroerr::is_unsigned_int</a></td></tr>
+<tr class="memitem:aae9c2520e66cf1ad48a0f74d700ecd1a" id="r_aae9c2520e66cf1ad48a0f74d700ecd1a"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:aae9c2520e66cf1ad48a0f74d700ecd1a template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#aae9c2520e66cf1ad48a0f74d700ecd1a">zeroerr::is_signed_int</a></td></tr>
+<tr class="memitem:adac25981033f67b89dd2de34661a017c" id="r_adac25981033f67b89dd2de34661a017c"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:adac25981033f67b89dd2de34661a017c template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#adac25981033f67b89dd2de34661a017c">zeroerr::is_float_point</a> = typename std::enable_if&lt;std::is_floating_point&lt;T&gt;::value, void&gt;::type</td></tr>
+<tr class="memitem:a5ab76d1245ccc548ad3b7c36a3a20505" id="r_a5ab76d1245ccc548ad3b7c36a3a20505"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a5ab76d1245ccc548ad3b7c36a3a20505 template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a5ab76d1245ccc548ad3b7c36a3a20505">zeroerr::is_string</a></td></tr>
+<tr class="memitem:a030f8d33b5c52cc2474ccd0ab4f181be" id="r_a030f8d33b5c52cc2474ccd0ab4f181be"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a030f8d33b5c52cc2474ccd0ab4f181be template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a030f8d33b5c52cc2474ccd0ab4f181be">zeroerr::is_associative</a></td></tr>
+<tr class="memitem:a5e30c5f0bcf5055e6ac49c61bd9c2f3b" id="r_a5e30c5f0bcf5055e6ac49c61bd9c2f3b"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a5e30c5f0bcf5055e6ac49c61bd9c2f3b template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a5e30c5f0bcf5055e6ac49c61bd9c2f3b">zeroerr::is_modifiable</a></td></tr>
+<tr class="memitem:a69c9ba43ae527b3164672094ef6cdf5f" id="r_a69c9ba43ae527b3164672094ef6cdf5f"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a69c9ba43ae527b3164672094ef6cdf5f template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a69c9ba43ae527b3164672094ef6cdf5f">zeroerr::is_enum_type</a> = typename std::enable_if&lt;std::is_enum&lt;T&gt;::value&gt;::type</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a3d040f78caed81bd7628d701bce646fa" id="r_a3d040f78caed81bd7628d701bce646fa"><td class="memTemplParams" colspan="2">template&lt;typename Ptr, typename Inner&gt; </td></tr>
+<tr class="memitem:a3d040f78caed81bd7628d701bce646fa template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classzeroerr_1_1SmartPointerDomain.html">SmartPointerDomain</a>&lt; Ptr, typename std::decay&lt; Inner &gt;::type &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a3d040f78caed81bd7628d701bce646fa">zeroerr::SmartPointerOf</a> (Inner inner)</td></tr>
+</table>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a href="dir_292fa00f64564de7e9a3f77fe9ca80aa.html">zeroerr</a></li><li class="navelem"><a href="dir_68074f60a1ee644a8e95f005a4f107d6.html">domains</a></li><li class="navelem"><a href="arbitrary_8h.html">arbitrary.h</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
+  </ul>
+</div>
+</body>
+</html>

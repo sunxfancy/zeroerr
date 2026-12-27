@@ -1,0 +1,499 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.15.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<!-- BEGIN opengraph metadata -->
+<meta property="og:title" content="Doxygen Awesome" />
+<meta property="og:image" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta property="og:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<meta property="og:url" content="https://jothepro.github.io/doxygen-awesome-css/" />
+<!-- END opengraph metadata -->
+<!-- BEGIN twitter metadata -->
+<meta name="twitter:image:src" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta name="twitter:title" content="Doxygen Awesome" />
+<meta name="twitter:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<!-- END twitter metadata -->
+<title>ZeroErr: include/zeroerr/fuzztest.h 文件参考</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" type="image/svg+xml" href="logo.drawio.svg"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript" src="doxygen-awesome-tabs.js"></script>
+<script type="text/javascript" src="toggle-alternative-theme.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+    DoxygenAwesomeDarkModeToggle.init()
+    DoxygenAwesomeParagraphLink.init()
+    DoxygenAwesomeInteractiveToc.init()
+    DoxygenAwesomeTabs.init()
+</script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom-alternative.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<!-- https://tholman.com/github-corners/ -->
+<a href="https://github.com/sunxfancy/zeroerr" class="github-corner" title="View source on GitHub" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 250 250" width="40" height="40" style="position: absolute; top: 0; border: 0; right: 0; z-index: 99;" aria-hidden="true">
+    <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ZeroErr
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+<div class="languageSwitch"><button onclick="switch_language()">中/En</button></div>
+</div>
+<!-- end header part -->
+<!-- 制作者 Doxygen 1.15.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','搜索',true);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(function(){initNavTree('fuzztest_8h.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">载入中...</div>
+<div class="SRStatus" id="Searching">搜索中...</div>
+<div class="SRStatus" id="NoMatches">未找到</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">fuzztest.h 文件参考</div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><code>#include &quot;<a class="el" href="config_8h_source.html">zeroerr/internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="unittest_8h_source.html">zeroerr/unittest.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="aggregate__of_8h_source.html">zeroerr/domains/aggregate_of.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="arbitrary_8h_source.html">zeroerr/domains/arbitrary.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="container__of_8h_source.html">zeroerr/domains/container_of.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="element__of_8h_source.html">zeroerr/domains/element_of.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="in__range_8h_source.html">zeroerr/domains/in_range.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="rng_8h_source.html">zeroerr/internal/rng.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="fuzz__signal_8h_source.html">zeroerr/internal/fuzz_signal.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="string_8h_source.html">zeroerr/string.h</a>&quot;</code><br />
+<code>#include &lt;cstdio&gt;</code><br />
+<code>#include &lt;fstream&gt;</code><br />
+<code>#include &lt;stdexcept&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
+<code>#include &lt;iterator&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;tuple&gt;</code><br />
+<code>#include &lt;type_traits&gt;</code><br />
+<code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
+</div><div class="textblock"><div class="dynheader">
+fuzztest.h 的引用(Include)关系图:</div>
+<div class="dyncontent">
+<div class="center"><img src="fuzztest_8h__incl.png" border="0" usemap="#ainclude_2zeroerr_2fuzztest_8h" loading="lazy" alt=""/></div>
+<map name="ainclude_2zeroerr_2fuzztest_8h" id="ainclude_2zeroerr_2fuzztest_8h">
+<area shape="rect" title=" " alt="" coords="1342,5,1528,33"/>
+<area shape="rect" href="config_8h.html" title=" " alt="" coords="1296,569,1472,597"/>
+<area shape="poly" title=" " alt="" coords="1437,31,1444,198,1444,320,1439,445,1436,484,1426,522,1406,558,1403,554,1422,520,1431,484,1433,445,1439,320,1439,198,1434,36"/>
+<area shape="rect" href="unittest_8h.html" title=" " alt="" coords="2279,81,2412,109"/>
+<area shape="poly" title=" " alt="" coords="1528,25,2266,86,2261,88,1528,31"/>
+<area shape="rect" title=" " alt="" coords="2702,720,2794,748"/>
+<area shape="poly" title=" " alt="" coords="1528,19,2283,38,2680,55,2825,66,2910,78,2977,90,3037,101,3062,110,3082,125,3094,147,3099,177,3099,584,3096,607,3090,627,3067,661,3033,687,2991,706,2945,720,2897,728,2810,736,2809,730,2896,723,2943,714,2989,701,3030,682,3063,657,3085,625,3091,606,3093,584,3093,178,3089,149,3078,128,3059,115,3036,106,2976,95,2909,84,2824,71,2680,61,2283,43,1529,25"/>
+<area shape="rect" href="string_8h.html" title=" " alt="" coords="2416,645,2536,672"/>
+<area shape="poly" title=" " alt="" coords="1528,17,1910,20,2159,26,2416,38,2656,57,2763,70,2857,85,2936,103,2995,124,3034,149,3044,163,3048,177,3048,433,3046,482,3039,502,3022,523,2987,547,2938,568,2878,587,2811,604,2672,632,2552,650,2551,645,2671,627,2810,599,2877,582,2936,563,2985,542,3018,519,3034,500,3041,481,3043,433,3043,178,3040,165,3030,153,2993,129,2934,109,2856,91,2762,75,2656,63,2416,43,2159,31,1910,25,1529,22"/>
+<area shape="rect" title=" " alt="" coords="1549,720,1608,748"/>
+<area shape="poly" title=" " alt="" coords="1339,21,1039,25,647,32,455,40,287,51,159,65,114,74,85,83,52,101,28,120,13,144,8,178,8,584,11,590,21,596,61,610,125,623,208,636,421,660,673,680,1186,712,1536,731,1531,731,1186,717,673,686,421,665,208,642,124,629,60,615,18,601,7,593,3,585,3,177,8,142,24,116,49,97,83,79,113,68,158,60,287,45,455,34,646,27,1039,19,1344,19"/>
+<area shape="rect" href="aggregate__of_8h.html" title=" " alt="" coords="1131,258,1360,286"/>
+<area shape="poly" title=" " alt="" coords="1427,32,1266,247,1263,243,1423,35"/>
+<area shape="rect" href="rng_8h.html" title=" " alt="" coords="402,418,560,445"/>
+<area shape="poly" title=" " alt="" coords="1338,24,1119,43,987,59,857,84,733,115,639,147,549,190,437,252,405,273,373,296,346,309,323,315,304,324,286,343,280,359,282,372,290,383,303,393,341,409,390,420,384,422,339,414,300,398,286,387,277,374,275,358,282,341,300,319,321,310,345,303,371,292,402,269,435,247,547,185,637,142,731,110,855,78,986,54,1118,37,1343,23"/>
+<area shape="rect" title=" " alt="" coords="697,493,759,521"/>
+<area shape="poly" title=" " alt="" coords="1417,32,1289,123,1204,185,1120,251,1063,307,1023,355,980,401,952,424,916,448,860,468,775,495,773,490,858,463,913,443,949,420,977,397,1019,352,1059,303,1117,247,1201,181,1286,118,1412,35"/>
+<area shape="rect" title=" " alt="" coords="569,493,623,521"/>
+<area shape="poly" title=" " alt="" coords="1339,23,1115,29,825,39,543,57,427,69,339,84,298,90,257,94,182,99,152,107,129,121,115,143,109,178,109,273,113,307,123,338,140,366,162,390,188,411,218,429,286,459,360,479,433,492,556,504,551,506,433,497,359,484,284,464,215,434,185,415,158,394,136,369,119,340,108,309,104,273,104,177,110,142,126,117,150,102,181,94,256,88,297,85,338,78,426,63,543,51,825,34,1115,24,1344,21"/>
+<area shape="rect" title=" " alt="" coords="219,493,304,521"/>
+<area shape="poly" title=" " alt="" coords="1339,22,1050,26,675,34,493,42,333,52,210,66,167,74,140,83,106,101,80,119,64,143,59,178,59,357,62,382,73,405,89,425,109,442,156,470,206,490,201,492,154,475,106,446,85,428,68,408,57,384,53,357,53,177,59,141,76,116,103,96,138,79,166,69,209,61,332,47,492,36,675,29,1050,20,1343,20"/>
+<area shape="rect" href="arbitrary_8h.html" title=" " alt="" coords="876,165,1073,193"/>
+<area shape="poly" title=" " alt="" coords="1338,25,1284,33,1220,44,1155,60,1093,83,1066,99,1040,118,998,156,995,152,1036,113,1063,94,1091,79,1153,55,1219,38,1283,28,1344,23"/>
+<area shape="rect" href="container__of_8h.html" title=" " alt="" coords="680,258,904,286"/>
+<area shape="poly" title=" " alt="" coords="1338,29,1200,50,1122,65,1045,84,948,109,910,127,866,159,846,178,830,201,805,245,801,241,825,198,842,175,862,155,907,122,947,104,1043,78,1121,60,1199,45,1343,28"/>
+<area shape="rect" href="element__of_8h.html" title=" " alt="" coords="144,258,360,286"/>
+<area shape="poly" title=" " alt="" coords="1339,22,1100,28,800,37,656,45,530,55,434,68,401,75,380,83,358,99,338,117,304,161,280,206,264,244,259,242,275,204,300,158,334,114,354,95,377,79,400,70,433,62,529,49,655,39,800,32,1100,22,1344,20"/>
+<area shape="rect" href="in__range_8h.html" title=" " alt="" coords="448,249,592,294"/>
+<area shape="poly" title=" " alt="" coords="1338,24,1255,32,1153,42,1045,59,938,84,833,119,731,162,641,206,571,244,569,239,639,202,729,158,831,114,937,78,1044,54,1152,37,1254,27,1343,23"/>
+<area shape="rect" href="fuzz__signal_8h.html" title=" " alt="" coords="2600,157,2752,201"/>
+<area shape="poly" title=" " alt="" coords="1528,20,1734,26,1993,37,2243,54,2346,66,2425,78,2477,92,2530,110,2621,150,2616,150,2528,115,2476,97,2423,84,2345,71,2242,60,1992,43,1734,31,1529,25"/>
+<area shape="rect" title=" " alt="" coords="3134,81,3194,109"/>
+<area shape="poly" title=" " alt="" coords="1528,19,1862,23,2320,33,2779,51,2970,63,3115,78,3121,82,3116,82,3114,84,2970,68,2779,56,2320,38,1862,28,1529,24"/>
+<area shape="rect" title=" " alt="" coords="3218,81,3291,109"/>
+<area shape="poly" title=" " alt="" coords="1528,18,1872,22,2351,31,2836,49,3043,62,3206,81,3201,81,3042,67,2836,54,2350,36,1872,27,1529,24"/>
+<area shape="rect" title=" " alt="" coords="3316,81,3402,109"/>
+<area shape="poly" title=" " alt="" coords="1528,19,1889,23,2395,33,2911,51,3130,63,3303,81,3298,81,3130,69,2911,56,2395,38,1889,28,1529,24"/>
+<area shape="rect" title=" " alt="" coords="3425,81,3495,109"/>
+<area shape="poly" title=" " alt="" coords="1528,18,1908,20,2446,28,2996,46,3229,60,3413,81,3407,81,3229,65,2996,51,2446,33,1908,25,1528,23"/>
+<area shape="rect" title=" " alt="" coords="3519,81,3577,109"/>
+<area shape="poly" title=" " alt="" coords="1528,17,1925,17,2490,24,2787,31,3068,42,3314,58,3506,81,3501,81,3313,63,3068,47,2787,36,2490,29,1925,23,1529,23"/>
+<area shape="poly" title=" " alt="" coords="2276,98,2114,107,1912,118,1732,135,1669,146,1633,159,1610,178,1591,197,1567,238,1554,281,1549,326,1544,373,1536,422,1519,472,1486,523,1461,546,1431,564,1430,559,1457,542,1482,519,1514,469,1531,420,1539,372,1543,326,1549,280,1562,236,1587,194,1606,174,1631,154,1667,141,1731,130,1912,113,2114,102,2281,98"/>
+<area shape="rect" href="assert_8h.html" title=" " alt="" coords="2128,165,2251,193"/>
+<area shape="poly" title=" " alt="" coords="2323,108,2229,160,2227,155,2318,110"/>
+<area shape="poly" title=" " alt="" coords="2352,107,2398,200,2426,245,2453,281,2505,341,2528,370,2550,403,2570,443,2588,493,2602,546,2600,571,2588,598,2565,623,2537,641,2535,636,2562,619,2583,595,2594,569,2596,547,2583,494,2565,445,2546,405,2524,373,2501,344,2449,285,2422,248,2394,203,2350,111"/>
+<area shape="poly" title=" " alt="" coords="2276,106,2148,129,1989,160,1912,180,1843,202,1786,226,1747,251,1701,304,1664,364,1636,428,1615,494,1600,559,1590,617,1581,707,1578,703,1585,616,1595,557,1610,493,1631,427,1660,361,1697,300,1744,247,1784,221,1841,197,1911,175,1988,155,2147,123,2281,105"/>
+<area shape="rect" title=" " alt="" coords="2486,493,2549,521"/>
+<area shape="poly" title=" " alt="" coords="2346,107,2346,151,2355,201,2374,243,2397,272,2422,301,2449,341,2484,414,2510,480,2505,477,2479,416,2444,343,2418,304,2393,275,2370,246,2349,202,2341,151,2342,111"/>
+<area shape="rect" title=" " alt="" coords="2675,493,2784,521"/>
+<area shape="poly" title=" " alt="" coords="2412,93,2506,96,2612,105,2662,112,2706,123,2742,137,2766,155,2790,194,2802,237,2804,283,2799,330,2788,375,2774,416,2745,481,2742,477,2769,414,2783,373,2794,329,2799,283,2797,238,2785,196,2762,158,2739,142,2704,128,2661,118,2611,110,2506,101,2413,98"/>
+<area shape="rect" href="time_8h.html" title=" " alt="" coords="2408,165,2576,193"/>
+<area shape="poly" title=" " alt="" coords="2369,107,2458,158,2453,157,2369,112"/>
+<area shape="rect" href="list_8h.html" title=" " alt="" coords="2793,418,2951,445"/>
+<area shape="poly" title=" " alt="" coords="2412,93,2515,96,2632,105,2689,113,2739,123,2781,137,2810,155,2833,182,2851,213,2864,247,2872,282,2879,349,2877,404,2873,400,2873,349,2867,283,2859,248,2846,215,2829,185,2806,159,2778,142,2738,128,2688,118,2632,110,2514,101,2413,99"/>
+<area shape="rect" title=" " alt="" coords="2960,493,3008,521"/>
+<area shape="poly" title=" " alt="" coords="2412,97,2643,116,2760,133,2808,143,2844,154,2898,174,2945,192,2964,205,2978,221,2987,243,2991,270,2991,357,2987,479,2983,476,2985,357,2985,270,2982,244,2974,224,2960,209,2943,197,2896,179,2842,159,2806,148,2759,138,2642,122,2412,103"/>
+<area shape="poly" title=" " alt="" coords="2124,185,2032,195,1920,208,1817,227,1776,239,1747,252,1705,282,1676,313,1655,346,1639,381,1623,416,1603,452,1575,488,1536,523,1494,548,1450,566,1449,561,1492,543,1533,519,1571,484,1598,449,1618,414,1634,379,1651,344,1672,310,1702,278,1744,247,1775,234,1816,222,1920,203,2031,190,2130,184"/>
+<area shape="rect" href="format_8h.html" title=" " alt="" coords="2307,342,2434,370"/>
+<area shape="poly" title=" " alt="" coords="2211,191,2248,216,2287,247,2325,289,2356,330,2351,329,2321,292,2284,251,2245,220,2210,196"/>
+<area shape="rect" href="print_8h.html" title=" " alt="" coords="2078,418,2191,445"/>
+<area shape="poly" title=" " alt="" coords="2204,191,2226,216,2244,248,2249,272,2244,295,2228,329,2207,360,2162,409,2160,405,2203,357,2223,326,2239,293,2243,272,2239,250,2222,219,2202,196"/>
+<area shape="rect" href="debugbreak_8h.html" title=" " alt="" coords="2016,258,2230,286"/>
+<area shape="poly" title=" " alt="" coords="2182,192,2143,247,2140,243,2178,195"/>
+<area shape="rect" href="decomposition_8h.html" title=" " alt="" coords="1758,258,1991,286"/>
+<area shape="poly" title=" " alt="" coords="2146,193,1936,256,1935,250,2141,194"/>
+<area shape="rect" title=" " alt="" coords="783,493,849,521"/>
+<area shape="poly" title=" " alt="" coords="2125,186,1929,211,1806,229,1683,252,1544,290,1306,360,864,494,863,489,1304,355,1542,285,1682,247,1805,224,1928,206,2130,185"/>
+<area shape="rect" title=" " alt="" coords="2572,258,2657,286"/>
+<area shape="poly" title=" " alt="" coords="2251,191,2560,258,2554,258,2251,196"/>
+<area shape="poly" title=" " alt="" coords="2331,370,2192,415,2191,410,2326,371"/>
+<area shape="poly" title=" " alt="" coords="2406,368,2446,386,2490,413,2532,448,2549,469,2564,492,2576,520,2580,545,2576,570,2564,598,2545,621,2521,639,2519,634,2542,618,2559,595,2571,568,2574,545,2571,522,2559,495,2545,472,2528,452,2487,417,2443,391,2405,373"/>
+<area shape="poly" title=" " alt="" coords="2377,368,2387,400,2393,440,2391,483,2385,504,2374,523,2352,545,2321,567,2239,605,2136,639,2022,667,1904,690,1793,708,1624,731,1624,725,1792,703,1903,685,2020,661,2135,633,2237,600,2318,562,2348,541,2370,519,2380,502,2386,482,2388,440,2382,401,2374,373"/>
+<area shape="poly" title=" " alt="" coords="2127,445,2090,487,2064,507,2036,523,1991,538,1932,550,1785,567,1627,577,1488,582,1487,577,1626,572,1784,562,1931,544,1990,533,2034,519,2061,503,2086,483,2122,447"/>
+<area shape="rect" href="color_8h.html" title=" " alt="" coords="1908,493,2022,521"/>
+<area shape="poly" title=" " alt="" coords="2107,445,2010,489,2008,484,2102,447"/>
+<area shape="rect" href="text_8h.html" title=" " alt="" coords="2197,493,2360,521"/>
+<area shape="poly" title=" " alt="" coords="2161,443,2242,486,2237,486,2160,449"/>
+<area shape="rect" href="buffer_8h.html" title=" " alt="" coords="2429,569,2550,597"/>
+<area shape="poly" title=" " alt="" coords="2192,438,2279,457,2327,472,2373,491,2425,522,2467,559,2462,557,2421,527,2371,496,2325,477,2278,462,2192,444"/>
+<area shape="rect" href="typetraits_8h.html" title=" " alt="" coords="1025,493,1226,521"/>
+<area shape="poly" title=" " alt="" coords="2075,438,1241,500,1241,495,2080,436"/>
+<area shape="poly" title=" " alt="" coords="2192,441,2473,497,2468,497,2192,446"/>
+<area shape="rect" title=" " alt="" coords="1756,493,1833,521"/>
+<area shape="poly" title=" " alt="" coords="2080,445,1849,497,1848,492,2075,446"/>
+<area shape="poly" title=" " alt="" coords="2192,437,2662,497,2657,497,2192,442"/>
+<area shape="rect" title=" " alt="" coords="2097,493,2172,521"/>
+<area shape="poly" title=" " alt="" coords="2136,444,2137,479,2133,476,2133,448"/>
+<area shape="poly" title=" " alt="" coords="1911,515,1488,571,1487,566,1905,516"/>
+<area shape="rect" title=" " alt="" coords="2292,720,2361,748"/>
+<area shape="poly" title=" " alt="" coords="2283,519,2323,707,2319,704,2280,523"/>
+<area shape="poly" title=" " alt="" coords="2317,519,2440,564,2435,563,2316,524"/>
+<area shape="poly" title=" " alt="" coords="2297,519,2450,636,2444,635,2295,524"/>
+<area shape="poly" title=" " alt="" coords="2513,595,2715,713,2710,712,2511,600"/>
+<area shape="poly" title=" " alt="" coords="2489,595,2483,631,2479,627,2485,599"/>
+<area shape="poly" title=" " alt="" coords="2452,672,2367,716,2366,711,2447,673"/>
+<area shape="poly" title=" " alt="" coords="2525,670,2690,717,2685,716,2524,676"/>
+<area shape="rect" title=" " alt="" coords="2433,720,2519,748"/>
+<area shape="poly" title=" " alt="" coords="2478,671,2478,706,2474,703,2474,675"/>
+<area shape="poly" title=" " alt="" coords="2418,665,1624,732,1624,726,2413,665"/>
+<area shape="poly" title=" " alt="" coords="1172,519,1326,564,1321,564,1171,524"/>
+<area shape="poly" title=" " alt="" coords="1132,519,1154,558,1171,578,1191,594,1231,614,1282,632,1411,663,1564,686,1730,703,1896,715,2050,723,2279,732,2273,732,2050,728,1895,721,1729,709,1563,691,1410,668,1281,638,1229,619,1188,599,1167,582,1150,561,1129,524"/>
+<area shape="poly" title=" " alt="" coords="1139,519,1186,562,1229,594,1299,607,1446,624,1880,663,2690,728,2684,728,1880,668,1446,629,1299,612,1227,599,1182,566,1137,524"/>
+<area shape="poly" title=" " alt="" coords="1148,519,1227,564,1285,594,1353,605,1469,615,1790,632,2403,655,2398,655,1790,638,1469,621,1352,610,1283,599,1224,569,1147,524"/>
+<area shape="poly" title=" " alt="" coords="1125,520,1126,558,1131,578,1141,595,1183,634,1232,665,1285,689,1341,706,1396,718,1448,725,1536,734,1531,733,1448,731,1395,723,1340,712,1284,694,1229,670,1180,639,1137,598,1126,580,1121,559,1122,524"/>
+<area shape="rect" title=" " alt="" coords="2086,342,2159,370"/>
+<area shape="poly" title=" " alt="" coords="2124,284,2125,328,2121,325,2121,288"/>
+<area shape="poly" title=" " alt="" coords="1863,285,1730,410,1650,478,1587,523,1527,549,1468,567,1467,562,1526,544,1584,519,1647,474,1727,406,1859,287"/>
+<area shape="poly" title=" " alt="" coords="1897,284,2103,410,2098,409,1896,289"/>
+<area shape="rect" href="dbg_8h.html" title=" " alt="" coords="1821,342,1928,370"/>
+<area shape="poly" title=" " alt="" coords="1876,284,1877,328,1873,325,1873,288"/>
+<area shape="poly" title=" " alt="" coords="1863,369,1771,444,1707,487,1637,523,1562,550,1488,568,1487,563,1561,545,1635,519,1704,482,1768,439,1858,371"/>
+<area shape="poly" title=" " alt="" coords="1921,368,2076,413,2071,413,1921,373"/>
+<area shape="poly" title=" " alt="" coords="1884,367,1952,481,1947,479,1881,372"/>
+<area shape="poly" title=" " alt="" coords="1876,368,1873,506,1873,584,1866,623,1846,654,1816,679,1779,698,1739,712,1698,722,1624,733,1624,727,1697,717,1737,707,1777,693,1813,674,1842,650,1861,621,1868,584,1868,506,1872,372"/>
+<area shape="poly" title=" " alt="" coords="2874,444,2871,490,2860,553,2850,586,2835,619,2816,649,2791,674,2760,691,2717,703,2612,715,2504,718,2422,723,2377,729,2377,724,2421,718,2504,713,2612,709,2716,698,2758,686,2788,670,2812,646,2830,616,2845,584,2855,552,2866,490,2870,448"/>
+<area shape="poly" title=" " alt="" coords="2879,444,2890,473,2900,512,2902,555,2900,577,2893,598,2872,634,2844,666,2813,693,2784,714,2782,709,2810,689,2840,663,2867,631,2888,596,2894,576,2897,555,2894,513,2885,475,2876,448"/>
+<area shape="poly" title=" " alt="" coords="2865,445,2837,483,2798,523,2735,577,2683,616,2626,647,2549,675,2465,693,2353,708,2223,718,2083,726,1815,734,1624,736,1624,730,1815,728,2083,721,2223,713,2353,702,2464,688,2547,670,2624,642,2680,611,2731,572,2794,519,2833,480,2860,447"/>
+<area shape="poly" title=" " alt="" coords="2849,445,2769,489,2767,483,2844,447"/>
+<area shape="poly" title=" " alt="" coords="2893,443,2954,485,2949,484,2891,448"/>
+<area shape="poly" title=" " alt="" coords="1251,283,1288,384,1316,452,1348,520,1369,557,1364,555,1343,522,1311,454,1283,386,1248,288"/>
+<area shape="poly" title=" " alt="" coords="1258,283,1356,398,1422,480,1486,568,1532,641,1567,708,1563,705,1528,644,1482,570,1418,483,1352,401,1256,289"/>
+<area shape="poly" title=" " alt="" coords="1248,284,1249,316,1245,358,1235,404,1216,447,1195,470,1170,488,1168,483,1191,466,1211,444,1230,402,1240,357,1244,316,1245,288"/>
+<area shape="rect" href="domain_8h.html" title=" " alt="" coords="578,342,771,370"/>
+<area shape="poly" title=" " alt="" coords="1151,287,782,342,781,337,1156,285"/>
+<area shape="poly" title=" " alt="" coords="1211,287,1106,329,967,372,922,381,883,385,815,384,783,386,750,390,715,401,675,420,656,433,639,449,613,482,610,478,635,445,653,429,672,415,713,396,749,385,783,380,815,379,883,379,922,376,966,367,1104,324,1216,285"/>
+<area shape="poly" title=" " alt="" coords="663,368,628,406,588,450,560,492,556,508,559,519,572,528,594,536,661,550,752,560,858,568,1086,576,1283,581,1278,582,1085,582,858,573,752,565,661,555,593,541,570,533,555,523,551,508,556,490,584,447,624,402,659,372"/>
+<area shape="poly" title=" " alt="" coords="638,371,531,414,528,410,642,369"/>
+<area shape="rect" href="serialization_8h.html" title=" " alt="" coords="686,418,903,445"/>
+<area shape="poly" title=" " alt="" coords="696,368,763,409,758,410,696,373"/>
+<area shape="poly" title=" " alt="" coords="483,443,492,483,501,503,515,519,530,527,555,534,628,546,838,564,1077,574,1283,580,1278,581,1077,579,837,569,628,552,554,539,528,532,512,523,496,506,487,485,481,448"/>
+<area shape="poly" title=" " alt="" coords="481,443,481,480,484,501,490,520,519,574,549,613,588,642,642,670,696,683,791,694,1052,712,1331,723,1536,732,1531,732,1331,728,1052,717,790,699,695,688,640,675,585,647,545,616,514,577,486,522,479,502,476,481,478,448"/>
+<area shape="poly" title=" " alt="" coords="550,443,771,492,766,494,550,449"/>
+<area shape="poly" title=" " alt="" coords="525,443,685,492,680,493,525,449"/>
+<area shape="poly" title=" " alt="" coords="822,443,907,481,1014,518,1152,549,1283,571,1277,571,1151,554,1013,524,905,486,821,449"/>
+<area shape="poly" title=" " alt="" coords="757,445,724,462,697,480,687,489,682,499,682,509,687,519,703,533,726,547,794,572,887,595,1000,615,1273,649,1580,674,1891,692,2174,704,2531,718,2689,729,2684,729,2531,723,2174,709,1891,697,1580,679,1272,654,999,621,886,600,793,577,724,552,700,538,683,523,677,510,677,497,683,486,693,475,722,457,752,447"/>
+<area shape="poly" title=" " alt="" coords="811,443,862,481,929,519,1010,551,1075,569,1228,594,1334,606,1475,617,1812,634,2403,655,2398,656,1812,639,1474,622,1334,611,1228,599,1074,575,1008,556,927,523,860,485,810,448"/>
+<area shape="poly" title=" " alt="" coords="854,443,1053,489,1048,490,854,449"/>
+<area shape="poly" title=" " alt="" coords="800,444,810,480,806,477,797,448"/>
+<area shape="poly" title=" " alt="" coords="785,444,751,484,748,480,781,447"/>
+<area shape="poly" title=" " alt="" coords="757,447,639,493,637,488,762,445"/>
+<area shape="poly" title=" " alt="" coords="697,448,320,501,318,495,700,444"/>
+<area shape="poly" title=" " alt="" coords="1073,181,1159,188,1248,200,1325,219,1354,232,1374,248,1398,284,1413,324,1420,367,1421,411,1411,493,1395,556,1391,552,1406,492,1416,411,1415,368,1408,326,1393,286,1370,251,1351,236,1323,224,1247,205,1159,193,1074,186"/>
+<area shape="poly" title=" " alt="" coords="974,191,971,248,971,332,975,379,983,427,996,475,1016,520,1051,576,1087,613,1132,641,1193,670,1237,688,1284,701,1378,720,1465,728,1536,734,1531,733,1465,734,1377,725,1283,707,1236,693,1191,675,1130,646,1084,617,1047,579,1011,522,991,477,978,429,970,380,965,332,966,248,971,195"/>
+<area shape="poly" title=" " alt="" coords="983,191,1020,255,1064,341,1095,415,1118,480,1113,478,1090,417,1059,343,1016,258,982,196"/>
+<area shape="poly" title=" " alt="" coords="1073,181,1151,187,1238,199,1329,219,1417,247,1473,272,1527,301,1628,367,1713,431,1772,484,1767,482,1709,435,1625,371,1524,306,1470,276,1415,252,1327,224,1237,205,1150,193,1074,186"/>
+<area shape="poly" title=" " alt="" coords="1014,191,1194,252,1189,253,1014,196"/>
+<area shape="poly" title=" " alt="" coords="873,190,814,201,752,213,701,230,683,240,670,251,662,268,659,288,666,328,661,326,654,288,656,267,666,248,680,236,699,225,751,208,813,196,878,188"/>
+<area shape="poly" title=" " alt="" coords="946,195,833,253,831,248,950,192"/>
+<area shape="rect" title=" " alt="" coords="896,342,954,370"/>
+<area shape="poly" title=" " alt="" coords="973,192,935,329,931,325,969,195"/>
+<area shape="poly" title=" " alt="" coords="802,284,837,325,860,348,885,367,934,396,978,415,1057,436,1139,454,1186,469,1238,491,1301,525,1355,561,1350,560,1298,529,1236,496,1184,474,1138,459,1056,441,976,420,932,400,883,372,856,352,833,329,801,289"/>
+<area shape="poly" title=" " alt="" coords="796,283,813,325,826,348,842,368,883,397,946,429,1080,487,1074,487,944,433,881,401,838,372,821,351,808,327,794,288"/>
+<area shape="poly" title=" " alt="" coords="775,285,707,335,704,331,771,288"/>
+<area shape="poly" title=" " alt="" coords="738,287,581,338,485,375,392,420,338,453,292,486,289,482,335,449,389,415,483,370,579,333,743,285"/>
+<area shape="poly" title=" " alt="" coords="814,283,894,333,888,334,813,289"/>
+<area shape="poly" title=" " alt="" coords="242,288,220,332,193,394,186,428,184,461,191,492,208,519,223,525,252,532,351,543,652,561,999,572,1283,580,1278,580,999,577,652,566,350,549,251,537,221,531,205,523,186,494,179,462,180,427,188,393,215,329,244,284"/>
+<area shape="poly" title=" " alt="" coords="320,283,594,337,590,340,320,289"/>
+<area shape="poly" title=" " alt="" coords="513,292,495,333,467,372,446,387,426,394,408,402,393,419,386,441,390,459,402,475,420,489,460,508,489,518,555,537,644,551,748,561,861,569,1091,577,1283,582,1278,582,1091,583,861,574,747,567,643,556,554,542,487,524,458,513,417,493,398,479,385,462,381,441,388,416,405,397,424,389,444,382,463,368,491,330,510,297"/>
+<area shape="poly" title=" " alt="" coords="561,292,639,334,634,335,561,297"/>
+<area shape="poly" title=" " alt="" coords="446,287,352,311,311,327,286,344,268,375,259,411,257,447,259,479,254,477,252,447,254,410,263,373,282,340,309,322,350,306,450,284"/>
+<area shape="rect" title=" " alt="" coords="392,342,454,370"/>
+<area shape="poly" title=" " alt="" coords="492,296,451,334,448,330,496,293"/>
+<area shape="rect" title=" " alt="" coords="296,342,368,370"/>
+<area shape="poly" title=" " alt="" coords="468,296,377,338,375,333,472,293"/>
+<area shape="poly" title=" " alt="" coords="2664,200,2634,247,2631,243,2659,203"/>
+</map>
+</div>
+</div><div class="textblock"><div class="dynheader">
+此图展示该文件被哪些文件直接或间接地引用了:</div>
+<div class="dyncontent">
+<div class="center"><img src="fuzztest_8h__dep__incl.png" border="0" usemap="#ainclude_2zeroerr_2fuzztest_8hdep" loading="lazy" alt=""/></div>
+<map name="ainclude_2zeroerr_2fuzztest_8hdep" id="ainclude_2zeroerr_2fuzztest_8hdep">
+<area shape="rect" title=" " alt="" coords="5,5,192,33"/>
+<area shape="rect" href="fuzztest_8cpp.html" title=" " alt="" coords="37,81,160,109"/>
+<area shape="poly" title=" " alt="" coords="100,47,101,82,96,80,97,51"/>
+</map>
+</div>
+</div>
+<p><a href="fuzztest_8h_source.html">浏览该文件的源代码.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+类</h2></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3AFunctionDecomposition_3C_20Args_20_3E" id="r_zeroerr_3A_3Adetail_3A_3AFunctionDecomposition_3C_20Args_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">zeroerr::detail::FunctionDecomposition&lt; Args &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html" title="FunctionDecomposition is a meta function to decompose the function type. The ValueType and numOfArgs ...">FunctionDecomposition</a> is a meta function to decompose the function type. The <a class="el" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html#a2f16da1b86443a04d6d00d1549328034">ValueType</a> and numOfArgs will be the result of the decomposition.  <a href="structzeroerr_1_1detail_1_1FunctionDecomposition.html#details">更多...</a><br /></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail_3A_3Amemfun_5Ftype_3C_20T_20_3E" id="r_zeroerr_3A_3Adetail_3A_3Amemfun_5Ftype_3C_20T_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1detail_1_1memfun__type.html">zeroerr::detail::memfun_type&lt; T &gt;</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AIFuzzTest" id="r_zeroerr_3A_3AIFuzzTest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1IFuzzTest.html">zeroerr::IFuzzTest</a></td></tr>
+<tr class="memitem:zeroerr_3A_3AFuzzTest_3C_20TargetFunction_2C_20FuncType_20_3E" id="r_zeroerr_3A_3AFuzzTest_3C_20TargetFunction_2C_20FuncType_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1FuzzTest.html">zeroerr::FuzzTest&lt; TargetFunction, FuncType &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structzeroerr_1_1FuzzTest.html" title="FuzzTest is a template class to create a fuzz test for the target function.">FuzzTest</a> is a template class to create a fuzz test for the target function.  <a href="structzeroerr_1_1FuzzTest.html#details">更多...</a><br /></td></tr>
+<tr class="memitem:zeroerr_3A_3AFuzzTestWithDomain_3C_20TargetFunction_2C_20FuncType_2C_20Domain_2C_20Base_20_3E" id="r_zeroerr_3A_3AFuzzTestWithDomain_3C_20TargetFunction_2C_20FuncType_2C_20Domain_2C_20Base_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1FuzzTestWithDomain.html">zeroerr::FuzzTestWithDomain&lt; TargetFunction, FuncType, Domain, Base &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structzeroerr_1_1FuzzTestWithDomain.html" title="FuzzTestWithDomain implements the Base class with the domain passed into.">FuzzTestWithDomain</a> implements the Base class with the domain passed into.  <a href="structzeroerr_1_1FuzzTestWithDomain.html#details">更多...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+命名空间</h2></td></tr>
+<tr class="memitem:zeroerr" id="r_zeroerr"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html">zeroerr</a></td></tr>
+<tr class="memitem:zeroerr_3A_3Adetail" id="r_zeroerr_3A_3Adetail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html">zeroerr::detail</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+宏定义</h2></td></tr>
+<tr class="memitem:ae8773e5d72f8dc75ddbab37d088dadea" id="r_ae8773e5d72f8dc75ddbab37d088dadea"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8773e5d72f8dc75ddbab37d088dadea">ZEROERR_CREATE_FUZZ_TEST_FUNC</a>(function,  name, ...)</td></tr>
+<tr class="memitem:ab553fd00dd39f64e443df86370adeabe" id="r_ab553fd00dd39f64e443df86370adeabe"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab553fd00dd39f64e443df86370adeabe">FUZZ_TEST_CASE</a>(...)</td></tr>
+<tr class="memitem:a25016d0ee73771a602a07c1263076366" id="r_a25016d0ee73771a602a07c1263076366"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25016d0ee73771a602a07c1263076366">FUZZ_FUNC</a>(func)</td></tr>
+<tr class="memitem:a5dd186e302b46029ef0aff1d8c0ab306" id="r_a5dd186e302b46029ef0aff1d8c0ab306"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dd186e302b46029ef0aff1d8c0ab306">ZEROERR_MEMFUN_DECOMP</a>(cvref)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+类型定义</h2></td></tr>
+<tr class="memitem:a84668d84cfec0d122725bff1640b02b6" id="r_a84668d84cfec0d122725bff1640b02b6"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a84668d84cfec0d122725bff1640b02b6 template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a84668d84cfec0d122725bff1640b02b6">zeroerr::detail::FunctionDecompositionT</a> = decltype(<a class="el" href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">FunctionDecompositionImpl</a>(std::declval&lt;T&gt;()))</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+函数</h2></td></tr>
+<tr class="memitem:ae4b640b1adac8b53de7cff2f6065c23a" id="r_ae4b640b1adac8b53de7cff2f6065c23a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="classzeroerr_1_1String.html">zeroerr::String</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#ae4b640b1adac8b53de7cff2f6065c23a">zeroerr::ListCorpusFiles</a> (const <a class="el" href="classzeroerr_1_1String.html">zeroerr::String</a> &amp;dir)</td></tr>
+<tr class="memitem:ab0c5134ebe72047f31deb72611b9a32d" id="r_ab0c5134ebe72047f31deb72611b9a32d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classzeroerr_1_1String.html">zeroerr::String</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#ab0c5134ebe72047f31deb72611b9a32d">zeroerr::LastFuzzFailureCorpusStorage</a> ()</td></tr>
+<tr class="memitem:a53b909999cec2425ca4f068d92b3ff87" id="r_a53b909999cec2425ca4f068d92b3ff87"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classzeroerr_1_1String.html">zeroerr::String</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a53b909999cec2425ca4f068d92b3ff87">zeroerr::LastFuzzFailureCorpus</a> ()</td></tr>
+<tr class="memitem:ad76ce6c5b3794ab72545bb01a10c7cd4" id="r_ad76ce6c5b3794ab72545bb01a10c7cd4"><td class="memTemplParams" colspan="2">template&lt;typename... Args&gt; </td></tr>
+<tr class="memitem:ad76ce6c5b3794ab72545bb01a10c7cd4 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">FunctionDecomposition</a>&lt; typename std::decay&lt; Args &gt;::type... &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">zeroerr::detail::FunctionDecompositionImpl</a> (void(*)(Args...))</td></tr>
+<tr class="memitem:a9ff44480e55b72475ee0296a6bff86a1" id="r_a9ff44480e55b72475ee0296a6bff86a1"><td class="memTemplParams" colspan="2">template&lt;typename... Args&gt; </td></tr>
+<tr class="memitem:a9ff44480e55b72475ee0296a6bff86a1 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">FunctionDecomposition</a>&lt; typename std::decay&lt; Args &gt;::type... &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a9ff44480e55b72475ee0296a6bff86a1">zeroerr::detail::FunctionDecompositionImpl</a> (std::function&lt; void(Args...)&gt;)</td></tr>
+<tr class="memitem:ae384c34e3d3c46c35cf9dab75f8a3d67" id="r_ae384c34e3d3c46c35cf9dab75f8a3d67"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">zeroerr::detail::ZEROERR_MEMFUN_DECOMP</a> ()</td></tr>
+<tr class="memitem:a6de0f69ff0d3a16bdee7ed373bb56b2c" id="r_a6de0f69ff0d3a16bdee7ed373bb56b2c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a6de0f69ff0d3a16bdee7ed373bb56b2c">zeroerr::detail::ZEROERR_MEMFUN_DECOMP</a> (const)</td></tr>
+<tr class="memitem:afa553f43edaea14f9ba47c78c3dd936f" id="r_afa553f43edaea14f9ba47c78c3dd936f"><td class="memItemLeft" align="right" valign="top">ZEROERR_MEMFUN_DECOMP &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#afa553f43edaea14f9ba47c78c3dd936f">zeroerr::detail::ZEROERR_MEMFUN_DECOMP</a> (const &amp;);ZEROERR_MEMFUN_DECOMP(&amp;&amp;</td></tr>
+<tr class="memitem:ad684f45759b2bab3ea5a983b7e02f74b" id="r_ad684f45759b2bab3ea5a983b7e02f74b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#ad684f45759b2bab3ea5a983b7e02f74b">zeroerr::detail::ZEROERR_MEMFUN_DECOMP</a> (const &amp;&amp;)</td></tr>
+<tr class="memitem:a97e6e76835af94f5ac973be5edb4f03e" id="r_a97e6e76835af94f5ac973be5edb4f03e"><td class="memTemplParams" colspan="2">template&lt;typename F&gt; </td></tr>
+<tr class="memitem:a97e6e76835af94f5ac973be5edb4f03e template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structzeroerr_1_1detail_1_1memfun__type.html">memfun_type</a>&lt; decltype(&amp;F::operator())&gt;::ret_type&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr_1_1detail.html#a97e6e76835af94f5ac973be5edb4f03e">zeroerr::detail::FunctionDecompositionImpl</a> (F)</td></tr>
+<tr class="memitem:adfebb9406dbce204a11172b3084fb20c" id="r_adfebb9406dbce204a11172b3084fb20c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#adfebb9406dbce204a11172b3084fb20c">zeroerr::RunFuzzTest</a> (<a class="el" href="structzeroerr_1_1IFuzzTest.html">IFuzzTest</a> &amp;<a class="el" href="namespacezeroerr.html#a2adea737b10b78dd8a601f11daac0912a7b5cb62492dda5c1fe40997a7ff8f63b">fuzz_test</a>, int seed, int runs, int max_len, int <a class="el" href="namespacezeroerr.html#a7ebf05b5d595f1b2e2a897357e83cf2b">timeout</a>, int len_control, const char *corpus_dir)</td></tr>
+<tr class="memitem:ad55f49b40d97f7b430d488602e2687b7" id="r_ad55f49b40d97f7b430d488602e2687b7"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:ad55f49b40d97f7b430d488602e2687b7 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structzeroerr_1_1FuzzTest.html">FuzzTest</a>&lt; typename std::decay&lt; T &gt;::type &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#ad55f49b40d97f7b430d488602e2687b7">zeroerr::FuzzFunction</a> (T &amp;&amp;func, <a class="el" href="classzeroerr_1_1TestContext.html">TestContext</a> *context)</td></tr>
+<tr class="memitem:a880b91fa03eae766c46d32daba1535af" id="r_a880b91fa03eae766c46d32daba1535af"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a880b91fa03eae766c46d32daba1535af template"><td class="memItemLeft" align="right" valign="top">std::vector&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a880b91fa03eae766c46d32daba1535af">zeroerr::ReadCorpusFromDir</a> (<a class="el" href="classzeroerr_1_1String.html">zeroerr::String</a> dir)</td></tr>
+<tr class="memitem:a0eb41904dbf001ed73b3cbdb33314bd2" id="r_a0eb41904dbf001ed73b3cbdb33314bd2"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a0eb41904dbf001ed73b3cbdb33314bd2 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacezeroerr.html#a0eb41904dbf001ed73b3cbdb33314bd2">zeroerr::WriteCorpusToDir</a> (<a class="el" href="classzeroerr_1_1String.html">zeroerr::String</a> dir, const std::vector&lt; T &gt; &amp;values)</td></tr>
+</table>
+<a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">宏定义说明</h2>
+<a id="a25016d0ee73771a602a07c1263076366" name="a25016d0ee73771a602a07c1263076366"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a25016d0ee73771a602a07c1263076366">&#9670;&#160;</a></span>FUZZ_FUNC</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FUZZ_FUNC</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>func</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>值:</b><div class="fragment"><div class="line"><a class="code hl_function" href="namespacezeroerr.html#ad55f49b40d97f7b430d488602e2687b7">zeroerr::FuzzFunction</a>(func, _ZEROERR_TEST_CONTEXT)</div>
+<div class="ttc" id="anamespacezeroerr_html_ad55f49b40d97f7b430d488602e2687b7"><div class="ttname"><a href="namespacezeroerr.html#ad55f49b40d97f7b430d488602e2687b7">zeroerr::FuzzFunction</a></div><div class="ttdeci">FuzzTest&lt; typename std::decay&lt; T &gt;::type &gt; FuzzFunction(T &amp;&amp;func, TestContext *context)</div><div class="ttdef"><b>定义</b> fuzztest.h:463</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ab553fd00dd39f64e443df86370adeabe" name="ab553fd00dd39f64e443df86370adeabe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab553fd00dd39f64e443df86370adeabe">&#9670;&#160;</a></span>FUZZ_TEST_CASE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FUZZ_TEST_CASE</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em></em></span>...</td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>值:</b><div class="fragment"><div class="line">    <a class="code hl_define" href="#ae8773e5d72f8dc75ddbab37d088dadea">ZEROERR_CREATE_FUZZ_TEST_FUNC</a>(<a class="code hl_define" href="config_8h.html#a265322b7c87fdecfc868945ba0f456f0">ZEROERR_NAMEGEN</a>(_zeroerr_testcase), __VA_ARGS__)</div>
+<div class="ttc" id="aconfig_8h_html_a265322b7c87fdecfc868945ba0f456f0"><div class="ttname"><a href="config_8h.html#a265322b7c87fdecfc868945ba0f456f0">ZEROERR_NAMEGEN</a></div><div class="ttdeci">#define ZEROERR_NAMEGEN(x)</div><div class="ttdef"><b>定义</b> config.h:117</div></div>
+<div class="ttc" id="afuzztest_8h_html_ae8773e5d72f8dc75ddbab37d088dadea"><div class="ttname"><a href="#ae8773e5d72f8dc75ddbab37d088dadea">ZEROERR_CREATE_FUZZ_TEST_FUNC</a></div><div class="ttdeci">#define ZEROERR_CREATE_FUZZ_TEST_FUNC(function, name,...)</div><div class="ttdef"><b>定义</b> fuzztest.h:28</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ae8773e5d72f8dc75ddbab37d088dadea" name="ae8773e5d72f8dc75ddbab37d088dadea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8773e5d72f8dc75ddbab37d088dadea">&#9670;&#160;</a></span>ZEROERR_CREATE_FUZZ_TEST_FUNC</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_CREATE_FUZZ_TEST_FUNC</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>function</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em></em></span>...&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>值:</b><div class="fragment"><div class="line">    ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH                                                   \</div>
+<div class="line">    static <span class="keywordtype">void</span>                     function(<a class="code hl_class" href="classzeroerr_1_1TestContext.html">zeroerr::TestContext</a>*);                        \</div>
+<div class="line">    <span class="keyword">static</span> <a class="code hl_struct" href="structzeroerr_1_1detail_1_1regTest.html">zeroerr::detail::regTest</a> <a class="code hl_define" href="config_8h.html#a265322b7c87fdecfc868945ba0f456f0">ZEROERR_NAMEGEN</a>(_zeroerr_reg)(                          \</div>
+<div class="line">        {name, __FILE__, __LINE__, function, {__VA_ARGS__}}, <a class="code hl_enumvalue" href="namespacezeroerr.html#a2adea737b10b78dd8a601f11daac0912a7b5cb62492dda5c1fe40997a7ff8f63b">zeroerr::TestType::fuzz_test</a>); \</div>
+<div class="line">    ZEROERR_SUPPRESS_COMMON_WARNINGS_POP                                                    \</div>
+<div class="line">    static <span class="keywordtype">void</span> function(<a class="code hl_define" href="config_8h.html#a5a6e28def9ba92d7cdaf0243e889491a">ZEROERR_UNUSED</a>(zeroerr::TestContext* _ZEROERR_TEST_CONTEXT))</div>
+<div class="ttc" id="aclasszeroerr_1_1TestContext_html"><div class="ttname"><a href="classzeroerr_1_1TestContext.html">zeroerr::TestContext</a></div><div class="ttdoc">TestContext is a class that holds the test results and reporter context. There are 8 different matric...</div><div class="ttdef"><b>定义</b> unittest.h:174</div></div>
+<div class="ttc" id="aconfig_8h_html_a5a6e28def9ba92d7cdaf0243e889491a"><div class="ttname"><a href="config_8h.html#a5a6e28def9ba92d7cdaf0243e889491a">ZEROERR_UNUSED</a></div><div class="ttdeci">#define ZEROERR_UNUSED(x)</div><div class="ttdef"><b>定义</b> config.h:367</div></div>
+<div class="ttc" id="anamespacezeroerr_html_a2adea737b10b78dd8a601f11daac0912a7b5cb62492dda5c1fe40997a7ff8f63b"><div class="ttname"><a href="namespacezeroerr.html#a2adea737b10b78dd8a601f11daac0912a7b5cb62492dda5c1fe40997a7ff8f63b">zeroerr::fuzz_test</a></div><div class="ttdeci">@ fuzz_test</div><div class="ttdef"><b>定义</b> unittest.h:385</div></div>
+<div class="ttc" id="astructzeroerr_1_1detail_1_1regTest_html"><div class="ttname"><a href="structzeroerr_1_1detail_1_1regTest.html">zeroerr::detail::regTest</a></div><div class="ttdoc">regTest is a class that is used to register the test case. It will be used as global variables and th...</div><div class="ttdef"><b>定义</b> unittest.h:393</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a5dd186e302b46029ef0aff1d8c0ab306" name="a5dd186e302b46029ef0aff1d8c0ab306"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5dd186e302b46029ef0aff1d8c0ab306">&#9670;&#160;</a></span>ZEROERR_MEMFUN_DECOMP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ZEROERR_MEMFUN_DECOMP</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>cvref</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>值:</b><div class="fragment"><div class="line">    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Ret, <span class="keyword">typename</span> Class, <span class="keyword">typename</span>... Args&gt;                                      \</div>
+<div class="line">    <span class="keyword">struct </span>memfun_type&lt;Ret (Class::*)(Args...) cvref&gt; {                                            \</div>
+<div class="line">        <span class="keyword">using </span>ret_type = FunctionDecomposition&lt;typename std::decay&lt;Args&gt;::type...&gt;;                \</div>
+<div class="line">    }</div>
+</div><!-- fragment -->
+</div>
+</div>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a href="dir_292fa00f64564de7e9a3f77fe9ca80aa.html">zeroerr</a></li><li class="navelem"><a href="fuzztest_8h.html">fuzztest.h</a></li>
+    <li class="footer">制作者 <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
+  </ul>
+</div>
+</body>
+</html>

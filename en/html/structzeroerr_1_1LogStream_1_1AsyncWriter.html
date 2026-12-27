@@ -1,0 +1,519 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.15.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<!-- BEGIN opengraph metadata -->
+<meta property="og:title" content="Doxygen Awesome" />
+<meta property="og:image" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta property="og:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<meta property="og:url" content="https://jothepro.github.io/doxygen-awesome-css/" />
+<!-- END opengraph metadata -->
+<!-- BEGIN twitter metadata -->
+<meta name="twitter:image:src" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta name="twitter:title" content="Doxygen Awesome" />
+<meta name="twitter:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<!-- END twitter metadata -->
+<title>ZeroErr: zeroerr::LogStream::AsyncWriter Struct Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" type="image/svg+xml" href="logo.drawio.svg"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript" src="doxygen-awesome-tabs.js"></script>
+<script type="text/javascript" src="toggle-alternative-theme.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+    DoxygenAwesomeDarkModeToggle.init()
+    DoxygenAwesomeParagraphLink.init()
+    DoxygenAwesomeInteractiveToc.init()
+    DoxygenAwesomeTabs.init()
+</script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom-alternative.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<!-- https://tholman.com/github-corners/ -->
+<a href="https://github.com/sunxfancy/zeroerr" class="github-corner" title="View source on GitHub" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 250 250" width="40" height="40" style="position: absolute; top: 0; border: 0; right: 0; z-index: 99;" aria-hidden="true">
+    <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ZeroErr
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+<div class="languageSwitch"><button onclick="switch_language()">中/En</button></div>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.15.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','Search',true);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(function(){initNavTree('structzeroerr_1_1LogStream_1_1AsyncWriter.html','','structzeroerr_1_1LogStream_1_1AsyncWriter-members'); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">zeroerr::LogStream::AsyncWriter Struct Reference</div></div>
+</div><!--header-->
+<div class="contents">
+<div class="dynheader">
+Collaboration diagram for zeroerr::LogStream::AsyncWriter:</div>
+<div class="dyncontent">
+<div class="center"><img src="structzeroerr_1_1LogStream_1_1AsyncWriter__coll__graph.png" border="0" usemap="#azeroerr_1_1LogStream_1_1AsyncWriter_coll__map" loading="lazy" alt="Collaboration graph"/></div>
+<map name="azeroerr_1_1LogStream_1_1AsyncWriter_coll__map" id="azeroerr_1_1LogStream_1_1AsyncWriter_coll__map">
+<area shape="rect" title=" " alt="" coords="252,315,397,360"/>
+<area shape="rect" href="structzeroerr_1_1LogStream_1_1AsyncWriter_1_1Lane.html" title=" " alt="" coords="123,175,270,220"/>
+<area shape="poly" title=" " alt="" coords="228,229,307,315,302,315,226,234"/>
+<area shape="rect" title=" " alt="" coords="5,7,97,35"/>
+<area shape="poly" title=" " alt="" coords="43,53,40,87,37,131,42,177,49,198,60,218,78,240,99,259,149,290,202,310,254,326,249,326,200,315,146,294,96,264,74,244,56,221,45,200,37,178,31,131,34,86,44,48"/>
+<area shape="poly" title=" " alt="" coords="62,47,90,98,108,125,128,149,158,174,153,175,124,153,103,128,86,101,62,52"/>
+<area shape="rect" href="structzeroerr_1_1DataBlock.html" title=" " alt="" coords="125,7,268,35"/>
+<area shape="poly" title=" " alt="" coords="198,48,199,176,194,174,195,53"/>
+<area shape="poly" title=" " alt="" coords="252,3,281,7,291,12,294,21,289,32,276,38,239,38,237,33,275,32,285,28,289,21,286,16,279,12,254,8"/>
+<area shape="rect" href="classzeroerr_1_1LogStream.html" title="LogStream is a class to manage the log messages." alt="" coords="294,184,440,211"/>
+<area shape="poly" title=" " alt="" coords="361,225,333,316,329,313,356,227"/>
+<area shape="rect" title=" " alt="" coords="464,184,555,211"/>
+<area shape="poly" title=" " alt="" coords="489,221,451,258,407,293,369,317,367,312,404,289,448,254,484,223"/>
+</map>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:Lane" id="r_Lane"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structzeroerr_1_1LogStream_1_1AsyncWriter_1_1Lane.html">Lane</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a12f32b24d4444b5602165dcdd644c129" id="r_a12f32b24d4444b5602165dcdd644c129"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12f32b24d4444b5602165dcdd644c129">AsyncWriter</a> (<a class="el" href="classzeroerr_1_1LogStream.html#a4ad641338d128952e3b7f67addaeff5e">LogStream</a> &amp;stream)</td></tr>
+<tr class="memitem:ab607e30050f8479e805ae37fb25b8baf" id="r_ab607e30050f8479e805ae37fb25b8baf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab607e30050f8479e805ae37fb25b8baf">~AsyncWriter</a> ()</td></tr>
+<tr class="memitem:aebc88d66647563fd7ee43573278f5d2d" id="r_aebc88d66647563fd7ee43573278f5d2d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aebc88d66647563fd7ee43573278f5d2d">submit</a> (<a class="el" href="structzeroerr_1_1LogStream_1_1AsyncWriter_1_1Lane.html">Lane</a> &amp;lane)</td></tr>
+<tr class="memitem:a33e0fbb2029c24345d08b2cadec1c3d6" id="r_a33e0fbb2029c24345d08b2cadec1c3d6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a33e0fbb2029c24345d08b2cadec1c3d6">drain</a> ()</td></tr>
+<tr class="memitem:ac1b37dae5e53ee76230f734de1b9bc5c" id="r_ac1b37dae5e53ee76230f734de1b9bc5c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1b37dae5e53ee76230f734de1b9bc5c">run</a> ()</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Public Attributes</h2></td></tr>
+<tr class="memitem:af7d4e4d6838471b0d70b8a8312a9fc28" id="r_af7d4e4d6838471b0d70b8a8312a9fc28"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structzeroerr_1_1LogStream_1_1AsyncWriter_1_1Lane.html">Lane</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7d4e4d6838471b0d70b8a8312a9fc28">lanes</a> [<a class="el" href="#a5db2ddd9cb146a7c01b9114fecb971b2">laneCount</a>]</td></tr>
+<tr class="memitem:a76c04cbd2ca1a0f3a84ac405cfa32cab" id="r_a76c04cbd2ca1a0f3a84ac405cfa32cab"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structzeroerr_1_1LogStream_1_1AsyncWriter_1_1Lane.html">Lane</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76c04cbd2ca1a0f3a84ac405cfa32cab">queue</a> [<a class="el" href="#a5db2ddd9cb146a7c01b9114fecb971b2">laneCount</a>]</td></tr>
+<tr class="memitem:abf01dbcf0e0f19269f6168881f58cda9" id="r_abf01dbcf0e0f19269f6168881f58cda9"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf01dbcf0e0f19269f6168881f58cda9">head</a> = 0</td></tr>
+<tr class="memitem:a137f8d2c9c66d43d6ea82fab02757627" id="r_a137f8d2c9c66d43d6ea82fab02757627"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a137f8d2c9c66d43d6ea82fab02757627">queued</a> = 0</td></tr>
+<tr class="memitem:ac8f1b3571c82c4acc2c83b55419be015" id="r_ac8f1b3571c82c4acc2c83b55419be015"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8f1b3571c82c4acc2c83b55419be015">outstanding</a> = 0</td></tr>
+<tr class="memitem:a09fce5f0bb60380dc6f08348314fa4d6" id="r_a09fce5f0bb60380dc6f08348314fa4d6"><td class="memItemLeft" align="right" valign="top">std::mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09fce5f0bb60380dc6f08348314fa4d6">control</a></td></tr>
+<tr class="memitem:a996c16b85a1d486fc54ede600eadfd02" id="r_a996c16b85a1d486fc54ede600eadfd02"><td class="memItemLeft" align="right" valign="top">std::condition_variable&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a996c16b85a1d486fc54ede600eadfd02">ready</a></td></tr>
+<tr class="memitem:abd2bde303160f792d83105615b6270eb" id="r_abd2bde303160f792d83105615b6270eb"><td class="memItemLeft" align="right" valign="top">std::condition_variable&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd2bde303160f792d83105615b6270eb">drained</a></td></tr>
+<tr class="memitem:a7e3bacad5f9147288cb9903a4d4d765f" id="r_a7e3bacad5f9147288cb9903a4d4d765f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e3bacad5f9147288cb9903a4d4d765f">stopping</a> = false</td></tr>
+<tr class="memitem:aaf90d4995bd127262fc6cbf75e5c8832" id="r_aaf90d4995bd127262fc6cbf75e5c8832"><td class="memItemLeft" align="right" valign="top">std::exception_ptr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf90d4995bd127262fc6cbf75e5c8832">failure</a></td></tr>
+<tr class="memitem:ab256608d50fcc647ba35d35b661378ec" id="r_ab256608d50fcc647ba35d35b661378ec"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classzeroerr_1_1LogStream.html#a4ad641338d128952e3b7f67addaeff5e">LogStream</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab256608d50fcc647ba35d35b661378ec">owner</a></td></tr>
+<tr class="memitem:a19d9924bdb3d583c051d91f6d0adf88e" id="r_a19d9924bdb3d583c051d91f6d0adf88e"><td class="memItemLeft" align="right" valign="top">std::thread&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19d9924bdb3d583c051d91f6d0adf88e">worker</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a5db2ddd9cb146a7c01b9114fecb971b2" id="r_a5db2ddd9cb146a7c01b9114fecb971b2"><td class="memItemLeft" align="right" valign="top">static constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5db2ddd9cb146a7c01b9114fecb971b2">laneCount</a> = 8</td></tr>
+</table>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a12f32b24d4444b5602165dcdd644c129" name="a12f32b24d4444b5602165dcdd644c129"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12f32b24d4444b5602165dcdd644c129">&#9670;&#160;</a></span>AsyncWriter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">zeroerr::LogStream::AsyncWriter::AsyncWriter </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classzeroerr_1_1LogStream.html#a4ad641338d128952e3b7f67addaeff5e">LogStream</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>stream</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel explicit">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab607e30050f8479e805ae37fb25b8baf" name="ab607e30050f8479e805ae37fb25b8baf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab607e30050f8479e805ae37fb25b8baf">&#9670;&#160;</a></span>~AsyncWriter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">zeroerr::LogStream::AsyncWriter::~AsyncWriter </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a33e0fbb2029c24345d08b2cadec1c3d6" name="a33e0fbb2029c24345d08b2cadec1c3d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33e0fbb2029c24345d08b2cadec1c3d6">&#9670;&#160;</a></span>drain()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void zeroerr::LogStream::AsyncWriter::drain </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac1b37dae5e53ee76230f734de1b9bc5c" name="ac1b37dae5e53ee76230f734de1b9bc5c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1b37dae5e53ee76230f734de1b9bc5c">&#9670;&#160;</a></span>run()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void zeroerr::LogStream::AsyncWriter::run </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aebc88d66647563fd7ee43573278f5d2d" name="aebc88d66647563fd7ee43573278f5d2d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebc88d66647563fd7ee43573278f5d2d">&#9670;&#160;</a></span>submit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void zeroerr::LogStream::AsyncWriter::submit </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structzeroerr_1_1LogStream_1_1AsyncWriter_1_1Lane.html">Lane</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lane</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a09fce5f0bb60380dc6f08348314fa4d6" name="a09fce5f0bb60380dc6f08348314fa4d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09fce5f0bb60380dc6f08348314fa4d6">&#9670;&#160;</a></span>control</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::mutex zeroerr::LogStream::AsyncWriter::control</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abd2bde303160f792d83105615b6270eb" name="abd2bde303160f792d83105615b6270eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd2bde303160f792d83105615b6270eb">&#9670;&#160;</a></span>drained</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::condition_variable zeroerr::LogStream::AsyncWriter::drained</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aaf90d4995bd127262fc6cbf75e5c8832" name="aaf90d4995bd127262fc6cbf75e5c8832"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf90d4995bd127262fc6cbf75e5c8832">&#9670;&#160;</a></span>failure</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::exception_ptr zeroerr::LogStream::AsyncWriter::failure</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abf01dbcf0e0f19269f6168881f58cda9" name="abf01dbcf0e0f19269f6168881f58cda9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf01dbcf0e0f19269f6168881f58cda9">&#9670;&#160;</a></span>head</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned zeroerr::LogStream::AsyncWriter::head = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5db2ddd9cb146a7c01b9114fecb971b2" name="a5db2ddd9cb146a7c01b9114fecb971b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5db2ddd9cb146a7c01b9114fecb971b2">&#9670;&#160;</a></span>laneCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned zeroerr::LogStream::AsyncWriter::laneCount = 8</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af7d4e4d6838471b0d70b8a8312a9fc28" name="af7d4e4d6838471b0d70b8a8312a9fc28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7d4e4d6838471b0d70b8a8312a9fc28">&#9670;&#160;</a></span>lanes</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structzeroerr_1_1LogStream_1_1AsyncWriter_1_1Lane.html">Lane</a> zeroerr::LogStream::AsyncWriter::lanes[<a class="el" href="#a5db2ddd9cb146a7c01b9114fecb971b2">laneCount</a>]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac8f1b3571c82c4acc2c83b55419be015" name="ac8f1b3571c82c4acc2c83b55419be015"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8f1b3571c82c4acc2c83b55419be015">&#9670;&#160;</a></span>outstanding</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned zeroerr::LogStream::AsyncWriter::outstanding = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab256608d50fcc647ba35d35b661378ec" name="ab256608d50fcc647ba35d35b661378ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab256608d50fcc647ba35d35b661378ec">&#9670;&#160;</a></span>owner</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classzeroerr_1_1LogStream.html#a4ad641338d128952e3b7f67addaeff5e">LogStream</a>&amp; zeroerr::LogStream::AsyncWriter::owner</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a76c04cbd2ca1a0f3a84ac405cfa32cab" name="a76c04cbd2ca1a0f3a84ac405cfa32cab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76c04cbd2ca1a0f3a84ac405cfa32cab">&#9670;&#160;</a></span>queue</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structzeroerr_1_1LogStream_1_1AsyncWriter_1_1Lane.html">Lane</a>* zeroerr::LogStream::AsyncWriter::queue[<a class="el" href="#a5db2ddd9cb146a7c01b9114fecb971b2">laneCount</a>]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a137f8d2c9c66d43d6ea82fab02757627" name="a137f8d2c9c66d43d6ea82fab02757627"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a137f8d2c9c66d43d6ea82fab02757627">&#9670;&#160;</a></span>queued</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned zeroerr::LogStream::AsyncWriter::queued = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a996c16b85a1d486fc54ede600eadfd02" name="a996c16b85a1d486fc54ede600eadfd02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a996c16b85a1d486fc54ede600eadfd02">&#9670;&#160;</a></span>ready</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::condition_variable zeroerr::LogStream::AsyncWriter::ready</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7e3bacad5f9147288cb9903a4d4d765f" name="a7e3bacad5f9147288cb9903a4d4d765f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7e3bacad5f9147288cb9903a4d4d765f">&#9670;&#160;</a></span>stopping</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool zeroerr::LogStream::AsyncWriter::stopping = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a19d9924bdb3d583c051d91f6d0adf88e" name="a19d9924bdb3d583c051d91f6d0adf88e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19d9924bdb3d583c051d91f6d0adf88e">&#9670;&#160;</a></span>worker</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::thread zeroerr::LogStream::AsyncWriter::worker</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<hr/>The documentation for this struct was generated from the following file:<ul>
+<li>src/<a class="el" href="log_8cpp.html">log.cpp</a></li>
+</ul>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="namespacezeroerr.html">zeroerr</a></li><li class="navelem"><a href="classzeroerr_1_1LogStream.html">LogStream</a></li><li class="navelem"><a href="structzeroerr_1_1LogStream_1_1AsyncWriter.html">AsyncWriter</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
+  </ul>
+</div>
+</body>
+</html>

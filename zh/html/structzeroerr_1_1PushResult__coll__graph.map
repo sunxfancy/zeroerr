@@ -1,0 +1,15 @@
+<map id="zeroerr::PushResult" name="zeroerr::PushResult">
+<area shape="rect" id="Node000001" title=" " alt="" coords="264,324,411,352"/>
+<area shape="rect" id="Node000002" href="$structzeroerr_1_1LogMessage.html" title="LogMessage is a class to store the log message." alt="" coords="171,224,328,251"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="272,261,328,324,323,323,270,265"/>
+<area shape="rect" id="Node000003" href="$structzeroerr_1_1LogInfo.html" title="LogInfo is a struct to store the meta data of the log message." alt="" coords="108,123,231,151"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="190,160,241,223,236,223,188,165"/>
+<area shape="rect" id="Node000004" href="$classzeroerr_1_1LogFields.html" title=" " alt="" coords="5,5,142,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="103,59,160,122,155,123,102,64"/>
+<area shape="rect" id="Node000005" href="$classzeroerr_1_1detail_1_1List.html" title=" " alt="" coords="166,5,368,50"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="236,63,183,124,179,121,239,59"/>
+<area shape="rect" id="Node000006" href="$structzeroerr_1_1Timestamp.html" title=" " alt="" coords="255,123,404,151"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="312,161,262,225,258,221,308,164"/>
+<area shape="rect" id="Node000007" href="$classzeroerr_1_1LogStream.html" title="LogStream is a class to manage the log messages." alt="" coords="352,224,497,251"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="405,262,351,326,348,321,400,264"/>
+</map>

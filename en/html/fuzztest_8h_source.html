@@ -1,0 +1,803 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.15.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<!-- BEGIN opengraph metadata -->
+<meta property="og:title" content="Doxygen Awesome" />
+<meta property="og:image" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta property="og:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<meta property="og:url" content="https://jothepro.github.io/doxygen-awesome-css/" />
+<!-- END opengraph metadata -->
+<!-- BEGIN twitter metadata -->
+<meta name="twitter:image:src" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta name="twitter:title" content="Doxygen Awesome" />
+<meta name="twitter:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<!-- END twitter metadata -->
+<title>ZeroErr: include/zeroerr/fuzztest.h Source File</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" type="image/svg+xml" href="logo.drawio.svg"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript" src="doxygen-awesome-tabs.js"></script>
+<script type="text/javascript" src="toggle-alternative-theme.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+    DoxygenAwesomeDarkModeToggle.init()
+    DoxygenAwesomeParagraphLink.init()
+    DoxygenAwesomeInteractiveToc.init()
+    DoxygenAwesomeTabs.init()
+</script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom-alternative.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<!-- https://tholman.com/github-corners/ -->
+<a href="https://github.com/sunxfancy/zeroerr" class="github-corner" title="View source on GitHub" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 250 250" width="40" height="40" style="position: absolute; top: 0; border: 0; right: 0; z-index: 99;" aria-hidden="true">
+    <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ZeroErr
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+<div class="languageSwitch"><button onclick="switch_language()">中/En</button></div>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.15.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','Search',true);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(function(){initNavTree('fuzztest_8h_source.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">fuzztest.h</div></div>
+</div><!--header-->
+<div class="contents">
+<a href="fuzztest_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span> </div>
+<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &quot;<a class="code" href="config_8h.html">zeroerr/internal/config.h</a>&quot;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="unittest_8h.html">zeroerr/unittest.h</a>&quot;</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &quot;<a class="code" href="aggregate__of_8h.html">zeroerr/domains/aggregate_of.h</a>&quot;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &quot;<a class="code" href="arbitrary_8h.html">zeroerr/domains/arbitrary.h</a>&quot;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &quot;<a class="code" href="container__of_8h.html">zeroerr/domains/container_of.h</a>&quot;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &quot;<a class="code" href="element__of_8h.html">zeroerr/domains/element_of.h</a>&quot;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;<a class="code" href="in__range_8h.html">zeroerr/domains/in_range.h</a>&quot;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;<a class="code" href="rng_8h.html">zeroerr/internal/rng.h</a>&quot;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="preprocessor">#include &quot;<a class="code" href="fuzz__signal_8h.html">zeroerr/internal/fuzz_signal.h</a>&quot;</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="preprocessor">#include &quot;<a class="code" href="string_8h.html">zeroerr/string.h</a>&quot;</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="preprocessor">#include &lt;cstdio&gt;</span></div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="preprocessor">#include &lt;fstream&gt;</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="preprocessor">#include &lt;stdexcept&gt;</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="preprocessor">#include &lt;functional&gt;</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="preprocessor">#include &lt;iterator&gt;</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="preprocessor">#include &lt;tuple&gt;</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#include &lt;type_traits&gt;</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><a class="code hl_define" href="config_8h.html#a8ce59e10da6436524e7e23696e445681">ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH</a></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="foldopen" id="foldopen00028" data-start="" data-end="">
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="fuzztest_8h.html#ae8773e5d72f8dc75ddbab37d088dadea">   28</a></span><span class="preprocessor">#define ZEROERR_CREATE_FUZZ_TEST_FUNC(function, name, ...)                                  \</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="preprocessor">    ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH                                                   \</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">    static void                     function(zeroerr::TestContext*);                        \</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">    static zeroerr::detail::regTest ZEROERR_NAMEGEN(_zeroerr_reg)(                          \</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="preprocessor">        {name, __FILE__, __LINE__, function, {__VA_ARGS__}}, zeroerr::TestType::fuzz_test); \</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">    ZEROERR_SUPPRESS_COMMON_WARNINGS_POP                                                    \</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">    static void function(ZEROERR_UNUSED(zeroerr::TestContext* _ZEROERR_TEST_CONTEXT))</span></div>
+</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
+<div class="foldopen" id="foldopen00036" data-start="" data-end="">
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="fuzztest_8h.html#ab553fd00dd39f64e443df86370adeabe">   36</a></span><span class="preprocessor">#define FUZZ_TEST_CASE(...) \</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="preprocessor">    ZEROERR_CREATE_FUZZ_TEST_FUNC(ZEROERR_NAMEGEN(_zeroerr_testcase), __VA_ARGS__)</span></div>
+</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno"><a class="line" href="fuzztest_8h.html#a25016d0ee73771a602a07c1263076366">   39</a></span><span class="preprocessor">#define FUZZ_FUNC(func) zeroerr::FuzzFunction(func, _ZEROERR_TEST_CONTEXT)</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacezeroerr.html">zeroerr</a> {</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>std::vector&lt;zeroerr::String&gt; <a class="code hl_function" href="namespacezeroerr.html#ae4b640b1adac8b53de7cff2f6065c23a">ListCorpusFiles</a>(<span class="keyword">const</span> <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>&amp; dir);</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>&amp;             <a class="code hl_function" href="namespacezeroerr.html#ab0c5134ebe72047f31deb72611b9a32d">LastFuzzFailureCorpusStorage</a>();</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="namespacezeroerr.html#a53b909999cec2425ca4f068d92b3ff87">   47</a></span><span class="keyword">inline</span> <span class="keyword">const</span> <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>&amp; <a class="code hl_function" href="namespacezeroerr.html#a53b909999cec2425ca4f068d92b3ff87">LastFuzzFailureCorpus</a>() { <span class="keywordflow">return</span> <a class="code hl_function" href="namespacezeroerr.html#ab0c5134ebe72047f31deb72611b9a32d">LastFuzzFailureCorpusStorage</a>(); }</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="keyword">namespace </span>detail {</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Args&gt;</div>
+<div class="foldopen" id="foldopen00056" data-start="{" data-end="};">
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">   56</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">FunctionDecomposition</a> {</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html#a42c968dbcd1f65c74ee8166feef304f3">   57</a></span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> <a class="code hl_variable" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html#a42c968dbcd1f65c74ee8166feef304f3">numOfArgs</a> = <span class="keyword">sizeof</span>...(Args);</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno"><a class="line" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html#a2f16da1b86443a04d6d00d1549328034">   58</a></span>    <span class="keyword">using </span><a class="code hl_typedef" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html#a2f16da1b86443a04d6d00d1549328034">ValueType</a>                   = std::tuple&lt;Args...&gt;;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>};</div>
+</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Args&gt;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno"><a class="line" href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">   62</a></span><a class="code hl_struct" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">FunctionDecomposition&lt;typename std::decay&lt;Args&gt;::type</a>...&gt; <a class="code hl_function" href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">FunctionDecompositionImpl</a>(</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    <span class="keywordtype">void</span> (*)(Args...));</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Args&gt;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><a class="code hl_struct" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">FunctionDecomposition&lt;typename std::decay&lt;Args&gt;::type</a>...&gt; <a class="code hl_function" href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">FunctionDecompositionImpl</a>(</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keywordtype">void</span> (&amp;)(Args...));</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span>... Args&gt;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno"><a class="line" href="namespacezeroerr_1_1detail.html#a9ff44480e55b72475ee0296a6bff86a1">   70</a></span><a class="code hl_struct" href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">FunctionDecomposition&lt;typename std::decay&lt;Args&gt;::type</a>...&gt; <a class="code hl_function" href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">FunctionDecompositionImpl</a>(</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    std::function&lt;<span class="keywordtype">void</span>(Args...)&gt;);</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="foldopen" id="foldopen00075" data-start="{" data-end="};">
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno"><a class="line" href="structzeroerr_1_1detail_1_1memfun__type.html">   75</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structzeroerr_1_1detail_1_1memfun__type.html">memfun_type</a> {</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno"><a class="line" href="structzeroerr_1_1detail_1_1memfun__type.html#a3b18254968f847f48653253488b38e00">   76</a></span>    <span class="keyword">using </span><a class="code hl_typedef" href="structzeroerr_1_1detail_1_1memfun__type.html#a3b18254968f847f48653253488b38e00">type</a> = void;</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>};</div>
+</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span> </div>
+<div class="foldopen" id="foldopen00079" data-start="" data-end="">
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno"><a class="line" href="fuzztest_8h.html#a5dd186e302b46029ef0aff1d8c0ab306">   79</a></span><span class="preprocessor">#define ZEROERR_MEMFUN_DECOMP(cvref)                                                               \</span></div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="preprocessor">    template &lt;typename Ret, typename Class, typename... Args&gt;                                      \</span></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="preprocessor">    struct memfun_type&lt;Ret (Class::*)(Args...) cvref&gt; {                                            \</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">        using ret_type = FunctionDecomposition&lt;typename std::decay&lt;Args&gt;::type...&gt;;                \</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor">    }</span></div>
+</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno"><a class="line" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">   85</a></span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>();</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno"><a class="line" href="namespacezeroerr_1_1detail.html#a6de0f69ff0d3a16bdee7ed373bb56b2c">   86</a></span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(<span class="keyword">const</span>);</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno"><a class="line" href="namespacezeroerr_1_1detail.html#afa553f43edaea14f9ba47c78c3dd936f">   87</a></span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(&amp;);</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(<span class="keyword">const</span>&amp;);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(&amp;&amp;);</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno"><a class="line" href="namespacezeroerr_1_1detail.html#ad684f45759b2bab3ea5a983b7e02f74b">   90</a></span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(<span class="keyword">const</span>&amp;&amp;);</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="preprocessor">#if defined(__cpp_noexcept_function_type)</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(<span class="keyword">noexcept</span>);</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(<span class="keyword">const</span> <span class="keyword">noexcept</span>);</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(&amp; <span class="keyword">noexcept</span>);</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(<span class="keyword">const</span>&amp; <span class="keyword">noexcept</span>);</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(&amp;&amp; <span class="keyword">noexcept</span>);</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><a class="code hl_function" href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">ZEROERR_MEMFUN_DECOMP</a>(<span class="keyword">const</span>&amp;&amp; <span class="keyword">noexcept</span>);</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="preprocessor">#undef ZEROERR_MEMFUN_DECOMP</span></div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="namespacezeroerr_1_1detail.html#a97e6e76835af94f5ac973be5edb4f03e">  102</a></span><span class="keyword">typename</span> <a class="code hl_struct" href="structzeroerr_1_1detail_1_1memfun__type.html">memfun_type</a>&lt;<span class="keyword">decltype</span>(&amp;F::operator())&gt;::ret_type <a class="code hl_function" href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">FunctionDecompositionImpl</a>(F);</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="namespacezeroerr_1_1detail.html#a84668d84cfec0d122725bff1640b02b6">  106</a></span><span class="keyword">using </span><a class="code hl_typedef" href="namespacezeroerr_1_1detail.html#a84668d84cfec0d122725bff1640b02b6">FunctionDecompositionT</a> = <span class="keyword">decltype</span>(<a class="code hl_function" href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">FunctionDecompositionImpl</a>(std::declval&lt;T&gt;()));</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span> </div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>}  <span class="comment">// namespace detail</span></div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span></div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> TargetFunction,</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>          <span class="keyword">typename</span> FuncType = <a class="code hl_typedef" href="namespacezeroerr_1_1detail.html#a84668d84cfec0d122725bff1640b02b6">detail::FunctionDecompositionT&lt;TargetFunction&gt;</a>&gt;</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="keyword">struct </span><a class="code hl_struct" href="structzeroerr_1_1FuzzTest.html">FuzzTest</a>;</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span> </div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> TargetFunction, <span class="keyword">typename</span> FuncType, <span class="keyword">typename</span> <a class="code hl_class" href="classzeroerr_1_1Domain.html">Domain</a>,</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>          <span class="keyword">typename</span> Base = <a class="code hl_struct" href="structzeroerr_1_1FuzzTest.html">FuzzTest&lt;TargetFunction, FuncType&gt;</a>&gt;</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="keyword">struct </span><a class="code hl_struct" href="structzeroerr_1_1FuzzTestWithDomain.html">FuzzTestWithDomain</a>;</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span> </div>
+<div class="foldopen" id="foldopen00124" data-start="{" data-end="};">
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno"><a class="line" href="structzeroerr_1_1IFuzzTest.html">  124</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structzeroerr_1_1IFuzzTest.html">IFuzzTest</a> {</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno"><a class="line" href="structzeroerr_1_1IFuzzTest.html#a4364cc95de450b32c3bb27d8f5389259">  125</a></span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span>            <a class="code hl_function" href="structzeroerr_1_1IFuzzTest.html#a4364cc95de450b32c3bb27d8f5389259">Run</a>(<span class="keywordtype">int</span> <a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count</a> = 1000, <span class="keywordtype">int</span> seed = 0)          = 0;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno"><a class="line" href="structzeroerr_1_1IFuzzTest.html#a11ac762fd8542fc423345c0684fe2b91">  126</a></span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span>            <a class="code hl_function" href="structzeroerr_1_1IFuzzTest.html#a11ac762fd8542fc423345c0684fe2b91">RunOneTime</a>(<span class="keyword">const</span> uint8_t* data, <span class="keywordtype">size_t</span> size) = 0;</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno"><a class="line" href="structzeroerr_1_1IFuzzTest.html#ab311678152cfc9e25424fb86d301a41a">  127</a></span>    <span class="keyword">virtual</span> <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> <a class="code hl_function" href="structzeroerr_1_1IFuzzTest.html#ab311678152cfc9e25424fb86d301a41a">MutateData</a>(<span class="keyword">const</span> uint8_t* data, <span class="keywordtype">size_t</span> size, <span class="keywordtype">size_t</span> max_size,</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>                                       <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> seed)                = 0;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span> </div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno"><a class="line" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">  130</a></span>    <span class="keywordtype">int</span>  <a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count</a> = 0, <a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#a7c5f686f7278e37ec68f5033cc0d326f">max_count</a> = 0;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno"><a class="line" href="structzeroerr_1_1IFuzzTest.html#a45af5ea4e7ba885e18066fc9a1f9b43d">  131</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="structzeroerr_1_1IFuzzTest.html#a45af5ea4e7ba885e18066fc9a1f9b43d">should_stop</a>() { <span class="keywordflow">return</span> <a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count</a> &gt;= <a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#a7c5f686f7278e37ec68f5033cc0d326f">max_count</a>; }</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>};</div>
+</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span> </div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span> </div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span> </div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span><span class="comment">// The details are described in the declaration of the class.</span></div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> TargetFunction, <span class="keyword">typename</span> FuncType&gt;</div>
+<div class="foldopen" id="foldopen00138" data-start="{" data-end="};">
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html">  138</a></span><span class="keyword">struct </span><a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">FuzzTest</a> {</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a6371b605a1e43a2bfd2f711826db07e3">  139</a></span>    <span class="keyword">using </span><a class="code hl_typedef" href="structzeroerr_1_1FuzzTest.html#a6371b605a1e43a2bfd2f711826db07e3">ValueType</a> = <span class="keyword">typename</span> FuncType::ValueType;</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">  140</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">FuzzTest</a>(TargetFunction <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">func</a>, <a class="code hl_class" href="classzeroerr_1_1TestContext.html">TestContext</a>* <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">context</a>) : <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">func</a>(<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">func</a>), <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">context</a>(<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">context</a>) {}</div>
+<div class="foldopen" id="foldopen00141" data-start="{" data-end="}">
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#ae0a2a3a1ade34a47e7bfdf55a1ef9924">  141</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#ae0a2a3a1ade34a47e7bfdf55a1ef9924">FuzzTest</a>(<span class="keyword">const</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">FuzzTest</a>&amp; other)</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        : <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">func</a>(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">func</a>),</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>          <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">context</a>(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">context</a>),</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>          <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">seeds</a>(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">seeds</a>),</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>          <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">corpus_dir</a>(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">corpus_dir</a>),</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>          <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">failure_dir</a>(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">failure_dir</a>) {}</div>
+</div>
+<div class="foldopen" id="foldopen00147" data-start="{" data-end="}">
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a7043beb260903558687be6ba46537c9b">  147</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a7043beb260903558687be6ba46537c9b">FuzzTest</a>(<a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">FuzzTest</a>&amp;&amp; other)</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        : <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">func</a>(<a class="code hl_namespace" href="namespacestd.html">std</a>::move(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">func</a>)),</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>          <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">context</a>(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">context</a>),</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>          <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">seeds</a>(<a class="code hl_namespace" href="namespacestd.html">std</a>::move(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">seeds</a>)),</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>          <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">corpus_dir</a>(<a class="code hl_namespace" href="namespacestd.html">std</a>::move(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">corpus_dir</a>)),</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>          <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">failure_dir</a>(<a class="code hl_namespace" href="namespacestd.html">std</a>::move(other.<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">failure_dir</a>)) {}</div>
+</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span> </div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... T&gt;</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">  155</a></span>    <span class="keyword">using </span><a class="code hl_typedef" href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">FuzzTestWithDomainType</a> =</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        <a class="code hl_struct" href="structzeroerr_1_1FuzzTestWithDomain.html">FuzzTestWithDomain</a>&lt;TargetFunction, FuncType,</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>                           <a class="code hl_class" href="classzeroerr_1_1AggregateOf.html">AggregateOf</a>&lt;std::tuple&lt;<span class="keyword">typename</span> T::ValueType...&gt;, T...&gt;&gt;;</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span></div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... T&gt;</div>
+<div class="foldopen" id="foldopen00163" data-start="{" data-end="}">
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#ab3ae285aabd66aad3907118a8b9a93c3">  163</a></span>    <a class="code hl_typedef" href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">FuzzTestWithDomainType</a>&lt;T...&gt; <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#ab3ae285aabd66aad3907118a8b9a93c3">WithDomains</a>(</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        <a class="code hl_class" href="classzeroerr_1_1AggregateOf.html">AggregateOf</a>&lt;std::tuple&lt;typename T::ValueType...&gt;, T...&gt; domain) &amp; {</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        <span class="keyword">static_assert</span>(<span class="keyword">sizeof</span>...(T) == FuncType::numOfArgs,</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>                      <span class="stringliteral">&quot;WithDomains must provide one domain for each fuzz target argument&quot;</span>);</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        <span class="keywordflow">return</span> <a class="code hl_typedef" href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">FuzzTestWithDomainType</a>&lt;T...&gt;(*<span class="keyword">this</span>, domain);</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    }</div>
+</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... T&gt;</div>
+<div class="foldopen" id="foldopen00171" data-start="{" data-end="}">
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a1633ec4a8afb5f74ac13a52fa0347fa2">  171</a></span>    <a class="code hl_typedef" href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">FuzzTestWithDomainType</a>&lt;T...&gt; <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a1633ec4a8afb5f74ac13a52fa0347fa2">WithDomains</a>(</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        <a class="code hl_class" href="classzeroerr_1_1AggregateOf.html">AggregateOf</a>&lt;std::tuple&lt;typename T::ValueType...&gt;, T...&gt; domain) &amp;&amp; {</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        <span class="keyword">static_assert</span>(<span class="keyword">sizeof</span>...(T) == FuncType::numOfArgs,</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>                      <span class="stringliteral">&quot;WithDomains must provide one domain for each fuzz target argument&quot;</span>);</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        <span class="keywordflow">return</span> <a class="code hl_typedef" href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">FuzzTestWithDomainType</a>&lt;T...&gt;(std::move(*<span class="keyword">this</span>), domain);</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    }</div>
+</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span></div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... T&gt;</div>
+<div class="foldopen" id="foldopen00184" data-start="{" data-end="}">
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a77b22a2a4e2f134db3eddf573620691f">  184</a></span>    <a class="code hl_typedef" href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">FuzzTestWithDomainType&lt;typename std::decay&lt;T&gt;::type</a>...&gt; <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a77b22a2a4e2f134db3eddf573620691f">WithDomains</a>(T&amp;&amp;... domains) &amp; {</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        <span class="keyword">static_assert</span>(<span class="keyword">sizeof</span>...(T) == FuncType::numOfArgs,</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>                      <span class="stringliteral">&quot;WithDomains must provide one domain for each fuzz target argument&quot;</span>);</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#ab3ae285aabd66aad3907118a8b9a93c3">WithDomains</a>(<a class="code hl_function" href="namespacezeroerr.html#a26cb31d6335adc0cedce645dae35032d">TupleOf</a>(</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>            <span class="keyword">static_cast&lt;</span>typename std::decay&lt;T&gt;::type<span class="keyword">&gt;</span>(std::forward&lt;T&gt;(domains))...));</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    }</div>
+</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span> </div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span>... T&gt;</div>
+<div class="foldopen" id="foldopen00192" data-start="{" data-end="}">
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#af344a5e3484d3f3a0a0bee74d4beda72">  192</a></span>    <a class="code hl_typedef" href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">FuzzTestWithDomainType&lt;typename std::decay&lt;T&gt;::type</a>...&gt; <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#af344a5e3484d3f3a0a0bee74d4beda72">WithDomains</a>(T&amp;&amp;... domains) &amp;&amp; {</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        <span class="keyword">static_assert</span>(<span class="keyword">sizeof</span>...(T) == FuncType::numOfArgs,</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>                      <span class="stringliteral">&quot;WithDomains must provide one domain for each fuzz target argument&quot;</span>);</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        <span class="keywordflow">return</span> std::move(*this).WithDomains(<a class="code hl_function" href="namespacezeroerr.html#a26cb31d6335adc0cedce645dae35032d">TupleOf</a>(</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>            <span class="keyword">static_cast&lt;</span>typename std::decay&lt;T&gt;::type<span class="keyword">&gt;</span>(std::forward&lt;T&gt;(domains))...));</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    }</div>
+</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span> </div>
+<div class="foldopen" id="foldopen00199" data-start="{" data-end="}">
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a88ebeb4bc59cbfa972a1a83dd60dd9a7">  199</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">FuzzTest</a>&amp; <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a88ebeb4bc59cbfa972a1a83dd60dd9a7">WithSeeds</a>(std::vector&lt;ValueType&gt; _seeds) {</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>        this-&gt;<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">seeds</a>.insert(this-&gt;<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">seeds</a>.end(), _seeds.begin(), _seeds.end());</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    }</div>
+</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span> </div>
+<div class="foldopen" id="foldopen00204" data-start="{" data-end="}">
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a5720352a5da034fe0a86a8746d955b33">  204</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">FuzzTest</a>&amp; <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a5720352a5da034fe0a86a8746d955b33">WithCorpusDir</a>(<a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> dir) {</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">corpus_dir</a> = std::move(dir);</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>        <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    }</div>
+</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span> </div>
+<div class="foldopen" id="foldopen00209" data-start="{" data-end="}">
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a5403083a5258fd3ae4f83135f94d6ece">  209</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">FuzzTest</a>&amp; <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a5403083a5258fd3ae4f83135f94d6ece">WithFailureDir</a>(<a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> dir) {</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>        <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">failure_dir</a> = std::move(dir);</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>        <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    }</div>
+</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span> </div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    <span class="keyword">template</span> &lt;<span class="keywordtype">unsigned</span>... I&gt;</div>
+<div class="foldopen" id="foldopen00215" data-start="{" data-end="}">
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a5860a6ef89721a841935abcc6924d067">  215</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a5860a6ef89721a841935abcc6924d067">RunWithDefaultDomains</a>(<span class="keywordtype">int</span> count, <span class="keywordtype">int</span> seed, <a class="code hl_struct" href="structzeroerr_1_1detail_1_1seq.html">detail::seq&lt;I...&gt;</a>) {</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>        <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#ab3ae285aabd66aad3907118a8b9a93c3">WithDomains</a>(<a class="code hl_class" href="classzeroerr_1_1Arbitrary.html">Arbitrary</a>&lt;<span class="keyword">typename</span> std::tuple_element&lt;I, ValueType&gt;::type&gt;()...)</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>            .WithSeeds(this-&gt;<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">seeds</a>)</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>            .WithCorpusDir(this-&gt;<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">corpus_dir</a>)</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>            .WithFailureDir(this-&gt;<a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">failure_dir</a>)</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>            .Run(count, seed);</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    }</div>
+</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span> </div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    <span class="comment">// Create Arbitrary domains from the target signature when none were provided.</span></div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    <span class="comment">// This stays non-virtual so constructing a fuzz target does not instantiate</span></div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    <span class="comment">// Arbitrary domains for types that will be replaced by WithDomains().</span></div>
+<div class="foldopen" id="foldopen00226" data-start="{" data-end="}">
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a85afd83b58119d5ea29120bbd6c35719">  226</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a85afd83b58119d5ea29120bbd6c35719">Run</a>(<span class="keywordtype">int</span> count = 1000, <span class="keywordtype">int</span> seed = 0) {</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a5860a6ef89721a841935abcc6924d067">RunWithDefaultDomains</a>(count, seed, <a class="code hl_struct" href="structzeroerr_1_1detail_1_1gen__seq.html">detail::gen_seq&lt;FuncType::numOfArgs&gt;</a>{});</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    }</div>
+</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a9ae62ccbab0e826f2ac846b8b15e0d45">  229</a></span>    <span class="keywordtype">void</span>            <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a9ae62ccbab0e826f2ac846b8b15e0d45">RunOneTime</a>(<span class="keyword">const</span> uint8_t*, <span class="keywordtype">size_t</span>) {}</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a245dc3c4cb95a0b5c8fe80e0645e423c">  230</a></span>    <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> <a class="code hl_function" href="structzeroerr_1_1FuzzTest.html#a245dc3c4cb95a0b5c8fe80e0645e423c">MutateData</a>(<span class="keyword">const</span> uint8_t*, <span class="keywordtype">size_t</span>, <span class="keywordtype">size_t</span>, <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span>) { <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>; }</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">  232</a></span>    TargetFunction         <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">func</a>;</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">  233</a></span>    <a class="code hl_class" href="classzeroerr_1_1TestContext.html">TestContext</a>*           <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">context</a>;</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">  234</a></span>    std::vector&lt;ValueType&gt; <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">seeds</a>;</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">  235</a></span>    <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>        <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">corpus_dir</a>;</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">  236</a></span>    <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>        <a class="code hl_variable" href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">failure_dir</a>;</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>};</div>
+</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span><span class="keyword">extern</span> <span class="keywordtype">void</span> <a class="code hl_function" href="namespacezeroerr.html#adfebb9406dbce204a11172b3084fb20c">RunFuzzTest</a>(<a class="code hl_struct" href="structzeroerr_1_1IFuzzTest.html">IFuzzTest</a>&amp; <a class="code hl_enumvalue" href="namespacezeroerr.html#a2adea737b10b78dd8a601f11daac0912a7b5cb62492dda5c1fe40997a7ff8f63b">fuzz_test</a>, <span class="keywordtype">int</span> seed = 0, <span class="keywordtype">int</span> runs = 1000, <span class="keywordtype">int</span> max_len = 0,</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>                        <span class="keywordtype">int</span> <a class="code hl_function" href="namespacezeroerr.html#a7ebf05b5d595f1b2e2a897357e83cf2b">timeout</a> = 1200, <span class="keywordtype">int</span> len_control = 100,</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>                        <span class="keyword">const</span> <span class="keywordtype">char</span>* corpus_dir = <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span> </div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span></div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> TargetFunction, <span class="keyword">typename</span> FuncType, <span class="keyword">typename</span> Domain, <span class="keyword">typename</span> Base&gt;</div>
+<div class="foldopen" id="foldopen00252" data-start="{" data-end="};">
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html">  252</a></span><span class="keyword">struct </span><a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a1fceacaacc5949d86a30e4e55a34290b">FuzzTestWithDomain</a> : <span class="keyword">public</span> Base, <span class="keyword">public</span> <a class="code hl_struct" href="structzeroerr_1_1IFuzzTest.html">IFuzzTest</a> {</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a1fceacaacc5949d86a30e4e55a34290b">  253</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a1fceacaacc5949d86a30e4e55a34290b">FuzzTestWithDomain</a>(<span class="keyword">const</span> Base&amp; ft, <span class="keyword">const</span> <a class="code hl_class" href="classzeroerr_1_1Domain.html">Domain</a>&amp; domain) : Base(ft), <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>(domain) {}</div>
+<div class="foldopen" id="foldopen00254" data-start="{" data-end="}">
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a4c6f3c64058aa4161104a42b6b62051f">  254</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a4c6f3c64058aa4161104a42b6b62051f">FuzzTestWithDomain</a>(Base&amp;&amp; ft, <span class="keyword">const</span> <a class="code hl_class" href="classzeroerr_1_1Domain.html">Domain</a>&amp; domain)</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>        : Base(<a class="code hl_namespace" href="namespacestd.html">std</a>::move(ft)), <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>(domain) {}</div>
+</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span> </div>
+<div class="foldopen" id="foldopen00257" data-start="{" data-end="}">
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#ade4a646821c57bc93e4868a55b141917">  257</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a1fceacaacc5949d86a30e4e55a34290b">FuzzTestWithDomain</a>&amp; <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ade4a646821c57bc93e4868a55b141917">WithSeeds</a>(std::vector&lt;typename Base::ValueType&gt; _seeds) {</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>        Base::WithSeeds(std::move(_seeds));</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>        <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>    }</div>
+</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span> </div>
+<div class="foldopen" id="foldopen00262" data-start="{" data-end="}">
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#aa3c325eaadb3fe1870f4c46873deecd7">  262</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a1fceacaacc5949d86a30e4e55a34290b">FuzzTestWithDomain</a>&amp; <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#aa3c325eaadb3fe1870f4c46873deecd7">WithCorpusDir</a>(<a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> dir) {</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>        Base::WithCorpusDir(std::move(dir));</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>        <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>    }</div>
+</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span> </div>
+<div class="foldopen" id="foldopen00267" data-start="{" data-end="}">
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#ac634f69f2cb41550c541f562861c88c3">  267</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a1fceacaacc5949d86a30e4e55a34290b">FuzzTestWithDomain</a>&amp; <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ac634f69f2cb41550c541f562861c88c3">WithFailureDir</a>(<a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> dir) {</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>        Base::WithFailureDir(std::move(dir));</div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>        <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>    }</div>
+</div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span> </div>
+<div class="foldopen" id="foldopen00272" data-start="{" data-end="}">
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#abe6cb3740d95976f340b400d096bf47e">  272</a></span>    <span class="keyword">typename</span> Domain::CorpusType <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abe6cb3740d95976f340b400d096bf47e">GetRandomCorpus</a>(<a class="code hl_class" href="classzeroerr_1_1Rng.html">Rng</a>&amp; rng) {</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>        <span class="keywordflow">if</span> (!Base::seeds.empty() &amp;&amp; rng.<a class="code hl_function" href="classzeroerr_1_1Rng.html#a52e17764d07f972411cb772298cda8c9">bounded</a>(2) == 0) {</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>            <span class="keywordflow">return</span> <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.FromValue(</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>                Base::seeds[rng.<a class="code hl_function" href="classzeroerr_1_1Rng.html#a52e17764d07f972411cb772298cda8c9">bounded</a>(<span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(Base::seeds.size()))]);</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>        }</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.GetRandomCorpus(rng);</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    }</div>
+</div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span> </div>
+<div class="foldopen" id="foldopen00280" data-start="{" data-end="}">
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a1180d2915de77017606070d275ae6a30">  280</a></span>    <span class="keyword">typename</span> Domain::CorpusType <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a1180d2915de77017606070d275ae6a30">TryParse</a>(<span class="keyword">const</span> <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>&amp; input, <a class="code hl_class" href="classzeroerr_1_1Rng.html">Rng</a>&amp; rng) {</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>        <span class="keywordflow">try</span> {</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>            <a class="code hl_struct" href="structzeroerr_1_1IRObject.html">IRObject</a> obj = <a class="code hl_function" href="structzeroerr_1_1IRObject.html#ab71e20c657f547c5a1eb0b3526f6f372">IRObject::FromString</a>(input);</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>            <span class="keywordflow">if</span> (obj.<a class="code hl_variable" href="structzeroerr_1_1IRObject.html#a1c50d89ae60303d910fe46ac14cac243">type</a> == <a class="code hl_enumvalue" href="structzeroerr_1_1IRObject.html#af7df698c185ed10e2a38c80ba6e128f9a1e4647ff5c17489dcb4379bcdd1754fc">IRObject::Type::Undefined</a>) <span class="keywordflow">return</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abe6cb3740d95976f340b400d096bf47e">GetRandomCorpus</a>(rng);</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>            <span class="keywordflow">return</span> <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.ParseCorpus(obj);</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>        } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>            <span class="keywordflow">return</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abe6cb3740d95976f340b400d096bf47e">GetRandomCorpus</a>(rng);</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>        }</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    }</div>
+</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span> </div>
+<div class="foldopen" id="foldopen00290" data-start="{" data-end="}">
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#abe0d860e7ebbbdeccb70e6d900b52fe3">  290</a></span>    <span class="keyword">typename</span> Domain::CorpusType <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abe0d860e7ebbbdeccb70e6d900b52fe3">LoadCorpusInput</a>(<span class="keyword">const</span> <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>&amp; input, <a class="code hl_class" href="classzeroerr_1_1Rng.html">Rng</a>&amp; rng) {</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>        <span class="keywordflow">try</span> {</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>            <a class="code hl_struct" href="structzeroerr_1_1IRObject.html">IRObject</a> obj = <a class="code hl_function" href="structzeroerr_1_1IRObject.html#ab71e20c657f547c5a1eb0b3526f6f372">IRObject::FromString</a>(input);</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>            <span class="keywordflow">if</span> (obj.<a class="code hl_variable" href="structzeroerr_1_1IRObject.html#a1c50d89ae60303d910fe46ac14cac243">type</a> == <a class="code hl_enumvalue" href="structzeroerr_1_1IRObject.html#af7df698c185ed10e2a38c80ba6e128f9a1e4647ff5c17489dcb4379bcdd1754fc">IRObject::Type::Undefined</a>) <span class="keywordflow">return</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abe6cb3740d95976f340b400d096bf47e">GetRandomCorpus</a>(rng);</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>            <span class="keywordflow">try</span> {</div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>                <span class="keywordflow">return</span> <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.ParseCorpus(obj);</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>            } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>                <span class="keywordflow">return</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a304863d96879d3ea0705cd63bfb7d88a">CorpusFromValueIR</a>(obj);</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>            }</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>        } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>            <span class="keywordflow">return</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abe6cb3740d95976f340b400d096bf47e">GetRandomCorpus</a>(rng);</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>        }</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    }</div>
+</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span> </div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T = <span class="keyword">typename</span> Domain::ValueType&gt;</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    <span class="keyword">typename</span> std::enable_if&lt;detail::is_specialization&lt;T, std::tuple&gt;::value &amp;&amp;</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>                                std::tuple_size&lt;T&gt;::value == 1 &amp;&amp;</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>                                (std::is_integral&lt;typename std::tuple_element&lt;0, T&gt;::type&gt;::value ||</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>                                 std::is_floating_point&lt;</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>                                     <span class="keyword">typename</span> std::tuple_element&lt;0, T&gt;::type&gt;::value ||</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>                                 std::is_enum&lt;typename std::tuple_element&lt;0, T&gt;::type&gt;::value),</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>                            <span class="keyword">typename</span> Domain::CorpusType&gt;::type</div>
+<div class="foldopen" id="foldopen00312" data-start="{" data-end="}">
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a304863d96879d3ea0705cd63bfb7d88a">  312</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a304863d96879d3ea0705cd63bfb7d88a">CorpusFromValueIR</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structzeroerr_1_1IRObject.html">IRObject</a>&amp; obj) {</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>        <span class="keyword">using </span>Element = <span class="keyword">typename</span> std::tuple_element&lt;0, T&gt;::type;</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.FromValue(T{<a class="code hl_function" href="structzeroerr_1_1IRObject.html#ad2fbd99b0da7c1748fc9bc5364b3369a">IRObject::ToCorpus&lt;Element&gt;</a>(obj)});</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    }</div>
+</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span> </div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T = <span class="keyword">typename</span> Domain::ValueType&gt;</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    <span class="keyword">typename</span> std::enable_if&lt;!detail::is_specialization&lt;T, std::tuple&gt;::value ||</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>                                std::tuple_size&lt;T&gt;::value != 1 ||</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>                                !(std::is_integral&lt;typename std::tuple_element&lt;0, T&gt;::type&gt;::value ||</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>                                  std::is_floating_point&lt;</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>                                      <span class="keyword">typename</span> std::tuple_element&lt;0, T&gt;::type&gt;::value ||</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>                                  std::is_enum&lt;typename std::tuple_element&lt;0, T&gt;::type&gt;::value),</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>                            <span class="keyword">typename</span> Domain::CorpusType&gt;::type</div>
+<div class="foldopen" id="foldopen00325" data-start="{" data-end="}">
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a5706e687808f477548b131d07e156a11">  325</a></span>    <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a5706e687808f477548b131d07e156a11">CorpusFromValueIR</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structzeroerr_1_1IRObject.html">IRObject</a>&amp;) {</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>        <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Corpus file is not a domain corpus&quot;</span>);</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>    }</div>
+</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span> </div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, <span class="keywordtype">unsigned</span>... I&gt;</div>
+<div class="foldopen" id="foldopen00330" data-start="{" data-end="}">
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#ad859ee7d9c9f13c5f9418b054e2dc7eb">  330</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ad859ee7d9c9f13c5f9418b054e2dc7eb">apply</a>(T&amp; args, <a class="code hl_struct" href="structzeroerr_1_1detail_1_1seq.html">detail::seq&lt;I...&gt;</a>) {</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>        this-&gt;func(std::move(std::get&lt;I&gt;(args))...);</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    }</div>
+</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span> </div>
+<div class="foldopen" id="foldopen00334" data-start="{" data-end="}">
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#ad231c7cb79317055af0768185ee54093">  334</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ad231c7cb79317055af0768185ee54093">WriteFailureCorpus</a>(<span class="keyword">const</span> <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>&amp; corpus, <span class="keyword">const</span> <span class="keywordtype">char</span>* name) {</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>        <span class="keywordflow">if</span> (Base::failure_dir.empty()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>        <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> path = Base::failure_dir;</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>        <span class="keywordflow">if</span> (path.<a class="code hl_function" href="classzeroerr_1_1String.html#aa17af7aeb93e2b1890554198678ae076">back</a>() != <span class="charliteral">&#39;/&#39;</span> &amp;&amp; path.<a class="code hl_function" href="classzeroerr_1_1String.html#aa17af7aeb93e2b1890554198678ae076">back</a>() != <span class="charliteral">&#39;\\&#39;</span>) path += <span class="stringliteral">&quot;/&quot;</span>;</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>        path += name;</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>        std::ofstream out(path.<a class="code hl_function" href="classzeroerr_1_1String.html#a95a882548ef59f7e0c64d1d493bd277d">c_str</a>(), std::ios::binary);</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        <span class="keywordflow">if</span> (out) out &lt;&lt; corpus.<a class="code hl_function" href="classzeroerr_1_1String.html#a95a882548ef59f7e0c64d1d493bd277d">c_str</a>();</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>    }</div>
+</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span> </div>
+<div class="foldopen" id="foldopen00343" data-start="{" data-end="}">
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#abf2759682141b425696dfd1abc3036db">  343</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abf2759682141b425696dfd1abc3036db">CorpusStillFails</a>(<span class="keyword">const</span> <span class="keyword">typename</span> Domain::CorpusType&amp; corpus) {</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>        <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a7bf0255fdf85c4e067ccc4f80ede51a1">shrinking</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>        <span class="keywordflow">try</span> {</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>            <span class="keyword">typename</span> Domain::ValueType value = <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.GetValue(corpus);</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>            <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ad859ee7d9c9f13c5f9418b054e2dc7eb">apply</a>(value, <a class="code hl_struct" href="structzeroerr_1_1detail_1_1gen__seq.html">detail::gen_seq</a>&lt;std::tuple_size&lt;typename Domain::ValueType&gt;::value&gt;{});</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>            <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a7bf0255fdf85c4e067ccc4f80ede51a1">shrinking</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>        } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>            <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a7bf0255fdf85c4e067ccc4f80ede51a1">shrinking</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>        }</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>    }</div>
+</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span> </div>
+<div class="foldopen" id="foldopen00356" data-start="{" data-end="}">
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#ae6d1c6db8f0f260e05c1774e3f19f2a0">  356</a></span>    <span class="keyword">typename</span> Domain::CorpusType <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ae6d1c6db8f0f260e05c1774e3f19f2a0">ShrinkCorpus</a>(<span class="keyword">typename</span> Domain::CorpusType corpus, <span class="keywordtype">unsigned</span> seed) {</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>        <a class="code hl_class" href="classzeroerr_1_1Rng.html">Rng</a> rng(seed);</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> attempt = 0; attempt &lt; 64; ++attempt) {</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>            <span class="keyword">typename</span> Domain::CorpusType candidate = corpus;</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>            <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.Mutate(rng, candidate, <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>            <span class="keywordflow">if</span> (<a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abf2759682141b425696dfd1abc3036db">CorpusStillFails</a>(candidate)) corpus = std::move(candidate);</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>        }</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>        <span class="keywordflow">return</span> corpus;</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    }</div>
+</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span> </div>
+<div class="foldopen" id="foldopen00366" data-start="{" data-end="}">
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a2c89b5563fc49a3f6024370ecfd8d030">  366</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a2c89b5563fc49a3f6024370ecfd8d030">HandleFailure</a>(<span class="keyword">const</span> <span class="keyword">typename</span> Domain::CorpusType&amp; corpus) {</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>        <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> serialized = <a class="code hl_function" href="structzeroerr_1_1IRObject.html#a12aa78af5da2b48711ecc5e74a7a2d27">IRObject::ToString</a>(<a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.SerializeCorpus(corpus));</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>        <a class="code hl_function" href="namespacezeroerr.html#ab0c5134ebe72047f31deb72611b9a32d">LastFuzzFailureCorpusStorage</a>() = serialized;</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>        std::fprintf(stderr, <span class="stringliteral">&quot;Fuzz failure corpus: %s\n&quot;</span>, serialized.<a class="code hl_function" href="classzeroerr_1_1String.html#a95a882548ef59f7e0c64d1d493bd277d">c_str</a>());</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>        <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ad231c7cb79317055af0768185ee54093">WriteFailureCorpus</a>(serialized, <span class="stringliteral">&quot;failure.ir&quot;</span>);</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>        <span class="keyword">typename</span> Domain::CorpusType shrunk = <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ae6d1c6db8f0f260e05c1774e3f19f2a0">ShrinkCorpus</a>(corpus, 1);</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>        <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> shrunk_text = <a class="code hl_function" href="structzeroerr_1_1IRObject.html#a12aa78af5da2b48711ecc5e74a7a2d27">IRObject::ToString</a>(<a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.SerializeCorpus(shrunk));</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>        <a class="code hl_function" href="namespacezeroerr.html#ab0c5134ebe72047f31deb72611b9a32d">LastFuzzFailureCorpusStorage</a>() = shrunk_text;</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>        std::fprintf(stderr, <span class="stringliteral">&quot;Shrunk fuzz corpus: %s\n&quot;</span>, shrunk_text.<a class="code hl_function" href="classzeroerr_1_1String.html#a95a882548ef59f7e0c64d1d493bd277d">c_str</a>());</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>        <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ad231c7cb79317055af0768185ee54093">WriteFailureCorpus</a>(shrunk_text, <span class="stringliteral">&quot;failure-shrunk.ir&quot;</span>);</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>    }</div>
+</div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span> </div>
+<div class="foldopen" id="foldopen00378" data-start="{" data-end="}">
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a8a5aceaf4eb04d406ccc6d398d39e02f">  378</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a8a5aceaf4eb04d406ccc6d398d39e02f">ExecuteCorpus</a>(<span class="keyword">const</span> <span class="keyword">typename</span> Domain::CorpusType&amp; corpus) {</div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>        <span class="keywordflow">try</span> {</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>            <span class="keyword">typename</span> Domain::ValueType value = <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.GetValue(corpus);</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>            <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#ad859ee7d9c9f13c5f9418b054e2dc7eb">apply</a>(value, <a class="code hl_struct" href="structzeroerr_1_1detail_1_1gen__seq.html">detail::gen_seq</a>&lt;std::tuple_size&lt;typename Domain::ValueType&gt;::value&gt;{});</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>            this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count</a>++;</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>        } <span class="keywordflow">catch</span> (...) {</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>            <span class="keywordflow">if</span> (!<a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a7bf0255fdf85c4e067ccc4f80ede51a1">shrinking</a>) <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a2c89b5563fc49a3f6024370ecfd8d030">HandleFailure</a>(corpus);</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>            <span class="keywordflow">throw</span>;</div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>        }</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>    }</div>
+</div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span> </div>
+<div class="foldopen" id="foldopen00389" data-start="{" data-end="}">
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a4f63b980fd498afc23eea7d4c30a5890">  389</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a4f63b980fd498afc23eea7d4c30a5890">ReplayCorpusDir</a>() {</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>        <span class="keywordflow">if</span> (Base::corpus_dir.empty()) <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>        std::vector&lt;zeroerr::String&gt; files = <a class="code hl_function" href="namespacezeroerr.html#ae4b640b1adac8b53de7cff2f6065c23a">ListCorpusFiles</a>(Base::corpus_dir);</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>        <a class="code hl_class" href="classzeroerr_1_1Rng.html">Rng</a>                          rng(1);</div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; files.size(); ++i) {</div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>            std::ifstream in(files[i].c_str(), std::ios::binary);</div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>            <span class="keywordflow">if</span> (!in) <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>            std::string contents((std::istreambuf_iterator&lt;char&gt;(in)),</div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>                                 std::istreambuf_iterator&lt;char&gt;());</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>            <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a8a5aceaf4eb04d406ccc6d398d39e02f">ExecuteCorpus</a>(<a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abe0d860e7ebbbdeccb70e6d900b52fe3">LoadCorpusInput</a>(contents, rng));</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>        }</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>    }</div>
+</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span> </div>
+<div class="foldopen" id="foldopen00402" data-start="{" data-end="}">
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#af21e8c54db652fa2a79287fe18220bc5">  402</a></span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#af21e8c54db652fa2a79287fe18220bc5">Run</a>(<span class="keywordtype">int</span> _count = 1000, <span class="keywordtype">int</span> _seed = 0)<span class="keyword"> override </span>{</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>        this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count</a>           = 0;</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> seed_count  = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(Base::seeds.size());</div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>        this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#a7c5f686f7278e37ec68f5033cc0d326f">max_count</a>       = _count &gt; seed_count ? _count : seed_count;</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>        <a class="code hl_class" href="classzeroerr_1_1Rng.html">Rng</a> rng(<span class="keyword">static_cast&lt;</span>uint64_t<span class="keyword">&gt;</span>(_seed));</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span> </div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>        <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a4f63b980fd498afc23eea7d4c30a5890">ReplayCorpusDir</a>();</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; Base::seeds.size(); ++i) {</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>            <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a8a5aceaf4eb04d406ccc6d398d39e02f">ExecuteCorpus</a>(<a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.FromValue(Base::seeds[i]));</div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>        }</div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span> </div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>        <span class="keywordflow">if</span> (this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count</a> &gt; this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#a7c5f686f7278e37ec68f5033cc0d326f">max_count</a>) this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#a7c5f686f7278e37ec68f5033cc0d326f">max_count</a> = this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count</a>;</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> remaining = this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#a7c5f686f7278e37ec68f5033cc0d326f">max_count</a> - this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count</a>;</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span><span class="preprocessor">#ifdef ZEROERR_ENABLE_FUZZING</span></div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>        <span class="keywordflow">if</span> (remaining &gt; 0)</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>            <a class="code hl_function" href="namespacezeroerr.html#adfebb9406dbce204a11172b3084fb20c">RunFuzzTest</a>(*<span class="keyword">this</span>, _seed, remaining, 500, 1200, 1,</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>                        Base::corpus_dir.empty() ? <span class="keyword">nullptr</span> : Base::corpus_dir.c_str());</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>        <span class="keyword">typename</span> Domain::CorpusType corpus;</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>        <span class="keywordtype">bool</span>                        have_corpus = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>        <span class="keywordflow">while</span> (this-&gt;<a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">count &lt; this-&gt;</a><a class="code hl_variable" href="structzeroerr_1_1IFuzzTest.html#a7c5f686f7278e37ec68f5033cc0d326f">max_count</a>) {</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>            <span class="keywordflow">if</span> (have_corpus &amp;&amp; rng.<a class="code hl_function" href="classzeroerr_1_1Rng.html#a52e17764d07f972411cb772298cda8c9">bounded</a>(2) == 1) {</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>                <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.Mutate(rng, corpus, <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>                corpus      = <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#abe6cb3740d95976f340b400d096bf47e">GetRandomCorpus</a>(rng);</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>                have_corpus = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>            }</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>            <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a8a5aceaf4eb04d406ccc6d398d39e02f">ExecuteCorpus</a>(corpus);</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>        }</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>        (void)remaining;</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>    }</div>
+</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span> </div>
+<div class="foldopen" id="foldopen00435" data-start="{" data-end="}">
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a571fdccc87a562a6472d75568dddcc78">  435</a></span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a571fdccc87a562a6472d75568dddcc78">RunOneTime</a>(<span class="keyword">const</span> uint8_t* data, <span class="keywordtype">size_t</span> size)<span class="keyword"> override </span>{</div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>        <a class="code hl_class" href="classzeroerr_1_1Rng.html">Rng</a>                         rng(<span class="keyword">static_cast&lt;</span>uint64_t<span class="keyword">&gt;</span>(size) + 1);</div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>        <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>             input  = <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>((<span class="keyword">const</span> <span class="keywordtype">char</span>*)data, size);</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>        <span class="keyword">typename</span> Domain::CorpusType corpus = <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a1180d2915de77017606070d275ae6a30">TryParse</a>(input, rng);</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>        <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a8a5aceaf4eb04d406ccc6d398d39e02f">ExecuteCorpus</a>(corpus);</div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>    }</div>
+</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span> </div>
+<div class="foldopen" id="foldopen00442" data-start="{" data-end="}">
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a0384566a7672f243ef2be0cae63f4418">  442</a></span>    <span class="keyword">virtual</span> <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a0384566a7672f243ef2be0cae63f4418">MutateData</a>(<span class="keyword">const</span> uint8_t* data, <span class="keywordtype">size_t</span> size, <span class="keywordtype">size_t</span> max_size,</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>                                       <span class="keywordtype">unsigned</span> <span class="keywordtype">int</span> seed)<span class="keyword"> override </span>{</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>        <a class="code hl_class" href="classzeroerr_1_1Rng.html">Rng</a>                         rng(seed);</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>        <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>             input  = <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>((<span class="keyword">const</span> <span class="keywordtype">char</span>*)data, size);</div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>        <span class="keyword">typename</span> Domain::CorpusType corpus = <a class="code hl_function" href="structzeroerr_1_1FuzzTestWithDomain.html#a1180d2915de77017606070d275ae6a30">TryParse</a>(input, rng);</div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>        <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.Mutate(rng, corpus, <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>        <a class="code hl_struct" href="structzeroerr_1_1IRObject.html">IRObject</a>        mutated_obj = <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>.SerializeCorpus(corpus);</div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>        <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> mutated     = <a class="code hl_function" href="structzeroerr_1_1IRObject.html#a12aa78af5da2b48711ecc5e74a7a2d27">IRObject::ToString</a>(mutated_obj);</div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>        <span class="keywordflow">if</span> (max_size &gt; 0 &amp;&amp; mutated.<a class="code hl_function" href="classzeroerr_1_1String.html#abf4df3d7a969113051c135297c70c367">size</a>() &gt; max_size) {</div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>            <span class="keywordflow">if</span> (size &lt;= max_size) <span class="keywordflow">return</span> input;</div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>            <span class="keywordflow">return</span> <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a>(input.<a class="code hl_function" href="classzeroerr_1_1String.html#a6cee72cf6179da0fbd99b171f95b87dd">data</a>(), max_size);</div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>        }</div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>        <span class="keywordflow">return</span> mutated;</div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>    }</div>
+</div>
+<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span> </div>
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">  457</a></span>    <a class="code hl_class" href="classzeroerr_1_1Domain.html">Domain</a> <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">m_domain</a>;</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno"><a class="line" href="structzeroerr_1_1FuzzTestWithDomain.html#a7bf0255fdf85c4e067ccc4f80ede51a1">  458</a></span>    <span class="keywordtype">bool</span>   <a class="code hl_variable" href="structzeroerr_1_1FuzzTestWithDomain.html#a7bf0255fdf85c4e067ccc4f80ede51a1">shrinking</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>};</div>
+</div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span> </div>
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span> </div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="foldopen" id="foldopen00463" data-start="{" data-end="}">
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno"><a class="line" href="namespacezeroerr.html#ad55f49b40d97f7b430d488602e2687b7">  463</a></span><a class="code hl_struct" href="structzeroerr_1_1FuzzTest.html">FuzzTest&lt;typename std::decay&lt;T&gt;::type</a>&gt; <a class="code hl_function" href="namespacezeroerr.html#ad55f49b40d97f7b430d488602e2687b7">FuzzFunction</a>(T&amp;&amp; func, <a class="code hl_class" href="classzeroerr_1_1TestContext.html">TestContext</a>* context) {</div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>    <span class="keywordflow">return</span> <a class="code hl_struct" href="structzeroerr_1_1FuzzTest.html">FuzzTest&lt;typename std::decay&lt;T&gt;::type</a>&gt;(std::forward&lt;T&gt;(func), context);</div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>}</div>
+</div>
+<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span> </div>
+<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="foldopen" id="foldopen00468" data-start="{" data-end="}">
+<div class="line"><a id="l00468" name="l00468"></a><span class="lineno"><a class="line" href="namespacezeroerr.html#a880b91fa03eae766c46d32daba1535af">  468</a></span>std::vector&lt;T&gt; <a class="code hl_function" href="namespacezeroerr.html#a880b91fa03eae766c46d32daba1535af">ReadCorpusFromDir</a>(<a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> dir) {</div>
+<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>    std::vector&lt;T&gt;               result;</div>
+<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span>    std::vector&lt;zeroerr::String&gt; files = <a class="code hl_function" href="namespacezeroerr.html#ae4b640b1adac8b53de7cff2f6065c23a">ListCorpusFiles</a>(dir);</div>
+<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; files.size(); ++i) {</div>
+<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span>        std::ifstream in(files[i].c_str(), std::ios::binary);</div>
+<div class="line"><a id="l00473" name="l00473"></a><span class="lineno">  473</span>        <span class="keywordflow">if</span> (!in) <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00474" name="l00474"></a><span class="lineno">  474</span>        std::string contents((std::istreambuf_iterator&lt;char&gt;(in)),</div>
+<div class="line"><a id="l00475" name="l00475"></a><span class="lineno">  475</span>                             std::istreambuf_iterator&lt;char&gt;());</div>
+<div class="line"><a id="l00476" name="l00476"></a><span class="lineno">  476</span>        <a class="code hl_struct" href="structzeroerr_1_1IRObject.html">IRObject</a>    obj = <a class="code hl_function" href="structzeroerr_1_1IRObject.html#ab71e20c657f547c5a1eb0b3526f6f372">IRObject::FromString</a>(contents);</div>
+<div class="line"><a id="l00477" name="l00477"></a><span class="lineno">  477</span>        result.push_back(<a class="code hl_function" href="structzeroerr_1_1IRObject.html#ad2fbd99b0da7c1748fc9bc5364b3369a">IRObject::ToCorpus&lt;T&gt;</a>(obj));</div>
+<div class="line"><a id="l00478" name="l00478"></a><span class="lineno">  478</span>    }</div>
+<div class="line"><a id="l00479" name="l00479"></a><span class="lineno">  479</span>    <span class="keywordflow">return</span> result;</div>
+<div class="line"><a id="l00480" name="l00480"></a><span class="lineno">  480</span>}</div>
+</div>
+<div class="line"><a id="l00481" name="l00481"></a><span class="lineno">  481</span> </div>
+<div class="line"><a id="l00482" name="l00482"></a><span class="lineno">  482</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="foldopen" id="foldopen00483" data-start="{" data-end="}">
+<div class="line"><a id="l00483" name="l00483"></a><span class="lineno"><a class="line" href="namespacezeroerr.html#a0eb41904dbf001ed73b3cbdb33314bd2">  483</a></span><span class="keywordtype">void</span> <a class="code hl_function" href="namespacezeroerr.html#a0eb41904dbf001ed73b3cbdb33314bd2">WriteCorpusToDir</a>(<a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> dir, <span class="keyword">const</span> std::vector&lt;T&gt;&amp; values) {</div>
+<div class="line"><a id="l00484" name="l00484"></a><span class="lineno">  484</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; values.size(); ++i) {</div>
+<div class="line"><a id="l00485" name="l00485"></a><span class="lineno">  485</span>        <a class="code hl_class" href="classzeroerr_1_1String.html">zeroerr::String</a> path = dir;</div>
+<div class="line"><a id="l00486" name="l00486"></a><span class="lineno">  486</span>        <span class="keywordflow">if</span> (!path.<a class="code hl_function" href="classzeroerr_1_1String.html#acff269ed90798849b470729d1ccdfe35">empty</a>() &amp;&amp; path.<a class="code hl_function" href="classzeroerr_1_1String.html#aa17af7aeb93e2b1890554198678ae076">back</a>() != <span class="charliteral">&#39;/&#39;</span> &amp;&amp; path.<a class="code hl_function" href="classzeroerr_1_1String.html#aa17af7aeb93e2b1890554198678ae076">back</a>() != <span class="charliteral">&#39;\\&#39;</span>) path += <span class="stringliteral">&quot;/&quot;</span>;</div>
+<div class="line"><a id="l00487" name="l00487"></a><span class="lineno">  487</span>        path += <span class="stringliteral">&quot;corpus-&quot;</span>;</div>
+<div class="line"><a id="l00488" name="l00488"></a><span class="lineno">  488</span>        path += std::to_string(i).<a class="code hl_function" href="classzeroerr_1_1String.html#a95a882548ef59f7e0c64d1d493bd277d">c_str</a>();</div>
+<div class="line"><a id="l00489" name="l00489"></a><span class="lineno">  489</span>        path += <span class="stringliteral">&quot;.ir&quot;</span>;</div>
+<div class="line"><a id="l00490" name="l00490"></a><span class="lineno">  490</span>        std::ofstream out(path.<a class="code hl_function" href="classzeroerr_1_1String.html#a95a882548ef59f7e0c64d1d493bd277d">c_str</a>(), std::ios::binary);</div>
+<div class="line"><a id="l00491" name="l00491"></a><span class="lineno">  491</span>        <span class="keywordflow">if</span> (!out) <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00492" name="l00492"></a><span class="lineno">  492</span>        <a class="code hl_struct" href="structzeroerr_1_1IRObject.html">IRObject</a> obj = <a class="code hl_function" href="structzeroerr_1_1IRObject.html#a184cb8e526fff2a590540fcc66b14536">IRObject::FromCorpus</a>(values[i]);</div>
+<div class="line"><a id="l00493" name="l00493"></a><span class="lineno">  493</span>        out &lt;&lt; <a class="code hl_function" href="structzeroerr_1_1IRObject.html#a12aa78af5da2b48711ecc5e74a7a2d27">IRObject::ToString</a>(obj).<a class="code hl_function" href="classzeroerr_1_1String.html#a95a882548ef59f7e0c64d1d493bd277d">c_str</a>();</div>
+<div class="line"><a id="l00494" name="l00494"></a><span class="lineno">  494</span>    }</div>
+<div class="line"><a id="l00495" name="l00495"></a><span class="lineno">  495</span>}</div>
+</div>
+<div class="line"><a id="l00496" name="l00496"></a><span class="lineno">  496</span> </div>
+<div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span> </div>
+<div class="line"><a id="l00498" name="l00498"></a><span class="lineno">  498</span>}  <span class="comment">// namespace zeroerr</span></div>
+<div class="line"><a id="l00499" name="l00499"></a><span class="lineno">  499</span> </div>
+<div class="line"><a id="l00500" name="l00500"></a><span class="lineno">  500</span> </div>
+<div class="line"><a id="l00501" name="l00501"></a><span class="lineno">  501</span><a class="code hl_define" href="config_8h.html#a20f4a75508d343fca0ce852dbe63f49d">ZEROERR_SUPPRESS_COMMON_WARNINGS_POP</a></div>
+<div class="ttc" id="aaggregate__of_8h_html"><div class="ttname"><a href="aggregate__of_8h.html">aggregate_of.h</a></div></div>
+<div class="ttc" id="aarbitrary_8h_html"><div class="ttname"><a href="arbitrary_8h.html">arbitrary.h</a></div></div>
+<div class="ttc" id="aclasszeroerr_1_1AggregateOf_html"><div class="ttname"><a href="classzeroerr_1_1AggregateOf.html">zeroerr::AggregateOf</a></div><div class="ttdoc">AggregateOf is a domain that combines multiple inner domains into a tuple or aggregate type.</div><div class="ttdef"><b>Definition</b> aggregate_of.h:61</div></div>
+<div class="ttc" id="aclasszeroerr_1_1Arbitrary_html"><div class="ttname"><a href="classzeroerr_1_1Arbitrary.html">zeroerr::Arbitrary</a></div><div class="ttdoc">Arbitrary is a domain that generates random values of a given type.</div><div class="ttdef"><b>Definition</b> arbitrary.h:47</div></div>
+<div class="ttc" id="aclasszeroerr_1_1Domain_html"><div class="ttname"><a href="classzeroerr_1_1Domain.html">zeroerr::Domain</a></div><div class="ttdoc">Domain class for generating random values of a specific type.</div><div class="ttdef"><b>Definition</b> domain.h:21</div></div>
+<div class="ttc" id="aclasszeroerr_1_1Rng_html"><div class="ttname"><a href="classzeroerr_1_1Rng.html">zeroerr::Rng</a></div><div class="ttdef"><b>Definition</b> rng.h:30</div></div>
+<div class="ttc" id="aclasszeroerr_1_1Rng_html_a52e17764d07f972411cb772298cda8c9"><div class="ttname"><a href="classzeroerr_1_1Rng.html#a52e17764d07f972411cb772298cda8c9">zeroerr::Rng::bounded</a></div><div class="ttdeci">uint32_t bounded(uint32_t range) noexcept</div><div class="ttdef"><b>Definition</b> rng.h:126</div></div>
+<div class="ttc" id="aclasszeroerr_1_1String_html"><div class="ttname"><a href="classzeroerr_1_1String.html">zeroerr::String</a></div><div class="ttdef"><b>Definition</b> string.h:42</div></div>
+<div class="ttc" id="aclasszeroerr_1_1String_html_a6cee72cf6179da0fbd99b171f95b87dd"><div class="ttname"><a href="classzeroerr_1_1String.html#a6cee72cf6179da0fbd99b171f95b87dd">zeroerr::String::data</a></div><div class="ttdeci">const char * data() const noexcept</div><div class="ttdef"><b>Definition</b> string.h:77</div></div>
+<div class="ttc" id="aclasszeroerr_1_1String_html_a95a882548ef59f7e0c64d1d493bd277d"><div class="ttname"><a href="classzeroerr_1_1String.html#a95a882548ef59f7e0c64d1d493bd277d">zeroerr::String::c_str</a></div><div class="ttdeci">const char * c_str() const noexcept</div><div class="ttdef"><b>Definition</b> string.h:76</div></div>
+<div class="ttc" id="aclasszeroerr_1_1String_html_aa17af7aeb93e2b1890554198678ae076"><div class="ttname"><a href="classzeroerr_1_1String.html#aa17af7aeb93e2b1890554198678ae076">zeroerr::String::back</a></div><div class="ttdeci">char &amp; back() noexcept</div><div class="ttdef"><b>Definition</b> string.h:89</div></div>
+<div class="ttc" id="aclasszeroerr_1_1String_html_abf4df3d7a969113051c135297c70c367"><div class="ttname"><a href="classzeroerr_1_1String.html#abf4df3d7a969113051c135297c70c367">zeroerr::String::size</a></div><div class="ttdeci">size_type size() const noexcept</div><div class="ttdef"><b>Definition</b> string.h:79</div></div>
+<div class="ttc" id="aclasszeroerr_1_1String_html_acff269ed90798849b470729d1ccdfe35"><div class="ttname"><a href="classzeroerr_1_1String.html#acff269ed90798849b470729d1ccdfe35">zeroerr::String::empty</a></div><div class="ttdeci">bool empty() const noexcept</div><div class="ttdef"><b>Definition</b> string.h:81</div></div>
+<div class="ttc" id="aclasszeroerr_1_1TestContext_html"><div class="ttname"><a href="classzeroerr_1_1TestContext.html">zeroerr::TestContext</a></div><div class="ttdoc">TestContext is a class that holds the test results and reporter context. There are 8 different matric...</div><div class="ttdef"><b>Definition</b> unittest.h:174</div></div>
+<div class="ttc" id="aconfig_8h_html"><div class="ttname"><a href="config_8h.html">config.h</a></div></div>
+<div class="ttc" id="aconfig_8h_html_a20f4a75508d343fca0ce852dbe63f49d"><div class="ttname"><a href="config_8h.html#a20f4a75508d343fca0ce852dbe63f49d">ZEROERR_SUPPRESS_COMMON_WARNINGS_POP</a></div><div class="ttdeci">#define ZEROERR_SUPPRESS_COMMON_WARNINGS_POP</div><div class="ttdef"><b>Definition</b> config.h:290</div></div>
+<div class="ttc" id="aconfig_8h_html_a8ce59e10da6436524e7e23696e445681"><div class="ttname"><a href="config_8h.html#a8ce59e10da6436524e7e23696e445681">ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH</a></div><div class="ttdeci">#define ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH</div><div class="ttdef"><b>Definition</b> config.h:242</div></div>
+<div class="ttc" id="acontainer__of_8h_html"><div class="ttname"><a href="container__of_8h.html">container_of.h</a></div></div>
+<div class="ttc" id="aelement__of_8h_html"><div class="ttname"><a href="element__of_8h.html">element_of.h</a></div></div>
+<div class="ttc" id="afuzz__signal_8h_html"><div class="ttname"><a href="fuzz__signal_8h.html">fuzz_signal.h</a></div></div>
+<div class="ttc" id="ain__range_8h_html"><div class="ttname"><a href="in__range_8h.html">in_range.h</a></div></div>
+<div class="ttc" id="anamespacestd_html"><div class="ttname"><a href="namespacestd.html">std</a></div><div class="ttdoc">STL namespace.</div></div>
+<div class="ttc" id="anamespacezeroerr_1_1detail_html_a84668d84cfec0d122725bff1640b02b6"><div class="ttname"><a href="namespacezeroerr_1_1detail.html#a84668d84cfec0d122725bff1640b02b6">zeroerr::detail::FunctionDecompositionT</a></div><div class="ttdeci">decltype(FunctionDecompositionImpl(std::declval&lt; T &gt;())) FunctionDecompositionT</div><div class="ttdef"><b>Definition</b> fuzztest.h:106</div></div>
+<div class="ttc" id="anamespacezeroerr_1_1detail_html_ad76ce6c5b3794ab72545bb01a10c7cd4"><div class="ttname"><a href="namespacezeroerr_1_1detail.html#ad76ce6c5b3794ab72545bb01a10c7cd4">zeroerr::detail::FunctionDecompositionImpl</a></div><div class="ttdeci">FunctionDecomposition&lt; typename std::decay&lt; Args &gt;::type... &gt; FunctionDecompositionImpl(void(*)(Args...))</div></div>
+<div class="ttc" id="anamespacezeroerr_1_1detail_html_ae384c34e3d3c46c35cf9dab75f8a3d67"><div class="ttname"><a href="namespacezeroerr_1_1detail.html#ae384c34e3d3c46c35cf9dab75f8a3d67">zeroerr::detail::ZEROERR_MEMFUN_DECOMP</a></div><div class="ttdeci">ZEROERR_MEMFUN_DECOMP()</div></div>
+<div class="ttc" id="anamespacezeroerr_html"><div class="ttname"><a href="namespacezeroerr.html">zeroerr</a></div><div class="ttdef"><b>Definition</b> assert_text.cpp:5</div></div>
+<div class="ttc" id="anamespacezeroerr_html_a0eb41904dbf001ed73b3cbdb33314bd2"><div class="ttname"><a href="namespacezeroerr.html#a0eb41904dbf001ed73b3cbdb33314bd2">zeroerr::WriteCorpusToDir</a></div><div class="ttdeci">void WriteCorpusToDir(zeroerr::String dir, const std::vector&lt; T &gt; &amp;values)</div><div class="ttdef"><b>Definition</b> fuzztest.h:483</div></div>
+<div class="ttc" id="anamespacezeroerr_html_a26cb31d6335adc0cedce645dae35032d"><div class="ttname"><a href="namespacezeroerr.html#a26cb31d6335adc0cedce645dae35032d">zeroerr::TupleOf</a></div><div class="ttdeci">AggregateOf&lt; std::tuple&lt; typename Inner::ValueType... &gt;, Inner... &gt; TupleOf(Inner &amp;&amp;... inner)</div><div class="ttdef"><b>Definition</b> aggregate_of.h:127</div></div>
+<div class="ttc" id="anamespacezeroerr_html_a2adea737b10b78dd8a601f11daac0912a7b5cb62492dda5c1fe40997a7ff8f63b"><div class="ttname"><a href="namespacezeroerr.html#a2adea737b10b78dd8a601f11daac0912a7b5cb62492dda5c1fe40997a7ff8f63b">zeroerr::fuzz_test</a></div><div class="ttdeci">@ fuzz_test</div><div class="ttdef"><b>Definition</b> unittest.h:385</div></div>
+<div class="ttc" id="anamespacezeroerr_html_a53b909999cec2425ca4f068d92b3ff87"><div class="ttname"><a href="namespacezeroerr.html#a53b909999cec2425ca4f068d92b3ff87">zeroerr::LastFuzzFailureCorpus</a></div><div class="ttdeci">const zeroerr::String &amp; LastFuzzFailureCorpus()</div><div class="ttdef"><b>Definition</b> fuzztest.h:47</div></div>
+<div class="ttc" id="anamespacezeroerr_html_a7ebf05b5d595f1b2e2a897357e83cf2b"><div class="ttname"><a href="namespacezeroerr.html#a7ebf05b5d595f1b2e2a897357e83cf2b">zeroerr::timeout</a></div><div class="ttdeci">Decorator * timeout(float timeout)</div><div class="ttdef"><b>Definition</b> unittest.cpp:1445</div></div>
+<div class="ttc" id="anamespacezeroerr_html_a880b91fa03eae766c46d32daba1535af"><div class="ttname"><a href="namespacezeroerr.html#a880b91fa03eae766c46d32daba1535af">zeroerr::ReadCorpusFromDir</a></div><div class="ttdeci">std::vector&lt; T &gt; ReadCorpusFromDir(zeroerr::String dir)</div><div class="ttdef"><b>Definition</b> fuzztest.h:468</div></div>
+<div class="ttc" id="anamespacezeroerr_html_ab0c5134ebe72047f31deb72611b9a32d"><div class="ttname"><a href="namespacezeroerr.html#ab0c5134ebe72047f31deb72611b9a32d">zeroerr::LastFuzzFailureCorpusStorage</a></div><div class="ttdeci">zeroerr::String &amp; LastFuzzFailureCorpusStorage()</div><div class="ttdef"><b>Definition</b> fuzztest.cpp:85</div></div>
+<div class="ttc" id="anamespacezeroerr_html_ad55f49b40d97f7b430d488602e2687b7"><div class="ttname"><a href="namespacezeroerr.html#ad55f49b40d97f7b430d488602e2687b7">zeroerr::FuzzFunction</a></div><div class="ttdeci">FuzzTest&lt; typename std::decay&lt; T &gt;::type &gt; FuzzFunction(T &amp;&amp;func, TestContext *context)</div><div class="ttdef"><b>Definition</b> fuzztest.h:463</div></div>
+<div class="ttc" id="anamespacezeroerr_html_adfebb9406dbce204a11172b3084fb20c"><div class="ttname"><a href="namespacezeroerr.html#adfebb9406dbce204a11172b3084fb20c">zeroerr::RunFuzzTest</a></div><div class="ttdeci">void RunFuzzTest(IFuzzTest &amp;fuzz_test, int seed, int runs, int max_len, int timeout, int len_control, const char *corpus_dir)</div><div class="ttdef"><b>Definition</b> fuzztest.cpp:90</div></div>
+<div class="ttc" id="anamespacezeroerr_html_ae4b640b1adac8b53de7cff2f6065c23a"><div class="ttname"><a href="namespacezeroerr.html#ae4b640b1adac8b53de7cff2f6065c23a">zeroerr::ListCorpusFiles</a></div><div class="ttdeci">std::vector&lt; zeroerr::String &gt; ListCorpusFiles(const zeroerr::String &amp;dir)</div><div class="ttdef"><b>Definition</b> fuzztest.cpp:29</div></div>
+<div class="ttc" id="arng_8h_html"><div class="ttname"><a href="rng_8h.html">rng.h</a></div></div>
+<div class="ttc" id="astring_8h_html"><div class="ttname"><a href="string_8h.html">string.h</a></div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html">zeroerr::FuzzTestWithDomain</a></div><div class="ttdoc">FuzzTestWithDomain implements the Base class with the domain passed into.</div><div class="ttdef"><b>Definition</b> fuzztest.h:252</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a0384566a7672f243ef2be0cae63f4418"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a0384566a7672f243ef2be0cae63f4418">zeroerr::FuzzTestWithDomain::MutateData</a></div><div class="ttdeci">virtual zeroerr::String MutateData(const uint8_t *data, size_t size, size_t max_size, unsigned int seed) override</div><div class="ttdef"><b>Definition</b> fuzztest.h:442</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a03a831f6cff7d174d0f3360c490febd1"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a03a831f6cff7d174d0f3360c490febd1">zeroerr::FuzzTestWithDomain&lt; TargetFunction, FuncType, AggregateOf&lt; std::tuple&lt; typename T::ValueType... &gt;, T... &gt; &gt;::m_domain</a></div><div class="ttdeci">AggregateOf&lt; std::tuple&lt; typename T::ValueType... &gt;, T... &gt; m_domain</div><div class="ttdef"><b>Definition</b> fuzztest.h:457</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a1180d2915de77017606070d275ae6a30"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a1180d2915de77017606070d275ae6a30">zeroerr::FuzzTestWithDomain::TryParse</a></div><div class="ttdeci">Domain::CorpusType TryParse(const zeroerr::String &amp;input, Rng &amp;rng)</div><div class="ttdef"><b>Definition</b> fuzztest.h:280</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a1fceacaacc5949d86a30e4e55a34290b"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a1fceacaacc5949d86a30e4e55a34290b">zeroerr::FuzzTestWithDomain::FuzzTestWithDomain</a></div><div class="ttdeci">FuzzTestWithDomain(const Base &amp;ft, const Domain &amp;domain)</div><div class="ttdef"><b>Definition</b> fuzztest.h:253</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a2c89b5563fc49a3f6024370ecfd8d030"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a2c89b5563fc49a3f6024370ecfd8d030">zeroerr::FuzzTestWithDomain::HandleFailure</a></div><div class="ttdeci">void HandleFailure(const typename Domain::CorpusType &amp;corpus)</div><div class="ttdef"><b>Definition</b> fuzztest.h:366</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a304863d96879d3ea0705cd63bfb7d88a"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a304863d96879d3ea0705cd63bfb7d88a">zeroerr::FuzzTestWithDomain::CorpusFromValueIR</a></div><div class="ttdeci">std::enable_if&lt; detail::is_specialization&lt; T, std::tuple &gt;::value &amp;&amp;std::tuple_size&lt; T &gt;::value==1 &amp;&amp;(std::is_integral&lt; typenamestd::tuple_element&lt; 0, T &gt;::type &gt;::value||std::is_floating_point&lt; typenamestd::tuple_element&lt; 0, T &gt;::type &gt;::value||std::is_enum&lt; typenamestd::tuple_element&lt; 0, T &gt;::type &gt;::value), typenameDomain::CorpusType &gt;::type CorpusFromValueIR(const IRObject &amp;obj)</div><div class="ttdef"><b>Definition</b> fuzztest.h:312</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a4c6f3c64058aa4161104a42b6b62051f"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a4c6f3c64058aa4161104a42b6b62051f">zeroerr::FuzzTestWithDomain::FuzzTestWithDomain</a></div><div class="ttdeci">FuzzTestWithDomain(Base &amp;&amp;ft, const Domain &amp;domain)</div><div class="ttdef"><b>Definition</b> fuzztest.h:254</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a4f63b980fd498afc23eea7d4c30a5890"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a4f63b980fd498afc23eea7d4c30a5890">zeroerr::FuzzTestWithDomain::ReplayCorpusDir</a></div><div class="ttdeci">void ReplayCorpusDir()</div><div class="ttdef"><b>Definition</b> fuzztest.h:389</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a5706e687808f477548b131d07e156a11"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a5706e687808f477548b131d07e156a11">zeroerr::FuzzTestWithDomain::CorpusFromValueIR</a></div><div class="ttdeci">std::enable_if&lt;!detail::is_specialization&lt; T, std::tuple &gt;::value||std::tuple_size&lt; T &gt;::value!=1||!(std::is_integral&lt; typenamestd::tuple_element&lt; 0, T &gt;::type &gt;::value||std::is_floating_point&lt; typenamestd::tuple_element&lt; 0, T &gt;::type &gt;::value||std::is_enum&lt; typenamestd::tuple_element&lt; 0, T &gt;::type &gt;::value), typenameDomain::CorpusType &gt;::type CorpusFromValueIR(const IRObject &amp;)</div><div class="ttdef"><b>Definition</b> fuzztest.h:325</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a571fdccc87a562a6472d75568dddcc78"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a571fdccc87a562a6472d75568dddcc78">zeroerr::FuzzTestWithDomain::RunOneTime</a></div><div class="ttdeci">virtual void RunOneTime(const uint8_t *data, size_t size) override</div><div class="ttdef"><b>Definition</b> fuzztest.h:435</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a7bf0255fdf85c4e067ccc4f80ede51a1"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a7bf0255fdf85c4e067ccc4f80ede51a1">zeroerr::FuzzTestWithDomain&lt; TargetFunction, FuncType, AggregateOf&lt; std::tuple&lt; typename T::ValueType... &gt;, T... &gt; &gt;::shrinking</a></div><div class="ttdeci">bool shrinking</div><div class="ttdef"><b>Definition</b> fuzztest.h:458</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_a8a5aceaf4eb04d406ccc6d398d39e02f"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#a8a5aceaf4eb04d406ccc6d398d39e02f">zeroerr::FuzzTestWithDomain::ExecuteCorpus</a></div><div class="ttdeci">void ExecuteCorpus(const typename Domain::CorpusType &amp;corpus)</div><div class="ttdef"><b>Definition</b> fuzztest.h:378</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_aa3c325eaadb3fe1870f4c46873deecd7"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#aa3c325eaadb3fe1870f4c46873deecd7">zeroerr::FuzzTestWithDomain::WithCorpusDir</a></div><div class="ttdeci">FuzzTestWithDomain &amp; WithCorpusDir(zeroerr::String dir)</div><div class="ttdef"><b>Definition</b> fuzztest.h:262</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_abe0d860e7ebbbdeccb70e6d900b52fe3"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#abe0d860e7ebbbdeccb70e6d900b52fe3">zeroerr::FuzzTestWithDomain::LoadCorpusInput</a></div><div class="ttdeci">Domain::CorpusType LoadCorpusInput(const zeroerr::String &amp;input, Rng &amp;rng)</div><div class="ttdef"><b>Definition</b> fuzztest.h:290</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_abe6cb3740d95976f340b400d096bf47e"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#abe6cb3740d95976f340b400d096bf47e">zeroerr::FuzzTestWithDomain::GetRandomCorpus</a></div><div class="ttdeci">Domain::CorpusType GetRandomCorpus(Rng &amp;rng)</div><div class="ttdef"><b>Definition</b> fuzztest.h:272</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_abf2759682141b425696dfd1abc3036db"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#abf2759682141b425696dfd1abc3036db">zeroerr::FuzzTestWithDomain::CorpusStillFails</a></div><div class="ttdeci">bool CorpusStillFails(const typename Domain::CorpusType &amp;corpus)</div><div class="ttdef"><b>Definition</b> fuzztest.h:343</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_ac634f69f2cb41550c541f562861c88c3"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#ac634f69f2cb41550c541f562861c88c3">zeroerr::FuzzTestWithDomain::WithFailureDir</a></div><div class="ttdeci">FuzzTestWithDomain &amp; WithFailureDir(zeroerr::String dir)</div><div class="ttdef"><b>Definition</b> fuzztest.h:267</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_ad231c7cb79317055af0768185ee54093"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#ad231c7cb79317055af0768185ee54093">zeroerr::FuzzTestWithDomain::WriteFailureCorpus</a></div><div class="ttdeci">void WriteFailureCorpus(const zeroerr::String &amp;corpus, const char *name)</div><div class="ttdef"><b>Definition</b> fuzztest.h:334</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_ad859ee7d9c9f13c5f9418b054e2dc7eb"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#ad859ee7d9c9f13c5f9418b054e2dc7eb">zeroerr::FuzzTestWithDomain::apply</a></div><div class="ttdeci">void apply(T &amp;args, detail::seq&lt; I... &gt;)</div><div class="ttdef"><b>Definition</b> fuzztest.h:330</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_ade4a646821c57bc93e4868a55b141917"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#ade4a646821c57bc93e4868a55b141917">zeroerr::FuzzTestWithDomain::WithSeeds</a></div><div class="ttdeci">FuzzTestWithDomain &amp; WithSeeds(std::vector&lt; typename Base::ValueType &gt; _seeds)</div><div class="ttdef"><b>Definition</b> fuzztest.h:257</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_ae6d1c6db8f0f260e05c1774e3f19f2a0"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#ae6d1c6db8f0f260e05c1774e3f19f2a0">zeroerr::FuzzTestWithDomain::ShrinkCorpus</a></div><div class="ttdeci">Domain::CorpusType ShrinkCorpus(typename Domain::CorpusType corpus, unsigned seed)</div><div class="ttdef"><b>Definition</b> fuzztest.h:356</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTestWithDomain_html_af21e8c54db652fa2a79287fe18220bc5"><div class="ttname"><a href="structzeroerr_1_1FuzzTestWithDomain.html#af21e8c54db652fa2a79287fe18220bc5">zeroerr::FuzzTestWithDomain::Run</a></div><div class="ttdeci">virtual void Run(int _count=1000, int _seed=0) override</div><div class="ttdef"><b>Definition</b> fuzztest.h:402</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html">zeroerr::FuzzTest</a></div><div class="ttdoc">FuzzTest is a template class to create a fuzz test for the target function.</div><div class="ttdef"><b>Definition</b> fuzztest.h:138</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a01808db0c3a05dd2f3511ed13e5ac469"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a01808db0c3a05dd2f3511ed13e5ac469">zeroerr::FuzzTest::func</a></div><div class="ttdeci">TargetFunction func</div><div class="ttdef"><b>Definition</b> fuzztest.h:232</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a04f2be477f5943287ac249f3b296f9eb"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a04f2be477f5943287ac249f3b296f9eb">zeroerr::FuzzTest::FuzzTest</a></div><div class="ttdeci">FuzzTest(TargetFunction func, TestContext *context)</div><div class="ttdef"><b>Definition</b> fuzztest.h:140</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a1633ec4a8afb5f74ac13a52fa0347fa2"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a1633ec4a8afb5f74ac13a52fa0347fa2">zeroerr::FuzzTest::WithDomains</a></div><div class="ttdeci">FuzzTestWithDomainType&lt; T... &gt; WithDomains(AggregateOf&lt; std::tuple&lt; typename T::ValueType... &gt;, T... &gt; domain) &amp;&amp;</div><div class="ttdef"><b>Definition</b> fuzztest.h:171</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a245dc3c4cb95a0b5c8fe80e0645e423c"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a245dc3c4cb95a0b5c8fe80e0645e423c">zeroerr::FuzzTest::MutateData</a></div><div class="ttdeci">zeroerr::String MutateData(const uint8_t *, size_t, size_t, unsigned int)</div><div class="ttdef"><b>Definition</b> fuzztest.h:230</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a2751eded8e6746473bb59fd5796b0387"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a2751eded8e6746473bb59fd5796b0387">zeroerr::FuzzTest::corpus_dir</a></div><div class="ttdeci">zeroerr::String corpus_dir</div><div class="ttdef"><b>Definition</b> fuzztest.h:235</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a3705e65fb5cd31246049fd90d30045a9"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a3705e65fb5cd31246049fd90d30045a9">zeroerr::FuzzTest::seeds</a></div><div class="ttdeci">std::vector&lt; ValueType &gt; seeds</div><div class="ttdef"><b>Definition</b> fuzztest.h:234</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a381e050468fb606343cea1e4f11cfae6"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a381e050468fb606343cea1e4f11cfae6">zeroerr::FuzzTest::context</a></div><div class="ttdeci">TestContext * context</div><div class="ttdef"><b>Definition</b> fuzztest.h:233</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a5403083a5258fd3ae4f83135f94d6ece"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a5403083a5258fd3ae4f83135f94d6ece">zeroerr::FuzzTest::WithFailureDir</a></div><div class="ttdeci">FuzzTest &amp; WithFailureDir(zeroerr::String dir)</div><div class="ttdef"><b>Definition</b> fuzztest.h:209</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a5720352a5da034fe0a86a8746d955b33"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a5720352a5da034fe0a86a8746d955b33">zeroerr::FuzzTest::WithCorpusDir</a></div><div class="ttdeci">FuzzTest &amp; WithCorpusDir(zeroerr::String dir)</div><div class="ttdef"><b>Definition</b> fuzztest.h:204</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a5860a6ef89721a841935abcc6924d067"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a5860a6ef89721a841935abcc6924d067">zeroerr::FuzzTest::RunWithDefaultDomains</a></div><div class="ttdeci">void RunWithDefaultDomains(int count, int seed, detail::seq&lt; I... &gt;)</div><div class="ttdef"><b>Definition</b> fuzztest.h:215</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a6371b605a1e43a2bfd2f711826db07e3"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a6371b605a1e43a2bfd2f711826db07e3">zeroerr::FuzzTest::ValueType</a></div><div class="ttdeci">typename FuncType::ValueType ValueType</div><div class="ttdef"><b>Definition</b> fuzztest.h:139</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a7043beb260903558687be6ba46537c9b"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a7043beb260903558687be6ba46537c9b">zeroerr::FuzzTest::FuzzTest</a></div><div class="ttdeci">FuzzTest(FuzzTest &amp;&amp;other)</div><div class="ttdef"><b>Definition</b> fuzztest.h:147</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a77b22a2a4e2f134db3eddf573620691f"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a77b22a2a4e2f134db3eddf573620691f">zeroerr::FuzzTest::WithDomains</a></div><div class="ttdeci">FuzzTestWithDomainType&lt; typename std::decay&lt; T &gt;::type... &gt; WithDomains(T &amp;&amp;... domains) &amp;</div><div class="ttdef"><b>Definition</b> fuzztest.h:184</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a85afd83b58119d5ea29120bbd6c35719"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a85afd83b58119d5ea29120bbd6c35719">zeroerr::FuzzTest::Run</a></div><div class="ttdeci">void Run(int count=1000, int seed=0)</div><div class="ttdef"><b>Definition</b> fuzztest.h:226</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a88ebeb4bc59cbfa972a1a83dd60dd9a7"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a88ebeb4bc59cbfa972a1a83dd60dd9a7">zeroerr::FuzzTest::WithSeeds</a></div><div class="ttdeci">FuzzTest &amp; WithSeeds(std::vector&lt; ValueType &gt; _seeds)</div><div class="ttdef"><b>Definition</b> fuzztest.h:199</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_a9ae62ccbab0e826f2ac846b8b15e0d45"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#a9ae62ccbab0e826f2ac846b8b15e0d45">zeroerr::FuzzTest::RunOneTime</a></div><div class="ttdeci">void RunOneTime(const uint8_t *, size_t)</div><div class="ttdef"><b>Definition</b> fuzztest.h:229</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_aa4452fabdc1a1a86e24b083f93ab65b6"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#aa4452fabdc1a1a86e24b083f93ab65b6">zeroerr::FuzzTest::failure_dir</a></div><div class="ttdeci">zeroerr::String failure_dir</div><div class="ttdef"><b>Definition</b> fuzztest.h:236</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_ab3ae285aabd66aad3907118a8b9a93c3"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#ab3ae285aabd66aad3907118a8b9a93c3">zeroerr::FuzzTest::WithDomains</a></div><div class="ttdeci">FuzzTestWithDomainType&lt; T... &gt; WithDomains(AggregateOf&lt; std::tuple&lt; typename T::ValueType... &gt;, T... &gt; domain) &amp;</div><div class="ttdef"><b>Definition</b> fuzztest.h:163</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_ada8e74e3e1caf6c23f5786f969429c48"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#ada8e74e3e1caf6c23f5786f969429c48">zeroerr::FuzzTest::FuzzTestWithDomainType</a></div><div class="ttdeci">FuzzTestWithDomain&lt; TargetFunction, FuncType, AggregateOf&lt; std::tuple&lt; typename T::ValueType... &gt;, T... &gt; &gt; FuzzTestWithDomainType</div><div class="ttdef"><b>Definition</b> fuzztest.h:155</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_ae0a2a3a1ade34a47e7bfdf55a1ef9924"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#ae0a2a3a1ade34a47e7bfdf55a1ef9924">zeroerr::FuzzTest::FuzzTest</a></div><div class="ttdeci">FuzzTest(const FuzzTest &amp;other)</div><div class="ttdef"><b>Definition</b> fuzztest.h:141</div></div>
+<div class="ttc" id="astructzeroerr_1_1FuzzTest_html_af344a5e3484d3f3a0a0bee74d4beda72"><div class="ttname"><a href="structzeroerr_1_1FuzzTest.html#af344a5e3484d3f3a0a0bee74d4beda72">zeroerr::FuzzTest::WithDomains</a></div><div class="ttdeci">FuzzTestWithDomainType&lt; typename std::decay&lt; T &gt;::type... &gt; WithDomains(T &amp;&amp;... domains) &amp;&amp;</div><div class="ttdef"><b>Definition</b> fuzztest.h:192</div></div>
+<div class="ttc" id="astructzeroerr_1_1IFuzzTest_html"><div class="ttname"><a href="structzeroerr_1_1IFuzzTest.html">zeroerr::IFuzzTest</a></div><div class="ttdef"><b>Definition</b> fuzztest.h:124</div></div>
+<div class="ttc" id="astructzeroerr_1_1IFuzzTest_html_a11ac762fd8542fc423345c0684fe2b91"><div class="ttname"><a href="structzeroerr_1_1IFuzzTest.html#a11ac762fd8542fc423345c0684fe2b91">zeroerr::IFuzzTest::RunOneTime</a></div><div class="ttdeci">virtual void RunOneTime(const uint8_t *data, size_t size)=0</div></div>
+<div class="ttc" id="astructzeroerr_1_1IFuzzTest_html_a4364cc95de450b32c3bb27d8f5389259"><div class="ttname"><a href="structzeroerr_1_1IFuzzTest.html#a4364cc95de450b32c3bb27d8f5389259">zeroerr::IFuzzTest::Run</a></div><div class="ttdeci">virtual void Run(int count=1000, int seed=0)=0</div></div>
+<div class="ttc" id="astructzeroerr_1_1IFuzzTest_html_a45af5ea4e7ba885e18066fc9a1f9b43d"><div class="ttname"><a href="structzeroerr_1_1IFuzzTest.html#a45af5ea4e7ba885e18066fc9a1f9b43d">zeroerr::IFuzzTest::should_stop</a></div><div class="ttdeci">bool should_stop()</div><div class="ttdef"><b>Definition</b> fuzztest.h:131</div></div>
+<div class="ttc" id="astructzeroerr_1_1IFuzzTest_html_a7c5f686f7278e37ec68f5033cc0d326f"><div class="ttname"><a href="structzeroerr_1_1IFuzzTest.html#a7c5f686f7278e37ec68f5033cc0d326f">zeroerr::IFuzzTest::max_count</a></div><div class="ttdeci">int max_count</div><div class="ttdef"><b>Definition</b> fuzztest.h:130</div></div>
+<div class="ttc" id="astructzeroerr_1_1IFuzzTest_html_ab2defb29a915aefde496c6ccaf113137"><div class="ttname"><a href="structzeroerr_1_1IFuzzTest.html#ab2defb29a915aefde496c6ccaf113137">zeroerr::IFuzzTest::count</a></div><div class="ttdeci">int count</div><div class="ttdef"><b>Definition</b> fuzztest.h:130</div></div>
+<div class="ttc" id="astructzeroerr_1_1IFuzzTest_html_ab311678152cfc9e25424fb86d301a41a"><div class="ttname"><a href="structzeroerr_1_1IFuzzTest.html#ab311678152cfc9e25424fb86d301a41a">zeroerr::IFuzzTest::MutateData</a></div><div class="ttdeci">virtual zeroerr::String MutateData(const uint8_t *data, size_t size, size_t max_size, unsigned int seed)=0</div></div>
+<div class="ttc" id="astructzeroerr_1_1IRObject_html"><div class="ttname"><a href="structzeroerr_1_1IRObject.html">zeroerr::IRObject</a></div><div class="ttdoc">Interface for serializable objects.</div><div class="ttdef"><b>Definition</b> serialization.h:44</div></div>
+<div class="ttc" id="astructzeroerr_1_1IRObject_html_a12aa78af5da2b48711ecc5e74a7a2d27"><div class="ttname"><a href="structzeroerr_1_1IRObject.html#a12aa78af5da2b48711ecc5e74a7a2d27">zeroerr::IRObject::ToString</a></div><div class="ttdeci">static zeroerr::String ToString(const IRObject &amp;obj)</div><div class="ttdef"><b>Definition</b> serialization.cpp:214</div></div>
+<div class="ttc" id="astructzeroerr_1_1IRObject_html_a184cb8e526fff2a590540fcc66b14536"><div class="ttname"><a href="structzeroerr_1_1IRObject.html#a184cb8e526fff2a590540fcc66b14536">zeroerr::IRObject::FromCorpus</a></div><div class="ttdeci">static std::enable_if&lt; std::is_integral&lt; T &gt;::value||std::is_floating_point&lt; T &gt;::value||detail::StringLike&lt; T &gt;::owning||std::is_enum&lt; T &gt;::value, IRObject &gt;::type FromCorpus(T val)</div><div class="ttdef"><b>Definition</b> serialization.h:139</div></div>
+<div class="ttc" id="astructzeroerr_1_1IRObject_html_a1c50d89ae60303d910fe46ac14cac243"><div class="ttname"><a href="structzeroerr_1_1IRObject.html#a1c50d89ae60303d910fe46ac14cac243">zeroerr::IRObject::type</a></div><div class="ttdeci">unsigned char type</div><div class="ttdef"><b>Definition</b> serialization.h:63</div></div>
+<div class="ttc" id="astructzeroerr_1_1IRObject_html_ab71e20c657f547c5a1eb0b3526f6f372"><div class="ttname"><a href="structzeroerr_1_1IRObject.html#ab71e20c657f547c5a1eb0b3526f6f372">zeroerr::IRObject::FromString</a></div><div class="ttdeci">static IRObject FromString(zeroerr::String str)</div><div class="ttdef"><b>Definition</b> serialization.cpp:220</div></div>
+<div class="ttc" id="astructzeroerr_1_1IRObject_html_ad2fbd99b0da7c1748fc9bc5364b3369a"><div class="ttname"><a href="structzeroerr_1_1IRObject.html#ad2fbd99b0da7c1748fc9bc5364b3369a">zeroerr::IRObject::ToCorpus</a></div><div class="ttdeci">static std::enable_if&lt; std::is_integral&lt; T &gt;::value||std::is_enum&lt; T &gt;::value, T &gt;::type ToCorpus(const IRObject &amp;obj)</div><div class="ttdef"><b>Definition</b> serialization.h:189</div></div>
+<div class="ttc" id="astructzeroerr_1_1IRObject_html_af7df698c185ed10e2a38c80ba6e128f9a1e4647ff5c17489dcb4379bcdd1754fc"><div class="ttname"><a href="structzeroerr_1_1IRObject.html#af7df698c185ed10e2a38c80ba6e128f9a1e4647ff5c17489dcb4379bcdd1754fc">zeroerr::IRObject::Undefined</a></div><div class="ttdeci">@ Undefined</div><div class="ttdef"><b>Definition</b> serialization.h:53</div></div>
+<div class="ttc" id="astructzeroerr_1_1detail_1_1FunctionDecomposition_html"><div class="ttname"><a href="structzeroerr_1_1detail_1_1FunctionDecomposition.html">zeroerr::detail::FunctionDecomposition</a></div><div class="ttdoc">FunctionDecomposition is a meta function to decompose the function type. The ValueType and numOfArgs ...</div><div class="ttdef"><b>Definition</b> fuzztest.h:56</div></div>
+<div class="ttc" id="astructzeroerr_1_1detail_1_1FunctionDecomposition_html_a2f16da1b86443a04d6d00d1549328034"><div class="ttname"><a href="structzeroerr_1_1detail_1_1FunctionDecomposition.html#a2f16da1b86443a04d6d00d1549328034">zeroerr::detail::FunctionDecomposition::ValueType</a></div><div class="ttdeci">std::tuple&lt; Args... &gt; ValueType</div><div class="ttdef"><b>Definition</b> fuzztest.h:58</div></div>
+<div class="ttc" id="astructzeroerr_1_1detail_1_1FunctionDecomposition_html_a42c968dbcd1f65c74ee8166feef304f3"><div class="ttname"><a href="structzeroerr_1_1detail_1_1FunctionDecomposition.html#a42c968dbcd1f65c74ee8166feef304f3">zeroerr::detail::FunctionDecomposition::numOfArgs</a></div><div class="ttdeci">static constexpr size_t numOfArgs</div><div class="ttdef"><b>Definition</b> fuzztest.h:57</div></div>
+<div class="ttc" id="astructzeroerr_1_1detail_1_1gen__seq_html"><div class="ttname"><a href="structzeroerr_1_1detail_1_1gen__seq.html">zeroerr::detail::gen_seq</a></div><div class="ttdef"><b>Definition</b> typetraits.h:75</div></div>
+<div class="ttc" id="astructzeroerr_1_1detail_1_1memfun__type_html"><div class="ttname"><a href="structzeroerr_1_1detail_1_1memfun__type.html">zeroerr::detail::memfun_type</a></div><div class="ttdef"><b>Definition</b> fuzztest.h:75</div></div>
+<div class="ttc" id="astructzeroerr_1_1detail_1_1memfun__type_html_a3b18254968f847f48653253488b38e00"><div class="ttname"><a href="structzeroerr_1_1detail_1_1memfun__type.html#a3b18254968f847f48653253488b38e00">zeroerr::detail::memfun_type::type</a></div><div class="ttdeci">void type</div><div class="ttdef"><b>Definition</b> fuzztest.h:76</div></div>
+<div class="ttc" id="astructzeroerr_1_1detail_1_1seq_html"><div class="ttname"><a href="structzeroerr_1_1detail_1_1seq.html">zeroerr::detail::seq</a></div><div class="ttdef"><b>Definition</b> typetraits.h:72</div></div>
+<div class="ttc" id="aunittest_8h_html"><div class="ttname"><a href="unittest_8h.html">unittest.h</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a href="dir_292fa00f64564de7e9a3f77fe9ca80aa.html">zeroerr</a></li><li class="navelem"><a href="fuzztest_8h.html">fuzztest.h</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<map id="类继承关系图" name="类继承关系图">
+<area shape="rect" id="Node000000" href="$classzeroerr_1_1Domain.html" title=" " alt="" coords="5,177,159,238"/>
+<area shape="rect" id="Node000001" href="$classzeroerr_1_1AggregateOf.html" title=" " alt="" coords="242,5,400,50"/>
+<area shape="poly" id="edge90_Node000000_Node000001" title=" " alt="" coords="107,163,149,108,176,82,205,59,243,42,240,46,208,63,179,86,153,112,112,166"/>
+<area shape="rect" id="Node000002" href="$classzeroerr_1_1AggregateOf.html" title=" " alt="" coords="207,74,435,203"/>
+<area shape="poly" id="edge91_Node000000_Node000002" title=" " alt="" coords="172,179,208,170,204,173,175,184"/>
+<area shape="rect" id="Node000004" href="$classzeroerr_1_1AggregateOf.html" title=" " alt="" coords="212,228,430,324"/>
+<area shape="poly" id="edge93_Node000000_Node000004" title=" " alt="" coords="173,231,214,244,209,245,174,236"/>
+<area shape="rect" id="Node000006" href="$classzeroerr_1_1AggregateOf.html" title="AggregateOf is a domain that combines multiple inner domains into a tuple or aggregate type" alt="" coords="242,348,400,393"/>
+<area shape="poly" id="edge95_Node000000_Node000006" title=" " alt="" coords="116,248,158,293,208,333,245,352,239,352,205,338,154,297,115,253"/>
+<area shape="rect" id="Node000003" href="$classzeroerr_1_1Arbitrary_3_01std_1_1pair_3_01T_00_01U_01_4_00_011_01_4.html" title=" " alt="" coords="484,116,660,161"/>
+<area shape="poly" id="edge92_Node000002_Node000003" title=" " alt="" coords="450,136,486,138,480,139,451,141"/>
+<area shape="rect" id="Node000005" href="$classzeroerr_1_1Arbitrary_3_01std_1_1tuple_3_01T_8_8_8_01_4_00_011_01_4.html" title=" " alt="" coords="483,253,660,298"/>
+<area shape="poly" id="edge94_Node000004_Node000005" title=" " alt="" coords="445,273,485,275,480,276,446,278"/>
+</map>

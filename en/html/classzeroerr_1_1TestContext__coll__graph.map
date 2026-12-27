@@ -1,0 +1,17 @@
+<map id="zeroerr::TestContext" name="zeroerr::TestContext">
+<area shape="rect" id="Node000001" title="TestContext is a class that holds the test results and reporter context. There are 8 different matric..." alt="" coords="42,604,194,631"/>
+<area shape="rect" id="Node000002" href="$structzeroerr_1_1Duration.html" title=" " alt="" coords="5,503,137,531"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="85,543,114,603,109,603,82,547"/>
+<area shape="rect" id="Node000003" href="$classzeroerr_1_1IReporter.html" title="IReporter is an interface that is used to report the test results. You can create a new reporter by i..." alt="" coords="161,503,296,531"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="209,541,169,582,138,606,135,601,165,578,204,543"/>
+<area shape="rect" id="Node000004" href="$structzeroerr_1_1UnitTest.html" title="UnitTest is a class that holds the test configuration. There are several options that can be set to c..." alt="" coords="164,402,292,430"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="230,443,231,503,226,501,227,448"/>
+<area shape="rect" id="Node000005" href="$classzeroerr_1_1String.html" title=" " alt="" coords="20,182,133,209"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="73,222,74,259,76,300,87,341,108,377,134,396,166,408,161,410,131,400,104,380,82,343,71,301,68,259,72,227"/>
+<area shape="rect" id="Node000006" href="$classzeroerr_1_1detail_1_1List.html" title=" " alt="" coords="157,173,300,218"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="230,231,231,402,226,401,227,235"/>
+<area shape="rect" id="Node000007" href="$structzeroerr_1_1Filters.html" title=" " alt="" coords="347,182,462,209"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="410,222,413,259,410,301,400,343,390,363,377,380,363,389,343,397,294,408,292,403,342,392,361,385,373,376,385,360,395,341,405,300,408,259,407,227"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="312,5,497,33"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="405,46,407,182,402,181,403,51"/>
+</map>

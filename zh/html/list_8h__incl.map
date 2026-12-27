@@ -1,0 +1,13 @@
+<map id="include/zeroerr/internal/list.h" name="include/zeroerr/internal/list.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="170,5,342,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,75,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,53,90,95,88,90,198,48"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="99,98,208,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="232,50,183,90,180,86,227,51"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="232,98,280,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="258,48,258,84,254,81,254,52"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="304,98,395,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="281,48,326,88,320,87,280,53"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="420,98,479,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="308,48,408,92,403,92,307,53"/>
+</map>

@@ -1,0 +1,267 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.15.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<!-- BEGIN opengraph metadata -->
+<meta property="og:title" content="Doxygen Awesome" />
+<meta property="og:image" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta property="og:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<meta property="og:url" content="https://jothepro.github.io/doxygen-awesome-css/" />
+<!-- END opengraph metadata -->
+<!-- BEGIN twitter metadata -->
+<meta name="twitter:image:src" content="https://repository-images.githubusercontent.com/348492097/4f16df80-88fb-11eb-9d31-4015ff22c452" />
+<meta name="twitter:title" content="Doxygen Awesome" />
+<meta name="twitter:description" content="Custom CSS theme for doxygen html-documentation with lots of customization parameters." />
+<!-- END twitter metadata -->
+<title>ZeroErr: include/zeroerr.h File Reference</title>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<link rel="icon" type="image/svg+xml" href="logo.drawio.svg"/>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="doxygen-awesome-darkmode-toggle.js"></script>
+<script type="text/javascript" src="doxygen-awesome-fragment-copy-button.js"></script>
+<script type="text/javascript" src="doxygen-awesome-paragraph-link.js"></script>
+<script type="text/javascript" src="doxygen-awesome-interactive-toc.js"></script>
+<script type="text/javascript" src="doxygen-awesome-tabs.js"></script>
+<script type="text/javascript" src="toggle-alternative-theme.js"></script>
+<script type="text/javascript">
+    DoxygenAwesomeFragmentCopyButton.init()
+    DoxygenAwesomeDarkModeToggle.init()
+    DoxygenAwesomeParagraphLink.init()
+    DoxygenAwesomeInteractiveToc.init()
+    DoxygenAwesomeTabs.init()
+</script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="custom.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only-darkmode-toggle.css" rel="stylesheet" type="text/css"/>
+<link href="custom-alternative.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+<!-- https://tholman.com/github-corners/ -->
+<a href="https://github.com/sunxfancy/zeroerr" class="github-corner" title="View source on GitHub" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 250 250" width="40" height="40" style="position: absolute; top: 0; border: 0; right: 0; z-index: 99;" aria-hidden="true">
+    <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a><style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">ZeroErr
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+<div class="languageSwitch"><button onclick="switch_language()">中/En</button></div>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.15.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',true,false,'search.php','Search',true);
+  $(function() { init_search(); });
+});
+</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(function(){initNavTree('zeroerr_8h.html','',''); });
+</script>
+<div id="container">
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><div class="title">zeroerr.h File Reference</div></div>
+</div><!--header-->
+<div class="contents">
+<div class="textblock"><code>#include &quot;<a class="el" href="assert_8h_source.html">zeroerr/assert.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="color_8h_source.html">zeroerr/color.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="dbg_8h_source.html">zeroerr/dbg.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="log_8h_source.html">zeroerr/log.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="print_8h_source.html">zeroerr/print.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="unittest_8h_source.html">zeroerr/unittest.h</a>&quot;</code><br />
+</div><div class="textblock"><div class="dynheader">
+Include dependency graph for zeroerr.h:</div>
+<div class="dyncontent">
+<div class="center"><img src="zeroerr_8h__incl.png" border="0" usemap="#ainclude_2zeroerr_8h" loading="lazy" alt=""/></div>
+<map name="ainclude_2zeroerr_8h" id="ainclude_2zeroerr_8h">
+<area shape="rect" title=" " alt="" coords="763,5,893,33"/>
+<area shape="rect" href="assert_8h.html" title=" " alt="" coords="586,157,710,184"/>
+<area shape="poly" title=" " alt="" coords="811,35,677,148,674,144,815,31"/>
+<area shape="rect" href="print_8h.html" title=" " alt="" coords="813,384,926,411"/>
+<area shape="poly" title=" " alt="" coords="833,31,845,81,864,243,871,369,866,367,858,244,840,81,831,36"/>
+<area shape="rect" href="color_8h.html" title=" " alt="" coords="366,459,480,487"/>
+<area shape="poly" title=" " alt="" coords="761,30,599,57,392,100,291,128,201,160,129,195,103,214,83,234,72,254,67,273,67,291,74,308,85,325,100,341,141,370,192,397,247,419,355,454,350,456,246,424,190,402,138,375,96,345,80,328,69,310,62,292,61,272,67,252,79,231,99,210,126,190,199,155,289,123,391,95,598,52,766,27"/>
+<area shape="rect" href="dbg_8h.html" title=" " alt="" coords="658,308,766,336"/>
+<area shape="poly" title=" " alt="" coords="829,31,829,74,822,132,806,198,780,261,764,283,745,300,742,296,760,279,775,259,801,196,816,131,823,74,827,36"/>
+<area shape="rect" href="log_8h.html" title=" " alt="" coords="1232,232,1336,260"/>
+<area shape="poly" title=" " alt="" coords="855,31,1246,224,1241,226,854,36"/>
+<area shape="rect" href="unittest_8h.html" title=" " alt="" coords="1663,81,1796,109"/>
+<area shape="poly" title=" " alt="" coords="893,23,1649,85,1645,88,893,28"/>
+<area shape="rect" href="config_8h.html" title=" " alt="" coords="429,535,606,563"/>
+<area shape="poly" title=" " alt="" coords="584,174,465,180,318,189,179,207,123,219,82,235,52,251,28,268,13,289,8,321,8,399,11,413,19,427,50,452,96,473,154,492,287,519,416,537,411,540,286,524,153,497,94,478,47,456,15,430,6,415,3,399,3,320,8,287,24,264,49,247,80,230,122,214,178,202,318,184,465,174,588,171"/>
+<area shape="rect" href="format_8h.html" title=" " alt="" coords="1043,308,1170,336"/>
+<area shape="poly" title=" " alt="" coords="702,182,873,230,974,265,1063,301,1058,302,973,270,871,235,702,188"/>
+<area shape="poly" title=" " alt="" coords="693,182,737,202,779,230,808,264,832,301,863,370,858,368,827,303,804,267,776,234,735,206,693,188"/>
+<area shape="rect" href="debugbreak_8h.html" title=" " alt="" coords="93,232,307,260"/>
+<area shape="poly" title=" " alt="" coords="584,184,296,232,295,227,587,180"/>
+<area shape="rect" href="decomposition_8h.html" title=" " alt="" coords="531,232,765,260"/>
+<area shape="poly" title=" " alt="" coords="649,183,650,218,646,216,647,187"/>
+<area shape="rect" title=" " alt="" coords="331,232,397,260"/>
+<area shape="poly" title=" " alt="" coords="593,187,413,234,411,229,597,183"/>
+<area shape="rect" title=" " alt="" coords="421,232,507,260"/>
+<area shape="poly" title=" " alt="" coords="613,186,512,229,509,224,617,183"/>
+<area shape="poly" title=" " alt="" coords="1062,337,927,381,925,376,1067,335"/>
+<area shape="rect" href="string_8h.html" title=" " alt="" coords="1260,611,1380,638"/>
+<area shape="poly" title=" " alt="" coords="1112,334,1139,402,1160,445,1185,485,1211,518,1240,549,1294,601,1289,600,1236,553,1207,522,1180,489,1155,447,1135,404,1110,339"/>
+<area shape="rect" title=" " alt="" coords="1820,686,1879,714"/>
+<area shape="poly" title=" " alt="" coords="1142,334,1279,386,1452,457,1480,472,1509,484,1556,494,1598,496,1675,488,1711,486,1746,490,1782,505,1819,533,1841,565,1852,602,1856,639,1855,673,1851,669,1851,639,1847,603,1836,567,1815,537,1779,509,1745,495,1710,491,1675,493,1598,501,1555,500,1507,490,1478,477,1450,462,1277,391,1142,339"/>
+<area shape="poly" title=" " alt="" coords="810,409,732,430,645,462,549,528,546,523,643,457,730,425,815,408"/>
+<area shape="poly" title=" " alt="" coords="810,409,496,463,495,457,815,407"/>
+<area shape="rect" href="text_8h.html" title=" " alt="" coords="957,459,1120,487"/>
+<area shape="poly" title=" " alt="" coords="900,409,997,453,992,453,899,415"/>
+<area shape="rect" href="buffer_8h.html" title=" " alt="" coords="953,535,1074,563"/>
+<area shape="poly" title=" " alt="" coords="881,409,947,485,989,526,984,524,943,489,879,414"/>
+<area shape="rect" href="typetraits_8h.html" title=" " alt="" coords="1194,459,1395,487"/>
+<area shape="poly" title=" " alt="" coords="926,406,1206,456,1201,457,926,411"/>
+<area shape="rect" title=" " alt="" coords="1520,459,1584,487"/>
+<area shape="poly" title=" " alt="" coords="926,402,1507,466,1502,468,926,408"/>
+<area shape="rect" title=" " alt="" coords="656,459,733,487"/>
+<area shape="poly" title=" " alt="" coords="841,411,740,456,739,451,836,413"/>
+<area shape="rect" title=" " alt="" coords="1937,459,2047,487"/>
+<area shape="poly" title=" " alt="" coords="927,400,1923,465,1920,469,927,405"/>
+<area shape="rect" title=" " alt="" coords="757,459,832,487"/>
+<area shape="poly" title=" " alt="" coords="858,411,820,450,817,446,854,413"/>
+<area shape="poly" title=" " alt="" coords="440,485,491,525,486,525,439,490"/>
+<area shape="rect" title=" " alt="" coords="1561,686,1631,714"/>
+<area shape="poly" title=" " alt="" coords="1051,485,1083,517,1130,558,1186,601,1249,636,1327,663,1408,680,1484,690,1548,698,1543,697,1483,696,1408,686,1326,668,1247,641,1183,605,1126,563,1080,521,1050,490"/>
+<area shape="poly" title=" " alt="" coords="1036,486,1025,522,1021,518,1032,489"/>
+<area shape="poly" title=" " alt="" coords="1064,485,1285,603,1279,603,1062,490"/>
+<area shape="rect" title=" " alt="" coords="1166,686,1258,714"/>
+<area shape="poly" title=" " alt="" coords="1023,560,1053,597,1094,636,1129,659,1167,680,1162,679,1126,664,1090,640,1049,601,1021,565"/>
+<area shape="poly" title=" " alt="" coords="1069,561,1253,607,1247,607,1068,566"/>
+<area shape="poly" title=" " alt="" coords="1370,636,1549,686,1544,686,1369,642"/>
+<area shape="poly" title=" " alt="" coords="1303,638,1245,680,1243,675,1298,640"/>
+<area shape="rect" title=" " alt="" coords="1282,686,1368,714"/>
+<area shape="poly" title=" " alt="" coords="1323,637,1325,672,1321,669,1319,641"/>
+<area shape="poly" title=" " alt="" coords="1381,632,1807,693,1802,693,1381,637"/>
+<area shape="poly" title=" " alt="" coords="1192,486,621,540,621,535,1196,482"/>
+<area shape="poly" title=" " alt="" coords="1313,485,1569,677,1564,677,1311,490"/>
+<area shape="poly" title=" " alt="" coords="1292,486,1224,674,1220,670,1288,489"/>
+<area shape="poly" title=" " alt="" coords="1299,485,1317,597,1313,594,1295,489"/>
+<area shape="poly" title=" " alt="" coords="1327,485,1808,681,1802,681,1326,490"/>
+<area shape="rect" title=" " alt="" coords="164,308,236,336"/>
+<area shape="poly" title=" " alt="" coords="201,258,203,293,197,292,199,263"/>
+<area shape="poly" title=" " alt="" coords="596,262,531,288,455,328,419,354,387,385,362,420,345,460,341,474,345,486,359,501,376,514,417,534,412,534,373,519,355,505,340,488,336,474,340,458,357,417,383,381,415,350,452,323,529,283,601,259"/>
+<area shape="poly" title=" " alt="" coords="645,258,639,297,641,317,649,334,667,344,703,355,800,381,795,382,702,361,665,349,645,337,636,318,634,297,642,263"/>
+<area shape="poly" title=" " alt="" coords="660,258,693,296,688,296,659,263"/>
+<area shape="poly" title=" " alt="" coords="655,325,583,334,540,342,496,355,454,372,415,395,382,424,356,461,351,473,352,483,364,502,389,517,423,530,418,531,387,522,361,506,347,485,346,472,351,458,378,421,412,391,452,367,495,350,539,337,582,329,660,323"/>
+<area shape="poly" title=" " alt="" coords="740,334,830,377,825,377,740,339"/>
+<area shape="poly" title=" " alt="" coords="655,332,584,352,544,367,507,386,470,416,442,449,439,445,467,412,504,381,542,362,582,347,660,330"/>
+<area shape="poly" title=" " alt="" coords="766,324,885,337,1046,360,1228,399,1320,426,1408,457,1431,470,1452,485,1571,548,1691,608,1816,679,1810,678,1688,613,1568,552,1449,489,1428,474,1406,462,1318,431,1227,405,1045,366,884,342,766,330"/>
+<area shape="poly" title=" " alt="" coords="1274,259,1235,298,1184,338,1095,392,1021,429,945,458,845,490,730,518,621,537,620,532,729,513,843,484,943,453,1019,424,1092,388,1181,333,1232,294,1270,262"/>
+<area shape="poly" title=" " alt="" coords="1255,260,1153,304,1151,299,1250,262"/>
+<area shape="poly" title=" " alt="" coords="1229,257,1138,278,1032,310,974,339,906,378,903,373,972,334,1030,306,1136,273,1234,255"/>
+<area shape="poly" title=" " alt="" coords="1310,258,1393,306,1431,333,1463,348,1490,355,1517,364,1548,381,1592,413,1607,432,1620,458,1628,487,1632,517,1631,576,1621,630,1608,674,1604,670,1616,629,1626,575,1627,517,1623,488,1615,460,1602,435,1588,417,1545,386,1515,369,1488,361,1461,353,1428,338,1391,310,1309,263"/>
+<area shape="poly" title=" " alt="" coords="1299,258,1341,293,1394,333,1425,352,1454,365,1508,383,1533,393,1556,408,1578,428,1598,458,1603,473,1598,489,1566,512,1505,544,1365,607,1364,602,1502,539,1563,508,1594,485,1598,473,1594,461,1574,432,1553,412,1530,398,1506,388,1452,370,1422,357,1390,338,1338,298,1298,263"/>
+<area shape="poly" title=" " alt="" coords="1336,246,1485,250,1682,259,1875,277,1954,290,2013,305,2059,320,2098,333,2114,343,2127,356,2135,373,2137,396,2137,550,2130,588,2110,619,2081,643,2046,662,2006,677,1966,687,1895,698,1894,693,1965,682,2005,672,2044,658,2078,639,2106,615,2125,586,2132,550,2132,396,2129,375,2122,359,2111,347,2096,338,2057,325,2011,311,1953,295,1874,282,1682,265,1485,255,1336,251"/>
+<area shape="poly" title=" " alt="" coords="1286,258,1293,411,1295,445,1291,442,1288,411,1283,262"/>
+<area shape="poly" title=" " alt="" coords="1291,258,1313,295,1343,334,1385,370,1430,402,1513,452,1508,452,1427,406,1381,374,1339,337,1308,297,1289,263"/>
+<area shape="poly" title=" " alt="" coords="1229,255,781,314,780,309,1234,253"/>
+<area shape="rect" href="threadsafe_8h.html" title=" " alt="" coords="568,384,776,411"/>
+<area shape="poly" title=" " alt="" coords="1229,257,1114,280,974,311,840,347,727,381,726,376,839,342,973,305,1113,275,1235,255"/>
+<area shape="rect" href="time_8h.html" title=" " alt="" coords="1499,308,1666,336"/>
+<area shape="poly" title=" " alt="" coords="1336,258,1517,304,1512,304,1336,263"/>
+<area shape="rect" href="list_8h.html" title=" " alt="" coords="1843,308,2000,336"/>
+<area shape="poly" title=" " alt="" coords="1336,251,1829,309,1824,310,1336,256"/>
+<area shape="rect" title=" " alt="" coords="1760,384,1808,411"/>
+<area shape="poly" title=" " alt="" coords="1317,258,1430,306,1459,320,1488,333,1557,352,1613,360,1670,367,1742,381,1747,385,1742,384,1741,386,1669,373,1613,366,1556,357,1486,338,1456,325,1428,310,1316,263"/>
+<area shape="poly" title=" " alt="" coords="658,410,602,461,540,525,537,521,598,457,653,413"/>
+<area shape="poly" title=" " alt="" coords="1920,334,1910,395,1903,472,1903,550,1895,589,1874,621,1844,646,1806,665,1765,679,1723,689,1646,699,1646,694,1722,684,1764,674,1804,660,1841,642,1870,617,1890,587,1897,550,1897,472,1904,394,1916,338"/>
+<area shape="poly" title=" " alt="" coords="1911,335,1871,373,1822,413,1709,491,1617,545,1520,590,1393,641,1270,684,1269,678,1391,636,1518,585,1615,541,1706,487,1818,409,1868,369,1906,337"/>
+<area shape="poly" title=" " alt="" coords="1956,334,1997,354,2039,384,2058,402,2073,423,2083,446,2087,472,2087,550,2081,582,2066,609,2044,632,2016,651,1954,678,1895,694,1894,689,1952,673,2013,646,2040,628,2062,606,2076,580,2081,550,2081,472,2078,448,2068,426,2054,406,2036,388,1994,359,1955,339"/>
+<area shape="poly" title=" " alt="" coords="1929,334,1982,446,1977,444,1926,338"/>
+<area shape="poly" title=" " alt="" coords="1899,335,1822,379,1821,374,1894,337"/>
+<area shape="poly" title=" " alt="" coords="1661,103,726,167,725,161,1663,98"/>
+<area shape="poly" title=" " alt="" coords="1669,110,1331,192,1101,249,869,311,778,338,743,345,712,347,657,345,632,347,608,352,584,365,558,385,537,416,524,452,519,488,518,521,513,518,514,488,519,451,532,414,554,382,581,360,606,347,632,342,657,340,712,341,742,339,777,333,867,305,1100,244,1329,187,1674,108"/>
+<area shape="poly" title=" " alt="" coords="1733,107,1739,157,1740,209,1732,261,1715,331,1696,385,1666,434,1619,489,1568,532,1510,566,1451,591,1396,609,1395,604,1449,586,1508,561,1565,528,1615,485,1662,431,1691,383,1710,330,1727,259,1734,208,1733,157,1730,111"/>
+<area shape="poly" title=" " alt="" coords="1796,101,1911,119,2039,148,2097,167,2144,189,2176,214,2185,229,2188,245,2188,550,2186,573,2179,594,2169,612,2155,628,2119,654,2075,673,2027,686,1979,695,1895,701,1894,696,1978,690,2026,681,2073,668,2116,649,2151,624,2164,609,2174,591,2180,572,2183,550,2183,245,2180,231,2172,218,2141,193,2095,172,2038,153,1910,124,1797,107"/>
+<area shape="poly" title=" " alt="" coords="1731,107,1729,149,1721,207,1706,273,1681,337,1659,371,1633,403,1582,452,1579,447,1630,399,1655,368,1676,334,1701,271,1716,206,1724,149,1727,111"/>
+<area shape="poly" title=" " alt="" coords="1766,107,1826,134,1897,176,1933,202,1965,233,1993,268,2014,307,2023,344,2022,381,2015,417,2005,447,2002,443,2010,415,2017,381,2018,344,2010,309,1989,271,1961,237,1929,207,1894,180,1824,138,1765,112"/>
+<area shape="poly" title=" " alt="" coords="1722,107,1688,158,1600,296,1597,292,1683,155,1717,111"/>
+<area shape="poly" title=" " alt="" coords="1757,107,1792,127,1826,155,1854,189,1879,226,1913,295,1908,293,1874,229,1850,192,1822,159,1789,132,1756,112"/>
+<area shape="poly" title=" " alt="" coords="1743,107,1762,129,1776,156,1790,214,1795,272,1794,326,1790,370,1786,366,1789,326,1789,273,1784,214,1771,158,1757,132,1742,112"/>
+</map>
+</div>
+</div>
+<p><a href="zeroerr_8h_source.html">Go to the source code of this file.</a></p>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a href="zeroerr_8h.html">zeroerr.h</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
+  </ul>
+</div>
+</body>
+</html>
