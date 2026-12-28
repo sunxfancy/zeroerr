@@ -6240,8 +6240,10 @@ LogIterator LogStream::current(zeroerr::String message, zeroerr::String function
 void LogStream::flush() {
     ZEROERR_LOCK(*mutex);
     DataBlock* last = ZEROERR_LOAD(m_last);
-    for (DataBlock* p = first; p != last; p = p->next) {
+    while (first != last) {
+        DataBlock* p = first;
         logger->flush(p);
+        first = p->next;
         delete p;
     }
     logger->flush(last);
