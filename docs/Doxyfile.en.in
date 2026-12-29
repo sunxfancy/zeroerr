@@ -11,8 +11,10 @@ OUTPUT_DIRECTORY = @CMAKE_CURRENT_BINARY_DIR@/doc_doxygen/en/
 FULL_PATH_NAMES = YES
 STRIP_FROM_PATH = @CMAKE_SOURCE_DIR@
 RECURSIVE = YES
-INPUT = @CMAKE_SOURCE_DIR@/src/  @CMAKE_SOURCE_DIR@/include/  @CMAKE_SOURCE_DIR@/docs/pages/en
-USE_MDFILE_AS_MAINPAGE = 1.introduction.md
+INPUT = @CMAKE_SOURCE_DIR@/src/  @CMAKE_SOURCE_DIR@/include/  @CMAKE_SOURCE_DIR@/docs/pages/en \
+        @CMAKE_SOURCE_DIR@/docs/dependencies.md \
+        @CMAKE_SOURCE_DIR@/docs/releasing.en.md
+USE_MDFILE_AS_MAINPAGE = @CMAKE_SOURCE_DIR@/docs/pages/en/1.introduction.md
 FILE_PATTERNS = *.h *.hpp *.cpp *.md
 PREDEFINED = ZEROERR_USE_SHORT_LOG_MACRO
 

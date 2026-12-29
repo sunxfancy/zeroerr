@@ -1,5 +1,7 @@
 # Header dependencies and optional modules
 
+Chinese version: [dependencies.zh.md](https://github.com/sunxfancy/zeroerr/blob/dev/docs/dependencies.zh.md).
+
 A normal translation unit may include `zeroerr.hpp` (or modular `zeroerr.h`) without defining `ZEROERR_IMPLEMENTATION`. Assertions, logging, printing and unit tests are available by default. Core text storage uses `zeroerr::String`; `Printer::os` is a `zeroerr::StringBuffer`.
 
 Default consumer headers avoid `<cstdio>`, `<cstring>`, `<cerrno>`, `<map>`, `<vector>`, `<functional>`, `<atomic>`, `<tuple>` and the implementations of `<string>`, `<ostream>`, `<iostream>`, `<sstream>`, `<chrono>`, `<regex>`, `<mutex>` or `<complex>`. This is not a promise of no standard library: core declarations still use lightweight facilities including type traits, utilities and exceptions. `<iosfwd>` supplies forward declarations for the reporter interface. Transitive dependencies can differ by standard-library vendor; `test/lightweight/forbidden_headers.h` checks the supported header guards to catch regressions.

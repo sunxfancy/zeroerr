@@ -1,5 +1,7 @@
 # CI and releases
 
+Chinese version: [releasing.md](https://github.com/sunxfancy/zeroerr/blob/dev/docs/releasing.md). Documentation index: [README.md](https://github.com/sunxfancy/zeroerr/blob/dev/docs/README.md).
+
 Ordinary changes enter `dev` through pull requests. `master` contains promoted,
 tested release candidates. Do not send fixes directly to `master` or overwrite
 `dev` with `master`: merge both histories if they have diverged.
