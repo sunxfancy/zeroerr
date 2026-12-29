@@ -193,6 +193,15 @@ TEST_CASE("parsing list and help options") {
     CHECK(ut.list_format == "plain");
     CHECK(ut.show_help);
 
+    const char* argv_json[] = {"test", "--list-test-cases", "--list-format=json",
+                               "--reporters=json", "--out=report.json"};
+    zeroerr::UnitTest ut_json;
+    ut_json.parseArgs(5, argv_json);
+    CHECK(ut_json.list_test_cases);
+    CHECK(ut_json.list_format == "json");
+    CHECK(ut_json.reporter_name == "json");
+    CHECK(ut_json.report_output == "report.json");
+
     const char* argv2[] = {"test", "-h"};
     zeroerr::UnitTest ut2;
     ut2.parseArgs(2, argv2);
@@ -215,6 +224,11 @@ TEST_CASE("parsing invalid arguments") {
     ut2.parseArgs(2, argv2);
     CHECK_EQ(ut2.invalid_args, false);
     CHECK_EQ(ut2.list_format, "");
+
+    const char* argv3[] = {"test", "--out="};
+    zeroerr::UnitTest ut3;
+    ut3.parseArgs(2, argv3);
+    CHECK(ut3.invalid_args);
 }
 
 enum class TestColor { Red, Green, Blue };

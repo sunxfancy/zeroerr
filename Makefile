@@ -74,6 +74,9 @@ linux-test: linux
 
 reporter: linux
 	cd build/linux/test && ./unittest --no-color --log-to-report --reporters=xml
+	cd build/linux/test && ./unittest --no-color --log-to-report --reporters=json
+	cd build/linux/test && ./unittest --no-color --reporters=junit
+	cd build/linux/test && ./unittest --no-color --reporters=tap
 
 windows-test: windows
 	cd build/windows/test && ../examples/Debug/2_log.exe --testcase="parsing test"

@@ -467,12 +467,16 @@ void* LogStream::getRawLog(zeroerr::String func, zeroerr::String msg, zeroerr::S
 
 LogIterator::LogIterator(LogStream& stream, zeroerr::String message, zeroerr::String function_name,
                          int line)
-    : p(stream.state->first),
-      q(stream.state->first->begin()),
+    : p(stream.state ? stream.state->first : nullptr),
+      q(nullptr),
       function_name_filter(function_name),
       message_filter(message),
       line_filter(line) {
-    while (!check_filter() && p) next();
+    if (p) q = p->begin();
+    // Empty streams still own a spare block. Treat "no current message" as end
+    // so reporters can iterate logs from tests that never wrote any.
+    while (p && (q >= p->end() || !check_filter())) next();
+    if (!p) q = nullptr;
 }
 
 void LogIterator::check_at_safe_pos() {
@@ -503,6 +507,7 @@ LogIterator& LogIterator::operator++() {
 }
 
 bool LogIterator::check_filter() {
+    if (!q) return false;
     if (!message_filter.empty() && startWith(q->info->message, message_filter)) return false;
     if (!function_name_filter.empty() && q->info->function != function_name_filter) return false;
     if (line_filter != -1 && static_cast<int>(q->info->line) != line_filter) return false;
