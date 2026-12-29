@@ -74,7 +74,7 @@ struct IRObject {
 
     template <typename T>
     typename std::enable_if<std::is_enum<T>::value, T>::type GetScalar() const {
-        return GetScalar<typename std::underlying_type<T>::type>();
+        return static_cast<T>(GetScalar<typename std::underlying_type<T>::type>());
     }
 
     template <typename T>
@@ -144,7 +144,22 @@ struct IRObject {
 
     template <typename T>
     static typename std::enable_if<
-        detail::is_container<T>::value && !detail::StringLike<T>::owning, IRObject>::type
+        detail::is_container<T>::value && !detail::StringLike<T>::owning &&
+            !detail::is_std_array<T>::value,
+        IRObject>::type
+    FromCorpus(const T& val) {
+        IRObject* children = alloc(val.size());
+        IRObject  obj;
+        obj.SetChildren(children);
+
+        for (const auto& elem : val) {
+            *children++ = IRObject::FromCorpus(elem);
+        }
+        return obj;
+    }
+
+    template <typename T>
+    static typename std::enable_if<detail::is_std_array<T>::value, IRObject>::type
     FromCorpus(const T& val) {
         IRObject* children = alloc(val.size());
         IRObject  obj;
@@ -159,8 +174,8 @@ struct IRObject {
 
     template <class TupType, unsigned... I>
     inline static void handle_tuple(const TupType& _tup, IRObject* children, detail::seq<I...>) {
-        int _[] = {((children + I)->SetScalar(FromCorpus(std::get<I>(_tup))), 0)...};
-        (void)_;
+        int unused[] = {0, ((children + I)->SetScalar(FromCorpus(std::get<I>(_tup))), 0)...};
+        (void)unused;
     }
 
     template <typename... Args>
@@ -173,6 +188,8 @@ struct IRObject {
         handle_tuple(val, children, detail::gen_seq<sizeof...(Args)>{});
         return obj;
     }
+
+    static IRObject FromCorpus(const IRObject& val) { return val; }
 
     template <typename T1, typename T2>
     static IRObject FromCorpus(const std::pair<T1, T2>& val) {
@@ -220,7 +237,9 @@ struct IRObject {
 
     template <typename T>
     static typename std::enable_if<
-        detail::is_container<T>::value && !detail::StringLike<T>::owning, T>::type
+        detail::is_container<T>::value && !detail::StringLike<T>::owning &&
+            !detail::is_std_array<T>::value,
+        T>::type
     ToCorpus(const IRObject& obj) {
         if (obj.type != IRObject::Object) {
             throw std::runtime_error("Invalid type conversion.");
@@ -235,6 +254,25 @@ struct IRObject {
         return val;
     }
 
+    template <typename T>
+    static typename std::enable_if<detail::is_std_array<T>::value, T>::type ToCorpus(
+        const IRObject& obj) {
+        if (obj.type != IRObject::Object) {
+            throw std::runtime_error("Invalid type conversion.");
+        }
+
+        auto c = obj.GetChildren();
+        if (static_cast<size_t>(c.size) != std::tuple_size<T>::value) {
+            throw std::runtime_error("Invalid array corpus size.");
+        }
+
+        T val{};
+        for (int i = 0; i < c.size; i++) {
+            val[static_cast<size_t>(i)] = ToCorpus<typename T::value_type>(c.children[i]);
+        }
+        return val;
+    }
+
 
     template <typename T>
     static typename std::enable_if<detail::is_specialization<T, std::tuple>::value, T>::type
@@ -243,6 +281,12 @@ struct IRObject {
             throw std::runtime_error("Invalid type conversion.");
         }
         return parse_tuple<T>(obj.o + 1, detail::gen_seq<std::tuple_size<T>::value>{});
+    }
+
+    template <typename T>
+    static typename std::enable_if<std::is_same<T, IRObject>::value, T>::type ToCorpus(
+        const IRObject& obj) {
+        return obj;
     }
 
     template <typename T>

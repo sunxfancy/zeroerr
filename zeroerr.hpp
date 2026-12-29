@@ -1111,6 +1111,7 @@ public:
 
 #include <type_traits>
 
+#include <array>
 #include <cstddef>
 #include <utility>
 
@@ -1223,6 +1224,12 @@ struct is_associative_container : std::false_type {};
 
 template <typename T>
 struct is_associative_container<T, has_begin_end_find_insert<T>> : std::true_type {};
+
+template <typename T>
+struct is_std_array : std::false_type {};
+
+template <typename T, std::size_t N>
+struct is_std_array<std::array<T, N>> : std::true_type {};
 
 
 template <typename T, typename = void>
@@ -4406,7 +4413,7 @@ struct IRObject {
 
     template <typename T>
     typename std::enable_if<std::is_enum<T>::value, T>::type GetScalar() const {
-        return GetScalar<typename std::underlying_type<T>::type>();
+        return static_cast<T>(GetScalar<typename std::underlying_type<T>::type>());
     }
 
     template <typename T>
@@ -4476,7 +4483,22 @@ struct IRObject {
 
     template <typename T>
     static typename std::enable_if<
-        detail::is_container<T>::value && !detail::StringLike<T>::owning, IRObject>::type
+        detail::is_container<T>::value && !detail::StringLike<T>::owning &&
+            !detail::is_std_array<T>::value,
+        IRObject>::type
+    FromCorpus(const T& val) {
+        IRObject* children = alloc(val.size());
+        IRObject  obj;
+        obj.SetChildren(children);
+
+        for (const auto& elem : val) {
+            *children++ = IRObject::FromCorpus(elem);
+        }
+        return obj;
+    }
+
+    template <typename T>
+    static typename std::enable_if<detail::is_std_array<T>::value, IRObject>::type
     FromCorpus(const T& val) {
         IRObject* children = alloc(val.size());
         IRObject  obj;
@@ -4491,8 +4513,8 @@ struct IRObject {
 
     template <class TupType, unsigned... I>
     inline static void handle_tuple(const TupType& _tup, IRObject* children, detail::seq<I...>) {
-        int _[] = {((children + I)->SetScalar(FromCorpus(std::get<I>(_tup))), 0)...};
-        (void)_;
+        int unused[] = {0, ((children + I)->SetScalar(FromCorpus(std::get<I>(_tup))), 0)...};
+        (void)unused;
     }
 
     template <typename... Args>
@@ -4505,6 +4527,8 @@ struct IRObject {
         handle_tuple(val, children, detail::gen_seq<sizeof...(Args)>{});
         return obj;
     }
+
+    static IRObject FromCorpus(const IRObject& val) { return val; }
 
     template <typename T1, typename T2>
     static IRObject FromCorpus(const std::pair<T1, T2>& val) {
@@ -4552,7 +4576,9 @@ struct IRObject {
 
     template <typename T>
     static typename std::enable_if<
-        detail::is_container<T>::value && !detail::StringLike<T>::owning, T>::type
+        detail::is_container<T>::value && !detail::StringLike<T>::owning &&
+            !detail::is_std_array<T>::value,
+        T>::type
     ToCorpus(const IRObject& obj) {
         if (obj.type != IRObject::Object) {
             throw std::runtime_error("Invalid type conversion.");
@@ -4567,6 +4593,25 @@ struct IRObject {
         return val;
     }
 
+    template <typename T>
+    static typename std::enable_if<detail::is_std_array<T>::value, T>::type ToCorpus(
+        const IRObject& obj) {
+        if (obj.type != IRObject::Object) {
+            throw std::runtime_error("Invalid type conversion.");
+        }
+
+        auto c = obj.GetChildren();
+        if (static_cast<size_t>(c.size) != std::tuple_size<T>::value) {
+            throw std::runtime_error("Invalid array corpus size.");
+        }
+
+        T val{};
+        for (int i = 0; i < c.size; i++) {
+            val[static_cast<size_t>(i)] = ToCorpus<typename T::value_type>(c.children[i]);
+        }
+        return val;
+    }
+
 
     template <typename T>
     static typename std::enable_if<detail::is_specialization<T, std::tuple>::value, T>::type
@@ -4575,6 +4620,12 @@ struct IRObject {
             throw std::runtime_error("Invalid type conversion.");
         }
         return parse_tuple<T>(obj.o + 1, detail::gen_seq<std::tuple_size<T>::value>{});
+    }
+
+    template <typename T>
+    static typename std::enable_if<std::is_same<T, IRObject>::value, T>::type ToCorpus(
+        const IRObject& obj) {
+        return obj;
     }
 
     template <typename T>
@@ -4669,6 +4720,7 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 #include <cmath>
+#include <cstdint>
 #include <random>
 #include <stdexcept>
 
@@ -4716,8 +4768,20 @@ public:
         return value;
     }
 
-    void Mutate(Rng& rng, CorpusType& v, bool) const override {
-        v = GetRandomCorpus(rng);
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        validate();
+        if (only_shrink) {
+            v = shrink_toward_origin(v);
+            return;
+        }
+        const uint32_t pick = rng.bounded(8);
+        if (pick == 0) v = min;
+        else if (pick == 1)
+            v = max;
+        else if (pick == 2 && min <= T(0) && T(0) <= max)
+            v = T(0);
+        else
+            v = sample(rng);
     }
 
 private:
@@ -4744,6 +4808,29 @@ private:
                       ? min * (T(1) - fraction) + max * fraction
                       : min + (max - min) * fraction;
         return value < min ? min : value > max ? max : value;
+    }
+
+    template <class U = T>
+    typename std::enable_if<std::is_integral<U>::value, T>::type shrink_toward_origin(
+        T value) const {
+        if (value < min) return min;
+        if (value > max) return max;
+        const T origin = (min <= T(0) && T(0) <= max) ? T(0) : min;
+        if (value == origin) return value;
+        using Wide = typename std::conditional<std::is_signed<U>::value, int64_t, uint64_t>::type;
+        const Wide origin_wide = static_cast<Wide>(origin);
+        const Wide value_wide  = static_cast<Wide>(value);
+        return static_cast<T>(origin_wide + (value_wide - origin_wide) / 2);
+    }
+
+    template <class U = T>
+    typename std::enable_if<std::is_floating_point<U>::value, T>::type shrink_toward_origin(
+        T value) const {
+        if (value < min) return min;
+        if (value > max) return max;
+        const T origin = (min <= T(0) && T(0) <= max) ? T(0) : min;
+        if (value == origin) return value;
+        return origin + (value - origin) / T(2);
     }
 };
 
@@ -4827,8 +4914,13 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+#include <array>
+#include <cstddef>
 #include <limits>
 #include <stdexcept>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -4958,10 +5050,16 @@ public:
     SequenceContainerOf(InnerDomain&& inner_domain) : inner_domain(std::move(inner_domain)) {}
 
     virtual ValueType GetValue(const CorpusType& v) const override {
-        return ValueType(v.begin(), v.end());
+        std::vector<typename InnerDomain::ValueType> values;
+        values.reserve(v.size());
+        for (size_t i = 0; i < v.size(); ++i) values.push_back(inner_domain.GetValue(v[i]));
+        return ValueType(values.begin(), values.end());
     }
     virtual CorpusType FromValue(const ValueType& v) const override {
-        return CorpusType(v.begin(), v.end());
+        CorpusType result;
+        for (typename ValueType::const_iterator it = v.begin(); it != v.end(); ++it)
+            result.push_back(inner_domain.FromValue(*it));
+        return result;
     }
 
     CorpusType GetRandomCorpus(Rng& rng) const override {
@@ -5001,10 +5099,62 @@ ContainerOf(Inner&& inner) {
 
 template <typename T, typename Inner>
 typename std::enable_if<!detail::is_associative_container<T>::value &&
-                            detail::is_container<T>::value,
+                            detail::is_container<T>::value && !detail::is_std_array<T>::value,
                         SequenceContainerOf<T, Inner>>::type
 ContainerOf(Inner&& inner) {
     return SequenceContainerOf<T, Inner>(std::move(inner));
+}
+
+/**
+ * @brief ArrayOf is a domain that generates fixed-size std::array values.
+ */
+template <typename Inner, std::size_t N>
+class ArrayOfDomain
+    : public Domain<std::array<typename Inner::ValueType, N>,
+                    std::array<typename Inner::CorpusType, N>> {
+    Inner inner_domain;
+
+public:
+    using ValueType  = std::array<typename Inner::ValueType, N>;
+    using CorpusType = std::array<typename Inner::CorpusType, N>;
+
+    explicit ArrayOfDomain(Inner inner) : inner_domain(std::move(inner)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        CorpusType result{};
+        for (std::size_t i = 0; i < N; ++i) result[i] = inner_domain.GetRandomCorpus(rng);
+        return result;
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        ValueType result{};
+        for (std::size_t i = 0; i < N; ++i) result[i] = inner_domain.GetValue(v[i]);
+        return result;
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        CorpusType result{};
+        for (std::size_t i = 0; i < N; ++i) result[i] = inner_domain.FromValue(v[i]);
+        return result;
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (N == 0) return;
+        inner_domain.Mutate(rng, v[rng.bounded(static_cast<uint32_t>(N))], only_shrink);
+    }
+};
+
+template <std::size_t N, typename Inner>
+ArrayOfDomain<typename std::decay<Inner>::type, N> ArrayOf(Inner&& inner) {
+    return ArrayOfDomain<typename std::decay<Inner>::type, N>(
+        static_cast<typename std::decay<Inner>::type>(std::forward<Inner>(inner)));
+}
+
+template <typename T, typename Inner>
+typename std::enable_if<detail::is_std_array<T>::value,
+                        ArrayOfDomain<Inner, std::tuple_size<T>::value>>::type
+ContainerOf(Inner&& inner) {
+    return ArrayOfDomain<Inner, std::tuple_size<T>::value>(std::move(inner));
 }
 
 // We can also support with a template template parameter, so that we can use
@@ -5173,17 +5323,46 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 
+#include <cmath>
+#include <cstdint>
 #include <limits>
 #include <memory>
 #include <utility>
 #if ZEROERR_CXX_STANDARD >= 17
 #include <optional>
+#include <variant>
 #endif
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
 namespace zeroerr {
 
+namespace detail {
+
+template <typename T>
+T sample_interesting_integral(Rng& rng) {
+    const uint32_t pick = rng.bounded(16);
+    if (pick == 0) return T(0);
+    if (pick == 1) return T(1);
+    if (pick == 2) return (std::numeric_limits<T>::max)();
+    if (pick == 3) return (std::numeric_limits<T>::min)();
+    if (pick == 4 && std::numeric_limits<T>::is_signed) return static_cast<T>(-1);
+    return static_cast<T>(rng());
+}
+
+template <typename T>
+T sample_interesting_float(Rng& rng) {
+    const uint32_t pick = rng.bounded(16);
+    if (pick == 0) return T(0);
+    if (pick == 1) return T(1);
+    if (pick == 2) return T(-1);
+    if (pick == 3) return (std::numeric_limits<T>::max)();
+    if (pick == 4) return std::numeric_limits<T>::lowest();
+    const T magnitude = static_cast<T>(rng.uniform01() * 1000000.0);
+    return rng.bounded(2) == 0 ? magnitude : static_cast<T>(-magnitude);
+}
+
+}  // namespace detail
 
 /**
  * @brief Arbitrary is a domain that generates random values of a given type
@@ -5239,10 +5418,16 @@ public:
     using ValueType  = T;
     using CorpusType = T;
 
-    CorpusType GetRandomCorpus(Rng& rng) const override { return static_cast<T>(rng.bounded(100)); }
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        return detail::sample_interesting_integral<T>(rng);
+    }
 
-    void Mutate(Rng& rng, CorpusType& v, bool) const override {
-        v = static_cast<T>(rng.bounded(100));
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v = static_cast<T>(v / 2);
+            return;
+        }
+        v = GetRandomCorpus(rng);
     }
 };
 
@@ -5257,11 +5442,16 @@ public:
     using ValueType  = T;
     using CorpusType = T;
 
-    CorpusType GetRandomCorpus(Rng& rng) const override { return static_cast<T>(rng.bounded(100)); }
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        return detail::sample_interesting_integral<T>(rng);
+    }
 
-    void Mutate(Rng& rng, CorpusType& v, bool) const override {
-        v = static_cast<T>(rng.bounded(100));
-        v -= 50;
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v = static_cast<T>(v / 2);
+            return;
+        }
+        v = GetRandomCorpus(rng);
     }
 };
 
@@ -5274,11 +5464,15 @@ public:
     using CorpusType = T;
 
     CorpusType GetRandomCorpus(Rng& rng) const override {
-        return static_cast<T>(rng.bounded(1000));
+        return detail::sample_interesting_float<T>(rng);
     }
 
-    void Mutate(Rng& rng, CorpusType& v, bool) const override {
-        v = static_cast<T>(rng.bounded(1000));
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (only_shrink) {
+            v = static_cast<T>(v / 2);
+            return;
+        }
+        v = GetRandomCorpus(rng);
     }
 };
 
@@ -5321,16 +5515,24 @@ public:
 };
 
 template <typename T>
-using is_modifiable = typename std::enable_if<
-    detail::is_modifiable<T>::value && !detail::is_associative_container<T>::value>::type;
+using is_sequence = typename std::enable_if<
+    detail::is_container<T>::value && !detail::is_associative_container<T>::value &&
+    !detail::is_std_array<T>::value && !detail::StringLike<T>::owning>::type;
 
 template <typename T>
-class Arbitrary<T, 1, is_modifiable<T>>
+class Arbitrary<T, 1, is_sequence<T>>
     : public SequenceContainerOf<T, Arbitrary<typename T::value_type>> {
 public:
     Arbitrary()
         : SequenceContainerOf<T, Arbitrary<typename T::value_type>>(
               Arbitrary<typename T::value_type>{}) {}
+};
+
+template <typename T, std::size_t N>
+class Arbitrary<std::array<T, N>, 1>
+    : public ArrayOfDomain<Arbitrary<T>, N> {
+public:
+    Arbitrary() : ArrayOfDomain<Arbitrary<T>, N>(Arbitrary<T>{}) {}
 };
 
 template <typename T, typename U>
@@ -5368,16 +5570,9 @@ template <typename T>
 using is_enum_type = typename std::enable_if<std::is_enum<T>::value>::type;
 
 template <typename T>
-class Arbitrary<T, 2, is_enum_type<T>> : public DomainConvertable<T> {
-public:
-    using ValueType  = T;
-    using CorpusType = T;
-
-    CorpusType GetRandomCorpus(Rng& rng) const override {
-        return static_cast<T>(static_cast<typename std::underlying_type<T>::type>(rng.bounded(8)));
-    }
-
-    void Mutate(Rng& rng, CorpusType& v, bool) const override { v = GetRandomCorpus(rng); }
+struct Arbitrary<T, 2, is_enum_type<T>> {
+    static_assert(detail::always_false<T>::value,
+                  "Enum domains need ElementOf with the valid enumerators");
 };
 
 #if ZEROERR_CXX_STANDARD >= 17
@@ -5475,6 +5670,132 @@ public:
 };
 
 #if ZEROERR_CXX_STANDARD >= 17
+template <typename Variant, typename... Inner>
+class VariantDomain
+    : public Domain<Variant, std::pair<uint64_t, std::tuple<typename Inner::CorpusType...>>> {
+public:
+    using ValueType  = Variant;
+    using CorpusType = std::pair<uint64_t, std::tuple<typename Inner::CorpusType...>>;
+
+private:
+    std::tuple<Inner...> inner_domains;
+
+    template <unsigned I>
+    typename std::enable_if<I + 1 == sizeof...(Inner), ValueType>::type get_value_at(
+        uint64_t, const CorpusType& corpus) const {
+        return Variant(std::in_place_index<I>,
+                       std::get<I>(inner_domains).GetValue(std::get<I>(corpus.second)));
+    }
+
+    template <unsigned I>
+    typename std::enable_if<I + 1 != sizeof...(Inner), ValueType>::type get_value_at(
+        uint64_t index, const CorpusType& corpus) const {
+        if (index == I)
+            return Variant(std::in_place_index<I>,
+                           std::get<I>(inner_domains).GetValue(std::get<I>(corpus.second)));
+        return get_value_at<I + 1>(index, corpus);
+    }
+
+    template <unsigned I>
+    typename std::enable_if<I + 1 == sizeof...(Inner), void>::type from_value_at(
+        const Variant& value, CorpusType& corpus) const {
+        corpus.first = I;
+        std::get<I>(corpus.second) = std::get<I>(inner_domains).FromValue(std::get<I>(value));
+    }
+
+    template <unsigned I>
+    typename std::enable_if<I + 1 != sizeof...(Inner), void>::type from_value_at(
+        const Variant& value, CorpusType& corpus) const {
+        if (value.index() == I) {
+            corpus.first = I;
+            std::get<I>(corpus.second) = std::get<I>(inner_domains).FromValue(std::get<I>(value));
+            return;
+        }
+        from_value_at<I + 1>(value, corpus);
+    }
+
+    template <unsigned I>
+    typename std::enable_if<I + 1 == sizeof...(Inner), void>::type mutate_at(
+        Rng& rng, uint64_t, CorpusType& corpus, bool only_shrink) const {
+        std::get<I>(inner_domains).Mutate(rng, std::get<I>(corpus.second), only_shrink);
+    }
+
+    template <unsigned I>
+    typename std::enable_if<I + 1 != sizeof...(Inner), void>::type mutate_at(
+        Rng& rng, uint64_t index, CorpusType& corpus, bool only_shrink) const {
+        if (index == I) {
+            std::get<I>(inner_domains).Mutate(rng, std::get<I>(corpus.second), only_shrink);
+            return;
+        }
+        mutate_at<I + 1>(rng, index, corpus, only_shrink);
+    }
+
+    template <unsigned... I>
+    CorpusType random_corpus(Rng& rng, detail::seq<I...>) const {
+        CorpusType corpus;
+        corpus.first  = rng.bounded(static_cast<uint32_t>(sizeof...(Inner)));
+        corpus.second = typename CorpusType::second_type{
+            std::get<I>(inner_domains).GetRandomCorpus(rng)...};
+        return corpus;
+    }
+
+public:
+
+    explicit VariantDomain(Inner... inner) : inner_domains(std::move(inner)...) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        return random_corpus(rng, detail::gen_seq<sizeof...(Inner)>{});
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        const uint64_t index = sizeof...(Inner) == 0 ? 0 : v.first % sizeof...(Inner);
+        return get_value_at<0>(index, v);
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        CorpusType corpus = GetRandomCorpusSeed();
+        from_value_at<0>(v, corpus);
+        return corpus;
+    }
+
+    CorpusType ParseCorpus(IRObject obj) const override {
+        CorpusType corpus = IRObject::ToCorpus<CorpusType>(obj);
+        if (sizeof...(Inner) != 0) corpus.first %= sizeof...(Inner);
+        return corpus;
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (sizeof...(Inner) == 0) return;
+        if (!only_shrink && rng.bounded(4) == 0)
+            v.first = rng.bounded(static_cast<uint32_t>(sizeof...(Inner)));
+        else
+            mutate_at<0>(rng, v.first % sizeof...(Inner), v, only_shrink);
+        v.first %= sizeof...(Inner);
+    }
+
+private:
+    CorpusType GetRandomCorpusSeed() const {
+        Rng rng(1);
+        return GetRandomCorpus(rng);
+    }
+};
+
+template <typename... Inner>
+VariantDomain<std::variant<typename Inner::ValueType...>, Inner...> VariantOf(Inner&&... inner) {
+    static_assert(sizeof...(Inner) > 0, "VariantOf requires at least one domain");
+    return VariantDomain<std::variant<typename Inner::ValueType...>, Inner...>(
+        std::move(inner)...);
+}
+
+template <typename... T>
+class Arbitrary<std::variant<T...>, 1>
+    : public VariantDomain<std::variant<T...>, Arbitrary<T>...> {
+public:
+    Arbitrary() : VariantDomain<std::variant<T...>, Arbitrary<T>...>(Arbitrary<T>{}...) {}
+};
+#endif
+
+#if ZEROERR_CXX_STANDARD >= 17
 template <typename Inner>
 class OptionalDomain
     : public Domain<std::optional<typename Inner::ValueType>,
@@ -5533,6 +5854,313 @@ SmartPointerDomain<Ptr, typename std::decay<Inner>::type> SmartPointerOf(Inner i
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 #pragma once
+
+
+
+
+
+
+
+#include <functional>
+#include <limits>
+#include <memory>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
+
+namespace zeroerr {
+
+template <typename T>
+class JustDomain : public DomainConvertable<T> {
+    T value;
+
+public:
+    using ValueType  = T;
+    using CorpusType = T;
+
+    explicit JustDomain(T value) : value(std::move(value)) {}
+
+    CorpusType GetRandomCorpus(Rng&) const override { return value; }
+
+    CorpusType ParseCorpus(IRObject) const override { return value; }
+
+    void Mutate(Rng&, CorpusType& v, bool) const override { v = value; }
+};
+
+template <typename T>
+JustDomain<typename std::decay<T>::type> Just(T&& value) {
+    return JustDomain<typename std::decay<T>::type>(std::forward<T>(value));
+}
+
+template <typename Inner, typename Mapper>
+class MapDomain : public Domain<
+                      typename std::decay<decltype(std::declval<Mapper>()(
+                          std::declval<typename Inner::ValueType>()))>::type,
+                      typename Inner::CorpusType> {
+protected:
+    Inner  inner;
+    Mapper mapper;
+
+public:
+    using ValueType  = typename std::decay<decltype(std::declval<Mapper>()(
+        std::declval<typename Inner::ValueType>()))>::type;
+    using CorpusType = typename Inner::CorpusType;
+
+    MapDomain(Inner inner, Mapper mapper) : inner(std::move(inner)), mapper(std::move(mapper)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override { return inner.GetRandomCorpus(rng); }
+
+    ValueType GetValue(const CorpusType& v) const override { return mapper(inner.GetValue(v)); }
+
+    CorpusType FromValue(const ValueType&) const override {
+        throw std::runtime_error("Map domain cannot invert values without an inverse function");
+    }
+
+    CorpusType ParseCorpus(IRObject v) const override { return inner.ParseCorpus(std::move(v)); }
+
+    IRObject SerializeCorpus(const CorpusType& v) const override {
+        return inner.SerializeCorpus(v);
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        inner.Mutate(rng, v, only_shrink);
+    }
+};
+
+template <typename Inner, typename Mapper, typename Inverse>
+class InvertibleMapDomain : public MapDomain<Inner, Mapper> {
+    Inverse inverse;
+
+public:
+    using ValueType  = typename MapDomain<Inner, Mapper>::ValueType;
+    using CorpusType = typename Inner::CorpusType;
+
+    InvertibleMapDomain(Inner inner, Mapper mapper, Inverse inverse)
+        : MapDomain<Inner, Mapper>(std::move(inner), std::move(mapper)),
+          inverse(std::move(inverse)) {}
+
+    CorpusType FromValue(const ValueType& v) const override {
+        return this->inner.FromValue(inverse(v));
+    }
+};
+
+template <typename Inner, typename Mapper>
+MapDomain<typename std::decay<Inner>::type, typename std::decay<Mapper>::type> Map(Inner&& inner,
+                                                                               Mapper&& mapper) {
+    return MapDomain<typename std::decay<Inner>::type, typename std::decay<Mapper>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::forward<Inner>(inner)),
+        static_cast<typename std::decay<Mapper>::type>(std::forward<Mapper>(mapper)));
+}
+
+template <typename Inner, typename Mapper, typename Inverse>
+InvertibleMapDomain<typename std::decay<Inner>::type, typename std::decay<Mapper>::type,
+                    typename std::decay<Inverse>::type>
+Map(Inner&& inner, Mapper&& mapper, Inverse&& inverse) {
+    return InvertibleMapDomain<typename std::decay<Inner>::type, typename std::decay<Mapper>::type,
+                               typename std::decay<Inverse>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::forward<Inner>(inner)),
+        static_cast<typename std::decay<Mapper>::type>(std::forward<Mapper>(mapper)),
+        static_cast<typename std::decay<Inverse>::type>(std::forward<Inverse>(inverse)));
+}
+
+template <typename Inner, typename Predicate>
+class FilterDomain : public Domain<typename Inner::ValueType, typename Inner::CorpusType> {
+    Inner     inner;
+    Predicate predicate;
+
+    bool accepts(const typename Inner::CorpusType& corpus) const {
+        return static_cast<bool>(predicate(inner.GetValue(corpus)));
+    }
+
+public:
+    using ValueType  = typename Inner::ValueType;
+    using CorpusType = typename Inner::CorpusType;
+
+    FilterDomain(Inner inner, Predicate predicate)
+        : inner(std::move(inner)), predicate(std::move(predicate)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        for (int attempt = 0; attempt < 10000; ++attempt) {
+            CorpusType corpus = inner.GetRandomCorpus(rng);
+            if (accepts(corpus)) return corpus;
+        }
+        throw std::runtime_error("Filter domain could not generate a matching value");
+    }
+
+    ValueType GetValue(const CorpusType& v) const override { return inner.GetValue(v); }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        CorpusType corpus = inner.FromValue(v);
+        if (!accepts(corpus)) throw std::invalid_argument("Value is outside the filtered domain");
+        return corpus;
+    }
+
+    CorpusType ParseCorpus(IRObject v) const override {
+        CorpusType corpus = inner.ParseCorpus(std::move(v));
+        if (accepts(corpus)) return corpus;
+        Rng rng(1);
+        return GetRandomCorpus(rng);
+    }
+
+    IRObject SerializeCorpus(const CorpusType& v) const override {
+        return inner.SerializeCorpus(v);
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        CorpusType candidate = v;
+        inner.Mutate(rng, candidate, only_shrink);
+        if (accepts(candidate)) {
+            v = std::move(candidate);
+            return;
+        }
+        v = GetRandomCorpus(rng);
+    }
+};
+
+template <typename Inner, typename Predicate>
+FilterDomain<typename std::decay<Inner>::type, typename std::decay<Predicate>::type> Filter(
+    Inner&& inner, Predicate&& predicate) {
+    return FilterDomain<typename std::decay<Inner>::type, typename std::decay<Predicate>::type>(
+        static_cast<typename std::decay<Inner>::type>(std::forward<Inner>(inner)),
+        static_cast<typename std::decay<Predicate>::type>(std::forward<Predicate>(predicate)));
+}
+
+template <typename T>
+class OneOfDomain : public Domain<T, std::pair<uint64_t, IRObject>> {
+    struct Concept {
+        virtual ~Concept() {}
+        virtual Concept* Clone() const                         = 0;
+        virtual IRObject Random(Rng& rng) const                = 0;
+        virtual T        Value(const IRObject& corpus) const   = 0;
+        virtual bool     TryFromValue(const T& value, IRObject& corpus) const = 0;
+        virtual void     Mutate(Rng& rng, IRObject& corpus, bool only_shrink) const = 0;
+    };
+
+    template <typename DomainType>
+    struct Model : Concept {
+        DomainType domain;
+        explicit Model(DomainType domain) : domain(std::move(domain)) {}
+        Concept* Clone() const override { return new Model(*this); }
+        IRObject Random(Rng& rng) const override {
+            return domain.SerializeCorpus(domain.GetRandomCorpus(rng));
+        }
+        T Value(const IRObject& corpus) const override {
+            return domain.GetValue(domain.ParseCorpus(corpus));
+        }
+        bool TryFromValue(const T& value, IRObject& corpus) const override {
+            try {
+                corpus = domain.SerializeCorpus(domain.FromValue(value));
+                return true;
+            } catch (...) {
+                return false;
+            }
+        }
+        void Mutate(Rng& rng, IRObject& corpus, bool only_shrink) const override {
+            typename DomainType::CorpusType parsed = domain.ParseCorpus(corpus);
+            domain.Mutate(rng, parsed, only_shrink);
+            corpus = domain.SerializeCorpus(parsed);
+        }
+    };
+
+    std::vector<std::shared_ptr<Concept>> domains;
+
+public:
+    using ValueType  = T;
+    using CorpusType = std::pair<uint64_t, IRObject>;
+
+    OneOfDomain() = default;
+    OneOfDomain(const OneOfDomain& other) : domains(other.domains) {}
+    OneOfDomain& operator=(const OneOfDomain& other) {
+        domains = other.domains;
+        return *this;
+    }
+
+    template <typename DomainType>
+    void Add(DomainType domain) {
+        domains.push_back(std::shared_ptr<Concept>(
+            new Model<typename std::decay<DomainType>::type>(std::move(domain))));
+    }
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        if (domains.empty()) throw std::invalid_argument("OneOf requires at least one domain");
+        const uint64_t index = rng.bounded(static_cast<uint32_t>(domains.size()));
+        return CorpusType{index, domains[static_cast<size_t>(index)]->Random(rng)};
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        if (domains.empty()) throw std::invalid_argument("OneOf requires at least one domain");
+        return domains[static_cast<size_t>(v.first % domains.size())]->Value(v.second);
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        for (size_t i = 0; i < domains.size(); ++i) {
+            IRObject corpus;
+            if (domains[i]->TryFromValue(v, corpus)) return CorpusType{i, corpus};
+        }
+        throw std::invalid_argument("Value is outside every OneOf domain");
+    }
+
+    CorpusType ParseCorpus(IRObject obj) const override {
+        CorpusType corpus = IRObject::ToCorpus<CorpusType>(obj);
+        if (!domains.empty()) corpus.first %= domains.size();
+        return corpus;
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (domains.empty()) return;
+        if (!only_shrink && domains.size() > 1 && rng.bounded(4) == 0) {
+            v = GetRandomCorpus(rng);
+            return;
+        }
+        v.first %= domains.size();
+        domains[static_cast<size_t>(v.first)]->Mutate(rng, v.second, only_shrink);
+    }
+};
+
+template <typename First, typename... Rest>
+OneOfDomain<typename std::decay<First>::type::ValueType> OneOf(First&& first, Rest&&... rest) {
+    OneOfDomain<typename std::decay<First>::type::ValueType> domain;
+    domain.Add(static_cast<typename std::decay<First>::type>(std::forward<First>(first)));
+    int unused[] = {
+        0,
+        (domain.Add(static_cast<typename std::decay<Rest>::type>(std::forward<Rest>(rest))), 0)...};
+    (void)unused;
+    return domain;
+}
+
+template <typename T>
+typename std::enable_if<std::is_integral<T>::value, InRange<T>>::type Positive() {
+    return InRange<T>(T(1), (std::numeric_limits<T>::max)());
+}
+
+template <typename T>
+typename std::enable_if<std::is_floating_point<T>::value, InRange<T>>::type Positive() {
+    return InRange<T>((std::numeric_limits<T>::min)(), (std::numeric_limits<T>::max)());
+}
+
+template <typename T>
+typename std::enable_if<std::is_integral<T>::value, InRange<T>>::type NonNegative() {
+    return InRange<T>(T(0), (std::numeric_limits<T>::max)());
+}
+
+template <typename T>
+typename std::enable_if<std::is_floating_point<T>::value, InRange<T>>::type NonNegative() {
+    return InRange<T>(T(0), (std::numeric_limits<T>::max)());
+}
+
+template <typename T>
+FilterDomain<Arbitrary<T>, std::function<bool(T)>> NonZero() {
+    return Filter(Arbitrary<T>(), std::function<bool(T)>([](T value) { return value != T(0); }));
+}
+
+}  // namespace zeroerr
+
+ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
+
+#pragma once
+
 
 
 
@@ -5639,6 +6267,37 @@ typename memfun_type<decltype(&F::operator())>::ret_type FunctionDecompositionIm
 template <typename T>
 using FunctionDecompositionT = decltype(FunctionDecompositionImpl(std::declval<T>()));
 
+template <typename Element>
+struct is_fuzz_scalar {
+    enum {
+        value = std::is_integral<Element>::value || std::is_floating_point<Element>::value ||
+                std::is_enum<Element>::value
+    };
+};
+
+template <typename T, bool HasOne>
+struct single_scalar_tuple_element {
+    enum { value = 0 };
+};
+
+template <typename T>
+struct single_scalar_tuple_element<T, true> {
+    enum { value = is_fuzz_scalar<typename std::tuple_element<0, T>::type>::value };
+};
+
+template <typename T, bool IsTuple = is_specialization<T, std::tuple>::value>
+struct is_single_scalar_tuple {
+    enum { value = 0 };
+};
+
+template <typename T>
+struct is_single_scalar_tuple<T, true> {
+    enum {
+        value = std::tuple_size<T>::value == 1 &&
+                single_scalar_tuple_element<T, (std::tuple_size<T>::value == 1)>::value
+    };
+};
+
 }  // namespace detail
 
 
@@ -5677,13 +6336,17 @@ struct FuzzTest {
           context(other.context),
           seeds(other.seeds),
           corpus_dir(other.corpus_dir),
-          failure_dir(other.failure_dir) {}
+          failure_dir(other.failure_dir),
+          max_len(other.max_len),
+          timeout(other.timeout) {}
     FuzzTest(FuzzTest&& other)
         : func(std::move(other.func)),
           context(other.context),
           seeds(std::move(other.seeds)),
           corpus_dir(std::move(other.corpus_dir)),
-          failure_dir(std::move(other.failure_dir)) {}
+          failure_dir(std::move(other.failure_dir)),
+          max_len(other.max_len),
+          timeout(other.timeout) {}
 
     template <typename... T>
     using FuzzTestWithDomainType =
@@ -5745,12 +6408,24 @@ struct FuzzTest {
         return *this;
     }
 
+    FuzzTest& WithMaxLen(int len) {
+        max_len = len;
+        return *this;
+    }
+
+    FuzzTest& WithTimeout(int seconds) {
+        timeout = seconds;
+        return *this;
+    }
+
     template <unsigned... I>
     void RunWithDefaultDomains(int count, int seed, detail::seq<I...>) {
         WithDomains(Arbitrary<typename std::tuple_element<I, ValueType>::type>()...)
             .WithSeeds(this->seeds)
             .WithCorpusDir(this->corpus_dir)
             .WithFailureDir(this->failure_dir)
+            .WithMaxLen(this->max_len)
+            .WithTimeout(this->timeout)
             .Run(count, seed);
     }
 
@@ -5768,6 +6443,8 @@ struct FuzzTest {
     std::vector<ValueType> seeds;
     zeroerr::String        corpus_dir;
     zeroerr::String        failure_dir;
+    int                    max_len = 500;
+    int                    timeout = 1200;
 };
 
 extern void RunFuzzTest(IFuzzTest& fuzz_test, int seed = 0, int runs = 1000, int max_len = 0,
@@ -5800,6 +6477,16 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
 
     FuzzTestWithDomain& WithFailureDir(zeroerr::String dir) {
         Base::WithFailureDir(std::move(dir));
+        return *this;
+    }
+
+    FuzzTestWithDomain& WithMaxLen(int len) {
+        Base::WithMaxLen(len);
+        return *this;
+    }
+
+    FuzzTestWithDomain& WithTimeout(int seconds) {
+        Base::WithTimeout(seconds);
         return *this;
     }
 
@@ -5836,12 +6523,7 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
     }
 
     template <typename T = typename Domain::ValueType>
-    typename std::enable_if<detail::is_specialization<T, std::tuple>::value &&
-                                std::tuple_size<T>::value == 1 &&
-                                (std::is_integral<typename std::tuple_element<0, T>::type>::value ||
-                                 std::is_floating_point<
-                                     typename std::tuple_element<0, T>::type>::value ||
-                                 std::is_enum<typename std::tuple_element<0, T>::type>::value),
+    typename std::enable_if<detail::is_single_scalar_tuple<T>::value,
                             typename Domain::CorpusType>::type
     CorpusFromValueIR(const IRObject& obj) {
         using Element = typename std::tuple_element<0, T>::type;
@@ -5849,12 +6531,7 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
     }
 
     template <typename T = typename Domain::ValueType>
-    typename std::enable_if<!detail::is_specialization<T, std::tuple>::value ||
-                                std::tuple_size<T>::value != 1 ||
-                                !(std::is_integral<typename std::tuple_element<0, T>::type>::value ||
-                                  std::is_floating_point<
-                                      typename std::tuple_element<0, T>::type>::value ||
-                                  std::is_enum<typename std::tuple_element<0, T>::type>::value),
+    typename std::enable_if<!detail::is_single_scalar_tuple<T>::value,
                             typename Domain::CorpusType>::type
     CorpusFromValueIR(const IRObject&) {
         throw std::runtime_error("Corpus file is not a domain corpus");
@@ -5948,7 +6625,7 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
         const int remaining = this->max_count - this->count;
 #ifdef ZEROERR_ENABLE_FUZZING
         if (remaining > 0)
-            RunFuzzTest(*this, _seed, remaining, 500, 1200, 1,
+            RunFuzzTest(*this, _seed, remaining, Base::max_len, Base::timeout, 1,
                         Base::corpus_dir.empty() ? nullptr : Base::corpus_dir.c_str());
 #else
         typename Domain::CorpusType corpus;

@@ -11,16 +11,24 @@
 #include "zeroerr/fuzztest.h"
 #endif
 
+#include <array>
+#include <cmath>
 #include <cstdio>
+#include <deque>
+#include <forward_list>
 #include <fstream>
+#include <list>
 #include <map>
 #include <memory>
 #if defined(__cplusplus) && __cplusplus >= 201703L
 #include <optional>
+#include <variant>
 #endif
+#include <set>
 #include <stdexcept>
 #include <tuple>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #if defined(_WIN32)
@@ -46,6 +54,10 @@
 // 14. Corpus directories can be written, reloaded, and replayed.
 // 15. IR objects round-trip through the binary serializer.
 // 16. Function references and ref-qualified call operators are valid fuzz targets.
+// 17. Default Arbitrary domains cover arrays, nested strings, enums, and zero-argument targets.
+// 18. Map, Filter, OneOf, Just, ArrayOf, and VariantOf stay inside their declared domains.
+// 19. Long mutation and generation runs remain stable for nested containers.
+// 20. Parsed and mutated corpora stay inside the domain after malformed input.
 
 static void require(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -423,6 +435,249 @@ static void read_corpus_from_dir() {
     require(saw_five && saw_nine, "ReadCorpusFromDir parses serialized integers");
 }
 
+template <class Domain>
+static void mutate_stays_stable(Domain& domain, unsigned seed, int rounds) {
+    zeroerr::Rng rng(seed);
+    typename Domain::CorpusType corpus = domain.GetRandomCorpus(rng);
+    for (int i = 0; i < rounds; ++i) {
+        domain.Mutate(rng, corpus, i % 3 == 0);
+        typename Domain::ValueType value = domain.GetValue(corpus);
+        (void)value;
+        zeroerr::IRObject serialized = domain.SerializeCorpus(corpus);
+        typename Domain::CorpusType parsed = domain.ParseCorpus(serialized);
+        (void)domain.GetValue(parsed);
+    }
+}
+
+static void default_type_coverage() {
+    int calls = 0;
+    zeroerr::FuzzFunction([&]() { ++calls; }, nullptr).Run(6, 3);
+    require(calls == 6, "Zero-argument fuzz targets execute");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](bool flag, char ch, unsigned char byte, short short_value, float real, double wide) {
+            ++calls;
+            require(byte <= 255, "Unsigned byte domain");
+            require(std::isfinite(real) && std::isfinite(wide),
+                    "Floating Arbitrary values stay finite");
+            (void)flag;
+            (void)ch;
+            (void)short_value;
+        },
+        nullptr)
+        .Run(12, 8);
+    require(calls == 12, "Default scalar domains execute");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](std::array<int, 3> values, std::vector<std::string> texts,
+            std::forward_list<int> items, std::deque<int> queue) {
+            ++calls;
+            require(values.size() == 3, "Array domain keeps a fixed length");
+            require(texts.size() <= 100, "Nested string container respects default size");
+            (void)items;
+            (void)queue;
+        },
+        nullptr)
+        .Run(10, 4);
+    require(calls == 10, "Array, nested string, forward_list, and deque domains execute");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](Shade shade) {
+            ++calls;
+            require(shade == Light || shade == Dark, "ElementOf enum domain");
+        },
+        nullptr)
+        .WithDomains(zeroerr::ElementOf<Shade>({Light, Dark}))
+        .Run(8, 5);
+    require(calls == 8, "Enum domains execute through ElementOf");
+
+    zeroerr::Rng rng(21);
+    zeroerr::Arbitrary<int> ints;
+    bool saw_negative = false, saw_wide = false;
+    for (int i = 0; i < 400; ++i) {
+        const int value = ints.GetRandomValue(rng);
+        saw_negative |= value < 0;
+        saw_wide |= value > 1000 || value < -1000;
+    }
+    require(saw_negative && saw_wide, "Arbitrary integers cover negatives and wide values");
+
+    zeroerr::Arbitrary<double> reals;
+    bool saw_fraction = false, saw_negative_real = false;
+    for (int i = 0; i < 400; ++i) {
+        const double value = reals.GetRandomValue(rng);
+        require(std::isfinite(value), "Arbitrary floating values stay finite");
+        saw_fraction |= value != static_cast<double>(static_cast<long long>(value));
+        saw_negative_real |= value < 0;
+    }
+    require(saw_fraction && saw_negative_real,
+            "Arbitrary floating values cover fractions and negatives");
+}
+
+static void combinator_domains_stay_in_bounds() {
+    int calls = 0;
+    zeroerr::FuzzFunction(
+        [&](int value) {
+            ++calls;
+            require(value == 42, "Just emits only the constant");
+        },
+        nullptr)
+        .WithDomains(zeroerr::Just(42))
+        .Run(5, 1);
+    require(calls == 5, "Just domain executes");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](std::string text) {
+            ++calls;
+            require(text.size() == 1 && text[0] >= '1' && text[0] <= '9',
+                    "Mapped decimal strings stay in range");
+        },
+        nullptr)
+        .WithDomains(zeroerr::Map(zeroerr::InRange<int>(1, 9),
+                                  [](int value) { return std::to_string(value); }))
+        .Run(8, 2);
+    require(calls == 8, "Map domain executes");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](int value) {
+            ++calls;
+            require(value % 2 == 0 && value >= 0 && value <= 20, "Filter keeps even values");
+        },
+        nullptr)
+        .WithDomains(zeroerr::Filter(zeroerr::InRange<int>(0, 20),
+                                     [](int value) { return value % 2 == 0; }))
+        .Run(10, 3);
+    require(calls == 10, "Filter domain executes");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](int value) {
+            ++calls;
+            require((value >= 0 && value <= 1) || (value >= 10 && value <= 11),
+                    "OneOf stays inside the union of domains");
+        },
+        nullptr)
+        .WithDomains(zeroerr::OneOf(zeroerr::InRange<int>(0, 1), zeroerr::InRange<int>(10, 11)))
+        .Run(16, 4);
+    require(calls == 16, "OneOf domain executes");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](int value) {
+            ++calls;
+            require(value >= 1, "Positive integers stay positive");
+        },
+        nullptr)
+        .WithDomains(zeroerr::Positive<int>())
+        .Run(8, 6);
+    require(calls == 8, "Positive domain executes");
+
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](std::array<int, 2> values) {
+            ++calls;
+            require(values[0] >= 3 && values[0] <= 5 && values[1] >= 3 && values[1] <= 5,
+                    "ArrayOf values stay in the inner domain");
+        },
+        nullptr)
+        .WithDomains(zeroerr::ArrayOf<2>(zeroerr::InRange<int>(3, 5)))
+        .Run(7, 7);
+    require(calls == 7, "ArrayOf domain executes");
+
+#if ZEROERR_CXX_STANDARD >= 17
+    calls = 0;
+    zeroerr::FuzzFunction(
+        [&](std::variant<int, std::string> value) {
+            ++calls;
+            require(value.index() == 0 || value.index() == 1, "Variant index stays valid");
+            if (value.index() == 0) require(std::get<0>(value) >= 0 && std::get<0>(value) <= 3,
+                                            "Variant integer alternative");
+        },
+        nullptr)
+        .WithDomains(
+            zeroerr::VariantOf(zeroerr::InRange<int>(0, 3), zeroerr::Arbitrary<std::string>()))
+        .Run(12, 9);
+    require(calls == 12, "VariantOf domain executes");
+#endif
+
+    throws(
+        [] {
+            zeroerr::Rng rng(1);
+            auto impossible =
+                zeroerr::Filter(zeroerr::InRange<int>(0, 1), [](int) { return false; });
+            (void)impossible.GetRandomCorpus(rng);
+        },
+        "An unsatisfiable Filter must fail instead of looping forever");
+}
+
+static void long_running_generation_is_stable() {
+    auto nested = zeroerr::ContainerOf<std::vector<std::vector<std::string>>>(
+        zeroerr::ContainerOf<std::vector<std::string>>(zeroerr::Arbitrary<std::string>()));
+    nested.WithMaxSize(4);
+    mutate_stays_stable(nested, 11, 200);
+
+    auto maps = zeroerr::ContainerOf<std::map<int, std::string>>(
+        zeroerr::PairOf(zeroerr::InRange<int>(-20, 20), zeroerr::Arbitrary<std::string>()));
+    maps.WithMaxSize(5);
+    mutate_stays_stable(maps, 12, 200);
+
+    auto arrays = zeroerr::ArrayOf<4>(zeroerr::InRange<int>(-8, 8));
+    mutate_stays_stable(arrays, 13, 200);
+
+    int calls = 0;
+    auto items = zeroerr::ContainerOf<std::list<int>>(zeroerr::InRange<int>(-50, 50));
+    items.WithMaxSize(8);
+    zeroerr::FuzzFunction(
+        [&](std::list<int> values, std::set<int> unique, std::unordered_map<int, int> table) {
+            ++calls;
+            require(values.size() <= 8, "List size bound");
+            (void)unique;
+            (void)table;
+        },
+        nullptr)
+        .WithDomains(items, zeroerr::ContainerOf<std::set<int>>(zeroerr::InRange<int>(0, 30)),
+                     zeroerr::ContainerOf<std::unordered_map<int, int>>(
+                         zeroerr::PairOf(zeroerr::Arbitrary<int>(), zeroerr::Arbitrary<int>())))
+        .Run(250, 17);
+    require(calls == 250, "Long nested-container fuzz runs stay stable");
+
+    const uint8_t garbage[] = {0x00, 0xff, 0x7b, 0x22, 0x5c, 0x01};
+    auto fuzz = zeroerr::FuzzFunction([](std::vector<std::string>) {}, nullptr)
+                    .WithDomains(zeroerr::ContainerOf<std::vector<std::string>>(
+                        zeroerr::Arbitrary<std::string>()));
+    for (int i = 0; i < 20; ++i) fuzz.RunOneTime(garbage, sizeof(garbage));
+}
+
+static void assertion_failures_record_corpus() {
+    throws(
+        [] {
+            zeroerr::FuzzFunction([](int value) { REQUIRE(value < 0); }, nullptr)
+                .WithDomains(zeroerr::InRange<int>(3, 5))
+                .Run(4, 2);
+        },
+        "Failing assertions must stop the fuzz run");
+    require(!zeroerr::LastFuzzFailureCorpus().empty(),
+            "Assertion failures record the failing corpus");
+}
+
+static void shrinking_moves_integers_toward_origin() {
+    zeroerr::Rng rng(3);
+    zeroerr::InRange<int> range(-20, 20);
+    int value = 16;
+    for (int i = 0; i < 8; ++i) {
+        const int before = value < 0 ? -value : value;
+        range.Mutate(rng, value, true);
+        const int after = value < 0 ? -value : value;
+        require(value >= -20 && value <= 20, "Shrunk InRange values stay inside bounds");
+        require(after <= before, "Shrinking moves InRange integers toward zero");
+    }
+    require(value == 0, "Repeated integer shrinking reaches zero");
+}
+
 int main() {
     try {
         default_domains_and_run_count();
@@ -438,6 +693,11 @@ int main() {
         corpus_directories_round_trip();
         binary_ir_round_trip();
         more_callable_targets();
+        default_type_coverage();
+        combinator_domains_stay_in_bounds();
+        long_running_generation_is_stable();
+        assertion_failures_record_corpus();
+        shrinking_moves_integers_toward_origin();
     } catch (const std::exception& error) {
         std::fprintf(stderr, "%s\n", error.what());
         return 1;

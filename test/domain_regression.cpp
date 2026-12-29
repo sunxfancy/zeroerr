@@ -5,11 +5,13 @@
 #define ZEROERR_ENABLE_FUZZTEST
 #include "zeroerr.hpp"
 #else
+#include "zeroerr/domains/arbitrary.h"
 #include "zeroerr/domains/container_of.h"
 #include "zeroerr/domains/element_of.h"
 #include "zeroerr/domains/in_range.h"
 #endif
 
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -170,6 +172,21 @@ static void serialization() {
     require(IRObject::ToCorpus<std::vector<std::string>>(parent) == values[0],
             "Moving an owned child into its parent");
     require(sizeof(IRObject) == 16, "IRObject layout size");
+
+    enum Shade { Dim = 1, Bright = 2 };
+    IRObject enum_obj = IRObject::FromCorpus(Bright);
+    require(IRObject::ToCorpus<Shade>(enum_obj) == Bright, "Enum serialization round trip");
+
+    std::array<int, 3> fixed{{4, 5, 6}};
+    IRObject array_obj = IRObject::FromCorpus(fixed);
+    auto restored_array = IRObject::ToCorpus<std::array<int, 3>>(array_obj);
+    require(restored_array == fixed, "Array serialization round trip");
+
+    zeroerr::Rng rng(8);
+    zeroerr::Arbitrary<std::vector<std::string>> texts;
+    auto generated = texts.GetRandomValue(rng);
+    auto restored = texts.GetValue(texts.FromValue(generated));
+    require(restored == generated, "Vector of strings round trips through Arbitrary");
 }
 
 int main() {
