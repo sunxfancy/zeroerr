@@ -195,6 +195,13 @@ TEST_CASE("iterate log stream", skip()) {
 }
 
 
+TEST_CASE("iterate empty log stream") {
+    zeroerr::LogStream stream;
+    unsigned           count = 0;
+    for (auto p = stream.begin(); p != stream.end(); ++p) ++count;
+    CHECK(count == 0);
+}
+
 TEST_CASE("multiple log stream") {
     zeroerr::LogStream stream1, stream2;
     stream1.setFileLogger("log1.txt");
