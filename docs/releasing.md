@@ -1,5 +1,7 @@
 # CI 与发布流程
 
+English version: [releasing.en.md](https://github.com/sunxfancy/zeroerr/blob/dev/docs/releasing.en.md). 文档目录见 [README.md](https://github.com/sunxfancy/zeroerr/blob/dev/docs/README.md)。
+
 日常修改通过 PR 进入 `dev`；`master` 保存已提升、经过测试的发布候选版本。
 不要直接向 `master` 提交修复，也不要用 `master` 覆盖 `dev`：两边有独立提交时，
 应合并并保留双方历史。
