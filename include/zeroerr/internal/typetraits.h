@@ -15,6 +15,7 @@
 #include "zeroerr/string.h"
 #include <type_traits>
 
+#include <array>
 #include <cstddef>
 #include <utility>
 
@@ -127,6 +128,12 @@ struct is_associative_container : std::false_type {};
 
 template <typename T>
 struct is_associative_container<T, has_begin_end_find_insert<T>> : std::true_type {};
+
+template <typename T>
+struct is_std_array : std::false_type {};
+
+template <typename T, std::size_t N>
+struct is_std_array<std::array<T, N>> : std::true_type {};
 
 
 template <typename T, typename = void>

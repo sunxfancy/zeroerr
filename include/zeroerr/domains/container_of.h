@@ -3,8 +3,13 @@
 
 #include "zeroerr/domains/domain.h"
 #include "zeroerr/internal/typetraits.h"
+#include <array>
+#include <cstddef>
 #include <limits>
 #include <stdexcept>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 ZEROERR_SUPPRESS_COMMON_WARNINGS_PUSH
 
@@ -134,10 +139,16 @@ public:
     SequenceContainerOf(InnerDomain&& inner_domain) : inner_domain(std::move(inner_domain)) {}
 
     virtual ValueType GetValue(const CorpusType& v) const override {
-        return ValueType(v.begin(), v.end());
+        std::vector<typename InnerDomain::ValueType> values;
+        values.reserve(v.size());
+        for (size_t i = 0; i < v.size(); ++i) values.push_back(inner_domain.GetValue(v[i]));
+        return ValueType(values.begin(), values.end());
     }
     virtual CorpusType FromValue(const ValueType& v) const override {
-        return CorpusType(v.begin(), v.end());
+        CorpusType result;
+        for (typename ValueType::const_iterator it = v.begin(); it != v.end(); ++it)
+            result.push_back(inner_domain.FromValue(*it));
+        return result;
     }
 
     CorpusType GetRandomCorpus(Rng& rng) const override {
@@ -177,10 +188,62 @@ ContainerOf(Inner&& inner) {
 
 template <typename T, typename Inner>
 typename std::enable_if<!detail::is_associative_container<T>::value &&
-                            detail::is_container<T>::value,
+                            detail::is_container<T>::value && !detail::is_std_array<T>::value,
                         SequenceContainerOf<T, Inner>>::type
 ContainerOf(Inner&& inner) {
     return SequenceContainerOf<T, Inner>(std::move(inner));
+}
+
+/**
+ * @brief ArrayOf is a domain that generates fixed-size std::array values.
+ */
+template <typename Inner, std::size_t N>
+class ArrayOfDomain
+    : public Domain<std::array<typename Inner::ValueType, N>,
+                    std::array<typename Inner::CorpusType, N>> {
+    Inner inner_domain;
+
+public:
+    using ValueType  = std::array<typename Inner::ValueType, N>;
+    using CorpusType = std::array<typename Inner::CorpusType, N>;
+
+    explicit ArrayOfDomain(Inner inner) : inner_domain(std::move(inner)) {}
+
+    CorpusType GetRandomCorpus(Rng& rng) const override {
+        CorpusType result{};
+        for (std::size_t i = 0; i < N; ++i) result[i] = inner_domain.GetRandomCorpus(rng);
+        return result;
+    }
+
+    ValueType GetValue(const CorpusType& v) const override {
+        ValueType result{};
+        for (std::size_t i = 0; i < N; ++i) result[i] = inner_domain.GetValue(v[i]);
+        return result;
+    }
+
+    CorpusType FromValue(const ValueType& v) const override {
+        CorpusType result{};
+        for (std::size_t i = 0; i < N; ++i) result[i] = inner_domain.FromValue(v[i]);
+        return result;
+    }
+
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        if (N == 0) return;
+        inner_domain.Mutate(rng, v[rng.bounded(static_cast<uint32_t>(N))], only_shrink);
+    }
+};
+
+template <std::size_t N, typename Inner>
+ArrayOfDomain<typename std::decay<Inner>::type, N> ArrayOf(Inner&& inner) {
+    return ArrayOfDomain<typename std::decay<Inner>::type, N>(
+        static_cast<typename std::decay<Inner>::type>(std::forward<Inner>(inner)));
+}
+
+template <typename T, typename Inner>
+typename std::enable_if<detail::is_std_array<T>::value,
+                        ArrayOfDomain<Inner, std::tuple_size<T>::value>>::type
+ContainerOf(Inner&& inner) {
+    return ArrayOfDomain<Inner, std::tuple_size<T>::value>(std::move(inner));
 }
 
 // We can also support with a template template parameter, so that we can use

@@ -2,6 +2,7 @@
 
 #include "zeroerr/domains/domain.h"
 #include <cmath>
+#include <cstdint>
 #include <random>
 #include <stdexcept>
 #include "zeroerr/internal/config.h"
@@ -49,8 +50,20 @@ public:
         return value;
     }
 
-    void Mutate(Rng& rng, CorpusType& v, bool) const override {
-        v = GetRandomCorpus(rng);
+    void Mutate(Rng& rng, CorpusType& v, bool only_shrink) const override {
+        validate();
+        if (only_shrink) {
+            v = shrink_toward_origin(v);
+            return;
+        }
+        const uint32_t pick = rng.bounded(8);
+        if (pick == 0) v = min;
+        else if (pick == 1)
+            v = max;
+        else if (pick == 2 && min <= T(0) && T(0) <= max)
+            v = T(0);
+        else
+            v = sample(rng);
     }
 
 private:
@@ -77,6 +90,29 @@ private:
                       ? min * (T(1) - fraction) + max * fraction
                       : min + (max - min) * fraction;
         return value < min ? min : value > max ? max : value;
+    }
+
+    template <class U = T>
+    typename std::enable_if<std::is_integral<U>::value, T>::type shrink_toward_origin(
+        T value) const {
+        if (value < min) return min;
+        if (value > max) return max;
+        const T origin = (min <= T(0) && T(0) <= max) ? T(0) : min;
+        if (value == origin) return value;
+        using Wide = typename std::conditional<std::is_signed<U>::value, int64_t, uint64_t>::type;
+        const Wide origin_wide = static_cast<Wide>(origin);
+        const Wide value_wide  = static_cast<Wide>(value);
+        return static_cast<T>(origin_wide + (value_wide - origin_wide) / 2);
+    }
+
+    template <class U = T>
+    typename std::enable_if<std::is_floating_point<U>::value, T>::type shrink_toward_origin(
+        T value) const {
+        if (value < min) return min;
+        if (value > max) return max;
+        const T origin = (min <= T(0) && T(0) <= max) ? T(0) : min;
+        if (value == origin) return value;
+        return origin + (value - origin) / T(2);
     }
 };
 

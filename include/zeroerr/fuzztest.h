@@ -5,6 +5,7 @@
 
 #include "zeroerr/domains/aggregate_of.h"
 #include "zeroerr/domains/arbitrary.h"
+#include "zeroerr/domains/combinators.h"
 #include "zeroerr/domains/container_of.h"
 #include "zeroerr/domains/element_of.h"
 #include "zeroerr/domains/in_range.h"
@@ -105,6 +106,37 @@ typename memfun_type<decltype(&F::operator())>::ret_type FunctionDecompositionIm
 template <typename T>
 using FunctionDecompositionT = decltype(FunctionDecompositionImpl(std::declval<T>()));
 
+template <typename Element>
+struct is_fuzz_scalar {
+    enum {
+        value = std::is_integral<Element>::value || std::is_floating_point<Element>::value ||
+                std::is_enum<Element>::value
+    };
+};
+
+template <typename T, bool HasOne>
+struct single_scalar_tuple_element {
+    enum { value = 0 };
+};
+
+template <typename T>
+struct single_scalar_tuple_element<T, true> {
+    enum { value = is_fuzz_scalar<typename std::tuple_element<0, T>::type>::value };
+};
+
+template <typename T, bool IsTuple = is_specialization<T, std::tuple>::value>
+struct is_single_scalar_tuple {
+    enum { value = 0 };
+};
+
+template <typename T>
+struct is_single_scalar_tuple<T, true> {
+    enum {
+        value = std::tuple_size<T>::value == 1 &&
+                single_scalar_tuple_element<T, (std::tuple_size<T>::value == 1)>::value
+    };
+};
+
 }  // namespace detail
 
 
@@ -143,13 +175,17 @@ struct FuzzTest {
           context(other.context),
           seeds(other.seeds),
           corpus_dir(other.corpus_dir),
-          failure_dir(other.failure_dir) {}
+          failure_dir(other.failure_dir),
+          max_len(other.max_len),
+          timeout(other.timeout) {}
     FuzzTest(FuzzTest&& other)
         : func(std::move(other.func)),
           context(other.context),
           seeds(std::move(other.seeds)),
           corpus_dir(std::move(other.corpus_dir)),
-          failure_dir(std::move(other.failure_dir)) {}
+          failure_dir(std::move(other.failure_dir)),
+          max_len(other.max_len),
+          timeout(other.timeout) {}
 
     template <typename... T>
     using FuzzTestWithDomainType =
@@ -211,12 +247,24 @@ struct FuzzTest {
         return *this;
     }
 
+    FuzzTest& WithMaxLen(int len) {
+        max_len = len;
+        return *this;
+    }
+
+    FuzzTest& WithTimeout(int seconds) {
+        timeout = seconds;
+        return *this;
+    }
+
     template <unsigned... I>
     void RunWithDefaultDomains(int count, int seed, detail::seq<I...>) {
         WithDomains(Arbitrary<typename std::tuple_element<I, ValueType>::type>()...)
             .WithSeeds(this->seeds)
             .WithCorpusDir(this->corpus_dir)
             .WithFailureDir(this->failure_dir)
+            .WithMaxLen(this->max_len)
+            .WithTimeout(this->timeout)
             .Run(count, seed);
     }
 
@@ -234,6 +282,8 @@ struct FuzzTest {
     std::vector<ValueType> seeds;
     zeroerr::String        corpus_dir;
     zeroerr::String        failure_dir;
+    int                    max_len = 500;
+    int                    timeout = 1200;
 };
 
 extern void RunFuzzTest(IFuzzTest& fuzz_test, int seed = 0, int runs = 1000, int max_len = 0,
@@ -266,6 +316,16 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
 
     FuzzTestWithDomain& WithFailureDir(zeroerr::String dir) {
         Base::WithFailureDir(std::move(dir));
+        return *this;
+    }
+
+    FuzzTestWithDomain& WithMaxLen(int len) {
+        Base::WithMaxLen(len);
+        return *this;
+    }
+
+    FuzzTestWithDomain& WithTimeout(int seconds) {
+        Base::WithTimeout(seconds);
         return *this;
     }
 
@@ -302,12 +362,7 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
     }
 
     template <typename T = typename Domain::ValueType>
-    typename std::enable_if<detail::is_specialization<T, std::tuple>::value &&
-                                std::tuple_size<T>::value == 1 &&
-                                (std::is_integral<typename std::tuple_element<0, T>::type>::value ||
-                                 std::is_floating_point<
-                                     typename std::tuple_element<0, T>::type>::value ||
-                                 std::is_enum<typename std::tuple_element<0, T>::type>::value),
+    typename std::enable_if<detail::is_single_scalar_tuple<T>::value,
                             typename Domain::CorpusType>::type
     CorpusFromValueIR(const IRObject& obj) {
         using Element = typename std::tuple_element<0, T>::type;
@@ -315,12 +370,7 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
     }
 
     template <typename T = typename Domain::ValueType>
-    typename std::enable_if<!detail::is_specialization<T, std::tuple>::value ||
-                                std::tuple_size<T>::value != 1 ||
-                                !(std::is_integral<typename std::tuple_element<0, T>::type>::value ||
-                                  std::is_floating_point<
-                                      typename std::tuple_element<0, T>::type>::value ||
-                                  std::is_enum<typename std::tuple_element<0, T>::type>::value),
+    typename std::enable_if<!detail::is_single_scalar_tuple<T>::value,
                             typename Domain::CorpusType>::type
     CorpusFromValueIR(const IRObject&) {
         throw std::runtime_error("Corpus file is not a domain corpus");
@@ -414,7 +464,7 @@ struct FuzzTestWithDomain : public Base, public IFuzzTest {
         const int remaining = this->max_count - this->count;
 #ifdef ZEROERR_ENABLE_FUZZING
         if (remaining > 0)
-            RunFuzzTest(*this, _seed, remaining, 500, 1200, 1,
+            RunFuzzTest(*this, _seed, remaining, Base::max_len, Base::timeout, 1,
                         Base::corpus_dir.empty() ? nullptr : Base::corpus_dir.c_str());
 #else
         typename Domain::CorpusType corpus;
