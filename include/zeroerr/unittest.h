@@ -218,13 +218,14 @@ public:
  * * run_bench       : If true, the test will run the benchmark tests.
  * * run_fuzz        : If true, the test will run the fuzz tests.
  * * list_test_cases : If true, the test will list the test cases.
- * * list_format     : The format used when listing test cases ("console" or "plain").
+ * * list_format     : The format used when listing test cases ("console", "plain", or "json").
  * * no_color        : If true, the test will not print the test results with color.
  * * log_to_report   : If true, the test will log the test results to the report.
  * * show_help       : If true, print the command line usage and exit.
  * * invalid_args    : If true, a command line argument could not be parsed.
  * * correct_output_path : The path that the golden files will be saved.
  * * reporter_name   : The name of the reporter that will be used to report the test results.
+ * * report_output   : Optional file path that receives reporter output.
  * * binary          : The binary name that will be used to run the test.
  * * filters         : The filters that will be used to filter the test cases.
  */
@@ -262,6 +263,7 @@ struct UnitTest {
     bool            invalid_args    = false;
     zeroerr::String     correct_output_path;
     zeroerr::String     reporter_name = "console";
+    zeroerr::String     report_output;
     zeroerr::String     binary;
     // Internal worker flags used by timeout and Windows death-test isolation.
     bool            timeout_worker = false;
@@ -368,7 +370,7 @@ public:
 
     /**
      * @brief Create the reporter object with the given name.
-     * @param name The name of the reporter. Available reporters are: console, xml.
+     * @param name The name of the reporter. Available reporters are: console, xml, json, junit, tap.
      * @param ut The unit test object that will be used to configure the test.
      */
     static IReporter* create(const zeroerr::String& name, UnitTest& ut);

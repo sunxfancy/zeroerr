@@ -124,6 +124,7 @@ endif()
 
 add_subdirectory(native_fixture_identity)
 add_subdirectory(assertion_contract)
+add_subdirectory(reporter_export)
 
 # Use ordinary exit failures so regression checks do not depend on CHECK severity.
 add_executable(domain_regression domain_regression.cpp)

@@ -279,6 +279,7 @@ void TestContext::save_output() {
 void TestContext::reset() {
     passed = warning = failed = skipped = 0;
     passed_as = warning_as = failed_as = skipped_as = 0;
+    duration.seconds = 0;
 }
 
 static inline zeroerr::String getFileName(zeroerr::String file) {
@@ -287,6 +288,60 @@ static inline zeroerr::String getFileName(zeroerr::String file) {
     if (p == zeroerr::String::npos) p = fileName.find_last_of('\\');
     if (p != zeroerr::String::npos) fileName = fileName.substr(p + 1);
     return fileName;
+}
+
+static std::string jsonEscape(const zeroerr::String& value) {
+    std::ostringstream out;
+    out << '"';
+    for (std::size_t i = 0; i < value.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(value[i]);
+        switch (c) {
+            case '"': out << "\\\""; break;
+            case '\\': out << "\\\\"; break;
+            case '\b': out << "\\b"; break;
+            case '\f': out << "\\f"; break;
+            case '\n': out << "\\n"; break;
+            case '\r': out << "\\r"; break;
+            case '\t': out << "\\t"; break;
+            default:
+                if (c < 0x20) {
+                    out << "\\u00" << "0123456789abcdef"[c >> 4]
+                        << "0123456789abcdef"[c & 15];
+                } else {
+                    out << static_cast<char>(c);
+                }
+                break;
+        }
+    }
+    out << '"';
+    return out.str();
+}
+
+static const char* testResultName(int type) {
+    if (type == 0) return "passed";
+    if (type == 1) return "warning";
+    if (type == 3) return "skipped";
+    return "failed";
+}
+
+static std::string formatSeconds(double seconds) {
+    std::ostringstream out;
+    out.setf(std::ios::fixed);
+    out << std::setprecision(6) << seconds;
+    return out.str();
+}
+
+static bool openReportFile(const zeroerr::String& path, std::ofstream& file) {
+    if (path.empty()) return true;
+    file.open(path.c_str(), std::ios::out | std::ios::trunc);
+    return static_cast<bool>(file);
+}
+
+static std::ostream& selectReportStream(UnitTest& ut, std::ofstream& file,
+                                        std::ostream& fallback) {
+    if (ut.report_output.empty()) return fallback;
+    file.open(ut.report_output.c_str(), std::ios::out | std::ios::trunc);
+    return file;
 }
 
 SubCase::SubCase(zeroerr::String name, zeroerr::String file, unsigned line, TestContext* context,
@@ -333,14 +388,15 @@ static void printUsage() {
               << "  -l, --list-test-cases     List registered test cases\n"
               << "  -b, --bench               Also run benchmark tests\n"
               << "  -f, --fuzz                Also run fuzz tests\n"
-              << "      --list-format=FORMAT  Listing format: \"console\" (default) or \"plain\"\n"
+              << "      --list-format=FORMAT  Listing format: \"console\" (default), \"plain\", or \"json\"\n"
               << "      --testcase=REGEX      Run only test cases whose name matches REGEX\n"
               << "      --testcase-exclude=REGEX\n"
               << "                            Skip test cases whose name matches REGEX\n"
               << "      --file=REGEX          Run only test cases in files matching REGEX\n"
               << "      --file-exclude=REGEX  Skip test cases in files matching REGEX\n"
-              << "      --reporters=NAME      Reporter to use: \"console\" or \"xml\"\n"
+              << "      --reporters=NAME      Reporter to use: console, xml, json, junit, or tap\n"
               << "  -x                        Shortcut for --reporters=xml\n"
+              << "      --out=PATH            Write reporter output to PATH\n"
               << "      --no-color            Disable colored output\n"
               << "      --log-to-report       Include log messages in the report\n"
               << "  -c, --coverage           Collect coverage and generate a report (Clang build)\n"
@@ -462,6 +518,14 @@ UnitTest& UnitTest::parseArgs(int argc, const char** argv) {
         }
         if (arg.find("reporters=") == 0) {
             this->reporter_name = arg.substr(10);
+            return true;
+        }
+        if (arg.find("out=") == 0) {
+            this->report_output = arg.substr(4);
+            if (this->report_output.empty()) {
+                std::cerr << "out needs a file path" << std::endl;
+                this->invalid_args = true;
+            }
             return true;
         }
         // Keep the longest prefixes first. The '='-suffixed comparisons are
@@ -751,11 +815,36 @@ int UnitTest::run() {
     // Machine-readable listing: one "<name>\t<basename>:<line>" entry per test
     // case on stdout. This is the format consumed by CTest discovery scripts
     // (e.g. EVEngine's cmake/ZeroErrDiscoverTestsImpl.cmake).
-    if (list_test_cases && list_format == "plain") {
-        for (auto& tc : test_cases) {
-            if (!run_filter(tc)) continue;
-            if (runOnExecution(tc)) continue;
-            std::cout << tc.name << '\t' << getFileName(tc.file) << ':' << tc.line << '\n';
+    if (list_test_cases && (list_format == "plain" || list_format == "json")) {
+        std::ostream* listing = &std::cout;
+        std::ofstream listing_file;
+        if (!report_output.empty()) {
+            listing_file.open(report_output.c_str(), std::ios::out | std::ios::trunc);
+            if (!listing_file) {
+                std::cerr << "Could not open report output: " << report_output << std::endl;
+                return 2;
+            }
+            listing = &listing_file;
+        }
+        if (list_format == "json") {
+            *listing << "[\n";
+            bool first = true;
+            for (auto& tc : test_cases) {
+                if (!run_filter(tc)) continue;
+                if (runOnExecution(tc)) continue;
+                if (!first) *listing << ",\n";
+                first = false;
+                *listing << "  {\"name\":" << jsonEscape(tc.name)
+                         << ",\"file\":" << jsonEscape(tc.file)
+                         << ",\"line\":" << tc.line << "}";
+            }
+            *listing << "\n]\n";
+        } else {
+            for (auto& tc : test_cases) {
+                if (!run_filter(tc)) continue;
+                if (runOnExecution(tc)) continue;
+                *listing << tc.name << '\t' << getFileName(tc.file) << ':' << tc.line << '\n';
+            }
         }
         return 0;
     }
@@ -788,6 +877,14 @@ int UnitTest::run() {
     }
     bool coverage_failed = false;
 #endif
+    if (!report_output.empty()) {
+        std::ofstream probe;
+        if (!openReportFile(report_output, probe)) {
+            std::cerr << "Could not open report output: " << report_output << std::endl;
+            return 2;
+        }
+    }
+
     IReporter* reporter = IReporter::create(reporter_name, *this);
     if (!reporter) reporter = IReporter::create("console", *this);
 
@@ -799,6 +896,10 @@ int UnitTest::run() {
         if (!run_filter(tc)) continue;
         if (runOnExecution(tc)) {
             sum.skipped += 1;
+            context.skipped = 1;
+            reporter->testCaseStart(tc, new_buf);
+            reporter->testCaseEnd(tc, new_buf, context, 3);
+            context.reset();
             continue;
         }
         reporter->testCaseStart(tc, new_buf);
@@ -943,49 +1044,54 @@ regReporter::regReporter(IReporter* reporter) { getRegisteredReporters().insert(
 
 class ConsoleReporter : public IReporter {
 public:
+    std::ofstream file;
+    std::ostream& out;
+
     zeroerr::String getName() const override { return "console"; }
 
     virtual void testStart() override {
         setlocale(LC_ALL, "en_US.utf8");
-        std::cerr << "ZeroErr Unit Test" << std::endl;
+        out << "ZeroErr Unit Test" << std::endl;
     }
 
     virtual void testEnd(const TestContext& sum) override {
-        std::cerr << "----------------------------------------------------------------"
-                  << std::endl;
-        std::cerr << "             " << FgGreen << "PASSED" << Reset << "   |   " << FgYellow
-                  << "WARNING" << Reset << "   |   " << FgRed << "FAILED" << Reset << "   |   "
-                  << Dim << "SKIPPED" << Reset << std::endl;
-        std::cerr << "TEST CASE:   " << std::setw(6) << sum.passed << "       " << std::setw(7)
-                  << sum.warning << "       " << std::setw(6) << sum.failed << "       "
-                  << std::setw(7) << sum.skipped << std::endl;
-        std::cerr << "ASSERTION:   " << std::setw(6) << sum.passed_as << "       " << std::setw(7)
-                  << sum.warning_as << "       " << std::setw(6) << sum.failed_as << "       "
-                  << std::setw(7) << sum.skipped_as << std::endl;
+        out << "----------------------------------------------------------------"
+            << std::endl;
+        out << "             " << FgGreen << "PASSED" << Reset << "   |   " << FgYellow
+            << "WARNING" << Reset << "   |   " << FgRed << "FAILED" << Reset << "   |   "
+            << Dim << "SKIPPED" << Reset << std::endl;
+        out << "TEST CASE:   " << std::setw(6) << sum.passed << "       " << std::setw(7)
+            << sum.warning << "       " << std::setw(6) << sum.failed << "       "
+            << std::setw(7) << sum.skipped << std::endl;
+        out << "ASSERTION:   " << std::setw(6) << sum.passed_as << "       " << std::setw(7)
+            << sum.warning_as << "       " << std::setw(6) << sum.failed_as << "       "
+            << std::setw(7) << sum.skipped_as << std::endl;
     }
 
     virtual void testCaseStart(const TestCase& tc, std::stringbuf&) override {
-        std::cerr << "TEST CASE " << Dim << "[" << getFileName(tc.file) << ":" << tc.line << "] "
-                  << Reset << FgCyan << tc.name << Reset;
+        out << "TEST CASE " << Dim << "[" << getFileName(tc.file) << ":" << tc.line << "] "
+            << Reset << FgCyan << tc.name << Reset;
     }
 
     virtual void testCaseEnd(const TestCase&, std::stringbuf& sb, const TestContext&,
                              int type) override {
-        if (!(ut.silent && type == 0)) std::cerr << "  " << (type == 0 ? "✅" : type == 1 ? "⚠️" : "❌")
-        << std::endl << insertIndentation(sb.str()) << std::endl;
+        if (!(ut.silent && (type == 0 || type == 3)))
+            out << "  " << (type == 0 ? "✅" : type == 1 ? "⚠️" : type == 3 ? "⏭️" : "❌")
+                << std::endl << insertIndentation(sb.str()) << std::endl;
     }
 
     virtual void subCaseStart(const TestCase& tc, std::stringbuf&) override {
-        std::cerr << "SUB CASE " << Dim << "[" << getFileName(tc.file) << ":" << tc.line << "] "
-                  << Reset << FgCyan << tc.name << Reset << std::endl;
+        out << "SUB CASE " << Dim << "[" << getFileName(tc.file) << ":" << tc.line << "] "
+            << Reset << FgCyan << tc.name << Reset << std::endl;
     }
 
     virtual void subCaseEnd(const TestCase&, std::stringbuf& sb, const TestContext&,
                             int type) override {
-        if (!(ut.silent && type == 0)) std::cerr << insertIndentation(sb.str()) << std::endl;
+        if (!(ut.silent && type == 0)) out << insertIndentation(sb.str()) << std::endl;
     }
 
-    ConsoleReporter(UnitTest& ut) : IReporter(ut) {}
+    ConsoleReporter(UnitTest& ut)
+        : IReporter(ut), out(selectReportStream(ut, file, std::cerr)) {}
 };
 
 
@@ -1315,6 +1421,8 @@ void XmlWriter::newlineIfNecessary() {
 
 class XmlReporter : public IReporter {
 public:
+    std::ofstream file;
+    std::ostream& out;
     detail::XmlWriter xml;
 
     struct TestCaseTemp {
@@ -1345,14 +1453,15 @@ public:
     }
 
     virtual void testCaseEnd(ZEROERR_UNUSED(const TestCase&), std::stringbuf& sb,
-                             const TestContext& ctx, int) override {
+                             const TestContext& ctx, int type) override {
         current.pop_back();
         xml.scopedElement("Result")
-            .writeAttribute("time", 0)
+            .writeAttribute("time", formatSeconds(ctx.duration.count()))
             .writeAttribute("passed", ctx.passed)
             .writeAttribute("warnings", ctx.warning)
             .writeAttribute("failed", ctx.failed)
-            .writeAttribute("skipped", ctx.skipped);
+            .writeAttribute("skipped", type == 3 ? 1 : ctx.skipped)
+            .writeAttribute("status", testResultName(type));
         xml.scopedElement("ResultAsserts")
             .writeAttribute("passed", ctx.passed_as)
             .writeAttribute("warnings", ctx.warning_as)
@@ -1403,12 +1512,334 @@ public:
         xml.endElement();
     }
 
-    XmlReporter(UnitTest& ut) : IReporter(ut), xml(std::cout) {}
+    XmlReporter(UnitTest& ut)
+        : IReporter(ut), out(selectReportStream(ut, file, std::cout)), xml(out) {}
+};
+
+struct CollectedLog {
+    zeroerr::String function;
+    unsigned        line = 0;
+    zeroerr::String message;
+    zeroerr::String category;
+    int             severity = 0;
+    std::vector<std::pair<zeroerr::String, zeroerr::String> > fields;
+};
+
+static std::vector<CollectedLog> snapshotLogs() {
+    std::vector<CollectedLog> logs;
+    LogIterator begin = LogStream::getDefault().begin();
+    LogIterator end   = LogStream::getDefault().end();
+    for (auto p = begin; p != end; ++p) {
+        CollectedLog entry;
+        entry.function = p->info->function;
+        entry.line     = p->info->line;
+        entry.message  = p->info->message;
+        entry.category = p->info->category;
+        entry.severity = p->info->severity;
+        for (auto pair : p->getData()) entry.fields.push_back(pair);
+        logs.push_back(entry);
+    }
+    return logs;
+}
+
+struct CollectedCase {
+    zeroerr::String           name;
+    zeroerr::String           file;
+    unsigned                  line = 0;
+    int                       type = 0;
+    unsigned                  passed = 0;
+    unsigned                  warning = 0;
+    unsigned                  failed = 0;
+    unsigned                  skipped = 0;
+    unsigned                  passed_as = 0;
+    unsigned                  warning_as = 0;
+    unsigned                  failed_as = 0;
+    unsigned                  skipped_as = 0;
+    double                    seconds = 0;
+    zeroerr::String           output;
+    std::vector<CollectedLog> logs;
+    std::vector<CollectedCase> subcases;
+};
+
+static CollectedCase makeCollectedCase(const TestCase& tc, std::stringbuf& sb,
+                                       const TestContext& ctx, int type, bool with_logs) {
+    CollectedCase item;
+    item.name       = tc.name;
+    item.file       = tc.file;
+    item.line       = tc.line;
+    item.type       = type;
+    item.passed     = ctx.passed;
+    item.warning    = ctx.warning;
+    item.failed     = ctx.failed;
+    item.skipped    = type == 3 ? 1 : ctx.skipped;
+    item.passed_as  = ctx.passed_as;
+    item.warning_as = ctx.warning_as;
+    item.failed_as  = ctx.failed_as;
+    item.skipped_as = ctx.skipped_as;
+    item.seconds    = ctx.duration.count();
+    item.output     = sb.str();
+    if (with_logs) item.logs = snapshotLogs();
+    return item;
+}
+
+class JsonReporter : public IReporter {
+public:
+    std::ofstream              file;
+    std::ostream&              out;
+    std::vector<CollectedCase> cases;
+    std::vector<CollectedCase> stack;
+
+    virtual zeroerr::String getName() const override { return "json"; }
+
+    virtual void testStart() override {}
+
+    virtual void testCaseStart(const TestCase& tc, std::stringbuf&) override {
+        CollectedCase item;
+        item.name = tc.name;
+        item.file = tc.file;
+        item.line = tc.line;
+        stack.push_back(item);
+        if (ut.log_to_report) suspendLog();
+    }
+
+    virtual void testCaseEnd(const TestCase& tc, std::stringbuf& sb, const TestContext& ctx,
+                             int type) override {
+        CollectedCase item = makeCollectedCase(tc, sb, ctx, type, ut.log_to_report);
+        if (!stack.empty()) {
+            item.subcases = stack.back().subcases;
+            stack.pop_back();
+        }
+        cases.push_back(item);
+        if (ut.log_to_report) resumeLog();
+    }
+
+    virtual void subCaseStart(const TestCase& tc, std::stringbuf&) override {
+        CollectedCase item;
+        item.name = tc.name;
+        item.file = tc.file;
+        item.line = tc.line;
+        stack.push_back(item);
+    }
+
+    virtual void subCaseEnd(const TestCase& tc, std::stringbuf& sb, const TestContext& ctx,
+                            int type) override {
+        CollectedCase item = makeCollectedCase(tc, sb, ctx, type, false);
+        if (!stack.empty()) {
+            item.subcases = stack.back().subcases;
+            stack.pop_back();
+        }
+        if (!stack.empty()) stack.back().subcases.push_back(item);
+    }
+
+    void writeLogs(const std::vector<CollectedLog>& logs, const std::string& indent) {
+        out << indent << "\"logs\":[";
+        for (std::size_t i = 0; i < logs.size(); ++i) {
+            if (i) out << ",";
+            const CollectedLog& log = logs[i];
+            out << "{\"function\":" << jsonEscape(log.function)
+                << ",\"line\":" << log.line
+                << ",\"message\":" << jsonEscape(log.message)
+                << ",\"category\":" << jsonEscape(log.category)
+                << ",\"severity\":" << log.severity
+                << ",\"fields\":{";
+            for (std::size_t j = 0; j < log.fields.size(); ++j) {
+                if (j) out << ",";
+                out << jsonEscape(log.fields[j].first) << ":"
+                    << jsonEscape(log.fields[j].second);
+            }
+            out << "}}";
+        }
+        out << "]";
+    }
+
+    void writeCase(const CollectedCase& item, const std::string& indent) {
+        out << indent << "{\n"
+            << indent << "  \"name\":" << jsonEscape(item.name) << ",\n"
+            << indent << "  \"file\":" << jsonEscape(item.file) << ",\n"
+            << indent << "  \"line\":" << item.line << ",\n"
+            << indent << "  \"status\":\"" << testResultName(item.type) << "\",\n"
+            << indent << "  \"duration\":" << formatSeconds(item.seconds) << ",\n"
+            << indent << "  \"assertions\":{"
+            << "\"passed\":" << item.passed_as
+            << ",\"warning\":" << item.warning_as
+            << ",\"failed\":" << item.failed_as
+            << ",\"skipped\":" << item.skipped_as << "},\n"
+            << indent << "  \"output\":" << jsonEscape(item.output);
+        if (ut.log_to_report) {
+            out << ",\n";
+            writeLogs(item.logs, indent + "  ");
+        }
+        if (!item.subcases.empty()) {
+            out << ",\n" << indent << "  \"subcases\":[\n";
+            for (std::size_t i = 0; i < item.subcases.size(); ++i) {
+                if (i) out << ",\n";
+                writeCase(item.subcases[i], indent + "    ");
+            }
+            out << "\n" << indent << "  ]";
+        }
+        out << "\n" << indent << "}";
+    }
+
+    virtual void testEnd(const TestContext& sum) override {
+        double total = 0;
+        for (std::size_t i = 0; i < cases.size(); ++i) total += cases[i].seconds;
+        out << "{\n"
+            << "  \"binary\":" << jsonEscape(ut.binary) << ",\n"
+            << "  \"version\":" << jsonEscape(ZEROERR_VERSION_STR) << ",\n"
+            << "  \"tests\":[\n";
+        for (std::size_t i = 0; i < cases.size(); ++i) {
+            if (i) out << ",\n";
+            writeCase(cases[i], "    ");
+        }
+        out << "\n  ],\n"
+            << "  \"summary\":{"
+            << "\"passed\":" << sum.passed
+            << ",\"warning\":" << sum.warning
+            << ",\"failed\":" << sum.failed
+            << ",\"skipped\":" << sum.skipped
+            << ",\"assertions\":{"
+            << "\"passed\":" << sum.passed_as
+            << ",\"warning\":" << sum.warning_as
+            << ",\"failed\":" << sum.failed_as
+            << ",\"skipped\":" << sum.skipped_as << "}"
+            << ",\"duration\":" << formatSeconds(total)
+            << "}\n"
+            << "}\n";
+    }
+
+    JsonReporter(UnitTest& ut)
+        : IReporter(ut), out(selectReportStream(ut, file, std::cout)) {}
+};
+
+class JunitReporter : public IReporter {
+public:
+    std::ofstream              file;
+    std::ostream&              out;
+    std::vector<CollectedCase> cases;
+
+    virtual zeroerr::String getName() const override { return "junit"; }
+
+    virtual void testStart() override {}
+
+    virtual void testCaseStart(const TestCase&, std::stringbuf&) override {
+        if (ut.log_to_report) suspendLog();
+    }
+
+    virtual void testCaseEnd(const TestCase& tc, std::stringbuf& sb, const TestContext& ctx,
+                             int type) override {
+        cases.push_back(makeCollectedCase(tc, sb, ctx, type, ut.log_to_report));
+        if (ut.log_to_report) resumeLog();
+    }
+
+    virtual void subCaseStart(const TestCase&, std::stringbuf&) override {}
+    virtual void subCaseEnd(const TestCase&, std::stringbuf&, const TestContext&, int) override {}
+
+    virtual void testEnd(const TestContext& sum) override {
+        detail::XmlWriter xml(out);
+        double            total = 0;
+        for (std::size_t i = 0; i < cases.size(); ++i) total += cases[i].seconds;
+        const unsigned tests = sum.passed + sum.warning + sum.failed + sum.skipped;
+        xml.writeDeclaration();
+        xml.startElement("testsuites")
+            .writeAttribute("name", "ZeroErr")
+            .writeAttribute("tests", tests)
+            .writeAttribute("failures", sum.failed)
+            .writeAttribute("errors", 0)
+            .writeAttribute("skipped", sum.skipped)
+            .writeAttribute("time", formatSeconds(total));
+        xml.startElement("testsuite")
+            .writeAttribute("name", "ZeroErr")
+            .writeAttribute("tests", tests)
+            .writeAttribute("failures", sum.failed)
+            .writeAttribute("errors", 0)
+            .writeAttribute("skipped", sum.skipped)
+            .writeAttribute("time", formatSeconds(total));
+        for (std::size_t i = 0; i < cases.size(); ++i) {
+            const CollectedCase& item = cases[i];
+            xml.startElement("testcase")
+                .writeAttribute("name", item.name)
+                .writeAttribute("classname", getFileName(item.file))
+                .writeAttribute("file", item.file)
+                .writeAttribute("line", item.line)
+                .writeAttribute("time", formatSeconds(item.seconds))
+                .writeAttribute("status", testResultName(item.type));
+            if (item.type == 2) {
+                xml.scopedElement("failure")
+                    .writeAttribute("message", "failed")
+                    .writeAttribute("type", "AssertionFailure")
+                    .writeText(item.output);
+            } else if (item.type == 3) {
+                xml.scopedElement("skipped");
+            }
+            if (!item.output.empty() && item.type != 2)
+                xml.scopedElement("system-out").writeText(item.output);
+            if (ut.log_to_report && !item.logs.empty()) {
+                xml.startElement("system-err");
+                for (std::size_t j = 0; j < item.logs.size(); ++j) {
+                    xml.writeText(item.logs[j].message);
+                }
+                xml.endElement();
+            }
+            xml.endElement();
+        }
+        xml.endElement();
+        xml.endElement();
+    }
+
+    JunitReporter(UnitTest& ut)
+        : IReporter(ut), out(selectReportStream(ut, file, std::cout)) {}
+};
+
+class TapReporter : public IReporter {
+public:
+    std::ofstream file;
+    std::ostream& out;
+    unsigned      index = 0;
+
+    virtual zeroerr::String getName() const override { return "tap"; }
+
+    virtual void testStart() override { out << "TAP version 13\n"; }
+
+    virtual void testCaseStart(const TestCase&, std::stringbuf&) override {
+        if (ut.log_to_report) suspendLog();
+    }
+
+    virtual void testCaseEnd(const TestCase& tc, std::stringbuf& sb, const TestContext&,
+                             int type) override {
+        ++index;
+        out << (type == 2 ? "not ok " : "ok ") << index << " - " << tc.name;
+        if (type == 3) out << " # SKIP";
+        else if (type == 1) out << " # warning";
+        out << "\n";
+        std::stringstream captured(sb.str());
+        zeroerr::String   line;
+        while (zeroerr::getline(captured, line)) {
+            if (!line.empty()) out << "  # " << line << "\n";
+        }
+        if (ut.log_to_report) {
+            std::vector<CollectedLog> logs = snapshotLogs();
+            for (std::size_t i = 0; i < logs.size(); ++i) {
+                out << "  # log: " << logs[i].message << "\n";
+            }
+            resumeLog();
+        }
+    }
+
+    virtual void subCaseStart(const TestCase&, std::stringbuf&) override {}
+    virtual void subCaseEnd(const TestCase&, std::stringbuf&, const TestContext&, int) override {}
+
+    virtual void testEnd(const TestContext&) override { out << "1.." << index << "\n"; }
+
+    TapReporter(UnitTest& ut)
+        : IReporter(ut), out(selectReportStream(ut, file, std::cout)) {}
 };
 
 IReporter* IReporter::create(const zeroerr::String& name, UnitTest& ut) {
     if (name == "console") return new ConsoleReporter(ut);
     if (name == "xml") return new XmlReporter(ut);
+    if (name == "json") return new JsonReporter(ut);
+    if (name == "junit") return new JunitReporter(ut);
+    if (name == "tap") return new TapReporter(ut);
     return nullptr;
 }
 
