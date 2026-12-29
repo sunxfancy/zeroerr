@@ -4718,6 +4718,7 @@ ZEROERR_SUPPRESS_COMMON_WARNINGS_POP
 
 
 #include <cmath>
+#include <cstdint>
 #include <random>
 #include <stdexcept>
 
@@ -4814,12 +4815,10 @@ private:
         if (value > max) return max;
         const T origin = (min <= T(0) && T(0) <= max) ? T(0) : min;
         if (value == origin) return value;
-        if (value > origin) {
-            const T next = static_cast<T>(origin + (value - origin) / 2);
-            return next < origin ? origin : next;
-        }
-        const T next = static_cast<T>(origin - (origin - value) / 2);
-        return next > origin ? origin : next;
+        using Wide = typename std::conditional<std::is_signed<U>::value, int64_t, uint64_t>::type;
+        const Wide origin_wide = static_cast<Wide>(origin);
+        const Wide value_wide  = static_cast<Wide>(value);
+        return static_cast<T>(origin_wide + (value_wide - origin_wide) / 2);
     }
 
     template <class U = T>

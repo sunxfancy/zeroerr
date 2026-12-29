@@ -456,14 +456,14 @@ static void default_type_coverage() {
 
     calls = 0;
     zeroerr::FuzzFunction(
-        [&](bool flag, char ch, unsigned char byte, short small, float real, double wide) {
+        [&](bool flag, char ch, unsigned char byte, short short_value, float real, double wide) {
             ++calls;
             require(byte <= 255, "Unsigned byte domain");
             require(std::isfinite(real) && std::isfinite(wide),
                     "Floating Arbitrary values stay finite");
             (void)flag;
             (void)ch;
-            (void)small;
+            (void)short_value;
         },
         nullptr)
         .Run(12, 8);
